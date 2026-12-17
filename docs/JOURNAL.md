@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-17: Docker Compose
+
+**Kontekst:** Profesor pokreće rad jednom komandom, `docker compose up`. Prije bilo kakve funkcionalnosti htio sam da se baza, RabbitMQ, Mailpit, API i Worker dižu zajedno i u pravom redoslijedu.
+**Danas urađeno:** `docker-compose.yml` s pet servisa i eksplicitnim verzijama image-a, Dockerfile za API i za Worker (build u SDK image-u, pokretanje u manjem runtime image-u, kao korisnik bez root prava) i `.dockerignore`. API pri startu primijeni migracije, a Worker se spoji na RabbitMQ i napravi redove `email` i `email.dlq`. Oba to ponove nekoliko puta ako baza ili broker još nisu spremni. README sada opisuje pokretanje kroz Docker.
+**Problemi:** Ponovni pokušaji u početku nisu radili. Kad baza nije dostupna, EF Core ne baca `SqlException` direktno nego ga umota u `InvalidOperationException`, pa ga moj `catch` nije uhvatio i API se srušio. Primijetio sam to tek kad sam namjerno ugasio SQL Server i restartovao API. Drugi problem: dok se SQL Server tek diže, baza postoji, ali još nije dostupna, pa EF pokuša da je napravi ponovo i dobije grešku da već postoji. Uz to je aspnet image podrazumijevano slušao na portu 8080 i u logu je stajalo upozorenje.
+**Rješenje/odluke:** Hvatam `SqlException` i kad je umotan, a ostale greške i dalje zaustavljaju start, jer znače grešku u kodu. Grešku "baza već postoji" za vrijeme oporavka rješava sljedeći pokušaj. Nisam uključio `EnableRetryOnFailure`, jer bi tada svaka transakcija morala ići kroz posebnu strategiju izvršavanja, a rezervacija termina upravo zavisi od transakcije. API ne otvara port dok baza nije spremna, pa Docker provjerava samo da li port odgovara i nema potrebe za javnom `/health` rutom. Worker čeka da API bude spreman. Podrazumijevani port 8080 sam isključio u Dockerfile-u.
+**Sljedeće:** Flutter kostur (core paket, mobilna i desktop aplikacija).
+
 ## 2026-12-17: Kostur backenda
 
 **Kontekst:** Prije prve funkcionalnosti trebao mi je backend u koji se sve kasnije samo uklapa: slojevi, konfiguracija na jednom mjestu i isti oblik greške za svaki endpoint.

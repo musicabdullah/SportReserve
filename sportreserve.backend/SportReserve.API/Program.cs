@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using SportReserve.API.Middleware;
 using SportReserve.Model.Responses;
 using SportReserve.Services.Configuration;
+using SportReserve.Services.Database;
 
 DotEnvLoader.LoadIfDevelopment();
 
@@ -17,6 +18,8 @@ builder.Services
     .AddRabbitMqOptions()
     .AddCorsPolicyOptions()
     .AddReservationOptions();
+
+builder.Services.AddSportReserveDatabase();
 
 // Port dolazi iz API_PORT, samo HTTP.
 builder.Services.AddOptions<KestrelServerOptions>()
@@ -63,6 +66,13 @@ if (configurationErrors.Count > 0)
 {
     app.Logger.LogCritical("API nije pokrenut, konfiguracija nije ispravna:{NewLine}{Errors}",
         Environment.NewLine, string.Join(Environment.NewLine, configurationErrors));
+    return 1;
+}
+
+// Kestrel počne slušati tek poslije migracije, pa Docker healthcheck (TCP na port) znači i "baza spremna".
+if (!await DatabaseMigrator.MigrateAsync(app.Services, app.Logger, app.Lifetime.ApplicationStopping))
+{
+    app.Logger.LogCritical("API nije pokrenut, baza nije dostupna.");
     return 1;
 }
 
