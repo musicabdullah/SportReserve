@@ -4,7 +4,35 @@ SportReserve is a system for managing and booking sports facility time slots. Us
 
 ## Getting started
 
-Full setup with Docker will be added together with the Docker services. Until then, the backend can be built and run locally.
+Requires Docker Desktop (Compose v2). From the repository root:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose ps
+```
+
+The first start downloads the images and can take a few minutes. When `sqlserver`, `rabbitmq` and `api` are `healthy` and `mailpit` and `worker` are `running`, the system is ready:
+
+| Service | URL / port | Notes |
+|---|---|---|
+| API | http://localhost:5080 | Swagger at `/swagger` (Development only) |
+| SQL Server | `localhost,1433` | database `230183`, user `sa`, password `SQL_SA_PASSWORD` from `.env` |
+| RabbitMQ | `localhost:5672`, UI http://localhost:15672 | user and password `RABBITMQ_USER` / `RABBITMQ_PASSWORD` from `.env` |
+| Mailpit | SMTP `localhost:1025`, UI http://localhost:8025 | every email the system sends ends up here |
+
+On startup the API creates the database and applies migrations, and the Worker connects to RabbitMQ and declares its queues. Both retry for about 50 seconds while the database or the broker is still starting.
+
+```bash
+docker compose logs -f api worker   # follow the logs
+docker compose down                 # stop; the database is kept in the sqlserver-data volume
+docker compose down -v              # stop and delete all data for a clean start
+```
+
+Notes:
+- `DB_USER` must stay `sa`: the SQL Server container only creates the SA login, with the password from `SQL_SA_PASSWORD`.
+- The connection to SQL Server uses `TrustServerCertificate=True` because the development container has a self-signed certificate.
+- The SQL Server image is published for `amd64` only. On Apple Silicon it runs under emulation and starts more slowly.
 
 ### Configuration
 
@@ -18,9 +46,10 @@ The development values in `.env.example` work without changes. In the `Developme
 
 ### Backend
 
-Requires the .NET 10 SDK (pinned in `sportreserve.backend/global.json`).
+Requires the .NET 10 SDK (pinned in `sportreserve.backend/global.json`). To run the API and the Worker outside Docker, start only the infrastructure in Docker first; the hosts in `.env.example` point to `localhost`.
 
 ```bash
+docker compose up -d --wait sqlserver rabbitmq mailpit
 cd sportreserve.backend
 dotnet tool restore
 dotnet build SportReserve.slnx -warnaserror

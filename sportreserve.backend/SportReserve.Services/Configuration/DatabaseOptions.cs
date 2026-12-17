@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Data.SqlClient;
 
 namespace SportReserve.Services.Configuration;
 
@@ -18,4 +19,15 @@ public class DatabaseOptions
 
     [Required(ErrorMessage = $"Nedostaje env varijabla {EnvVars.SqlSaPassword}.")]
     public string Password { get; set; } = string.Empty;
+
+    // SQL Server u Dockeru ima self-signed certifikat, pa mu se vjeruje bez provjere lanca.
+    public string ToConnectionString() =>
+        new SqlConnectionStringBuilder
+        {
+            DataSource = $"{Host},{Port}",
+            InitialCatalog = Name,
+            UserID = User,
+            Password = Password,
+            TrustServerCertificate = true,
+        }.ConnectionString;
 }
