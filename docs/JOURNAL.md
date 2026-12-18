@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-18: CI na GitHub Actions
+
+**Kontekst:** Build i testove sam do sada pokretao samo na svom računaru. Htio sam da GitHub provjeri svaki PR prije nego što uđe u `development`, da pokvaren kod ne može proći ni kad nešto zaboravim pokrenuti.
+**Danas urađeno:** Workflow `.github/workflows/ci.yml` koji se pokreće na svaki PR prema `development` i `main`. Ima dva posla koji rade paralelno: `backend` gradi rješenje tako da je svako upozorenje greška i pokreće testove, a `flutter` za core, mobilnu i desktop aplikaciju radi `pub get`, `analyze` i `test`. Komande su iste one koje pokrećem lokalno. Flutter je zaključan na verziju 3.50.3 koju imam lokalno, a .NET verziju CI čita iz `global.json`. Oba checka su sada obavezna u pravilima grana `development` i `main`.
+**Problemi:** Za keširanje NuGet paketa potreban je `packages.lock.json`, a projekti ga ne koriste. Nisam znao ni hoće li build na Linuxu izbaciti neko upozorenje kojeg na Windowsu nema.
+**Rješenje/odluke:** NuGet keš sam izostavio, jer bi lock fajlovi značili izmjenu svih projekata samo da build traje desetak sekundi kraće. Linux build je prošao bez ijednog upozorenja, sa svih 26 backend i 53 Flutter testa. Da bih bio siguran da CI stvarno hvata greške, na privremenoj grani sam namjerno ostavio neiskorištenu varijablu. Check `backend` je pao na CS0219, a tu granu i njen PR sam zatim obrisao. Workflow smije samo čitati repo i ne koristi nikakve tajne.
+**Sljedeće:** Sprint 1, model baze: entiteti, konfiguracije, prva migracija i ERD.
+
 ## 2026-12-18: Kostur Flutter aplikacija
 
 **Kontekst:** Prije prvog ekrana trebale su mi obje aplikacije koje se pokreću, s istom temom i jednim API klijentom, da svaki sljedeći ekran samo uđe u gotov okvir.
