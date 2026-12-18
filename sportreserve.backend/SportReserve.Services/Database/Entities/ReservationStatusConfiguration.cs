@@ -18,7 +18,9 @@ public class ReservationStatusConfiguration : ReferenceEntityConfiguration<Reser
 
         builder.ToTable(table =>
         {
-            table.HasCheckConstraint("CK_ReservationStatuses_SystemHasCode", "[IsSystem] = 0 OR [Code] IS NOT NULL");
+            table.HasCheckConstraint(
+                "CK_ReservationStatuses_CodeOnlyForSystem",
+                "([IsSystem] = 1 AND [Code] IS NOT NULL) OR ([IsSystem] = 0 AND [Code] IS NULL)");
             table.HasCheckConstraint(
                 "CK_ReservationStatuses_CancelledHasNoValue",
                 $"[Code] <> '{ReservationStatusCodes.Cancelled}' OR [CountsTowardsValue] = 0");

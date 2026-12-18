@@ -96,7 +96,7 @@ namespace SportReserve.Services.Migrations
                 {
                     table.PrimaryKey("PK_ReservationStatuses", x => x.Id);
                     table.CheckConstraint("CK_ReservationStatuses_CancelledHasNoValue", "[Code] <> 'Cancelled' OR [CountsTowardsValue] = 0");
-                    table.CheckConstraint("CK_ReservationStatuses_SystemHasCode", "[IsSystem] = 0 OR [Code] IS NOT NULL");
+                    table.CheckConstraint("CK_ReservationStatuses_CodeOnlyForSystem", "([IsSystem] = 1 AND [Code] IS NOT NULL) OR ([IsSystem] = 0 AND [Code] IS NULL)");
                 });
 
             migrationBuilder.CreateTable(
@@ -200,6 +200,7 @@ namespace SportReserve.Services.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Users", x => x.Id);
+                    table.CheckConstraint("CK_Users_ProfileImage", "([ProfileImage] IS NULL AND [ProfileImageContentType] IS NULL) OR ([ProfileImage] IS NOT NULL AND [ProfileImageContentType] IS NOT NULL)");
                     table.ForeignKey(
                         name: "FK_Users_Cities_CityId",
                         column: x => x.CityId,
@@ -505,6 +506,7 @@ namespace SportReserve.Services.Migrations
                 {
                     table.PrimaryKey("PK_ReservationStatusHistory", x => x.Id);
                     table.CheckConstraint("CK_ReservationStatusHistory_Actor", "[Actor] BETWEEN 1 AND 3");
+                    table.CheckConstraint("CK_ReservationStatusHistory_ChangedByUser", "([Actor] IN (1, 2) AND [ChangedByUserId] IS NOT NULL) OR ([Actor] = 3 AND [ChangedByUserId] IS NULL)");
                     table.ForeignKey(
                         name: "FK_ReservationStatusHistory_CancellationReasons_CancellationReasonId",
                         column: x => x.CancellationReasonId,

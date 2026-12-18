@@ -20,8 +20,9 @@ public class DatabaseModelTests
         "CK_CourtBlocks_Time", "CK_CourtSchedules_DayOfWeek", "CK_CourtSchedules_Time", "CK_Courts_Capacity",
         "CK_Courts_Price", "CK_Courts_SlotDurationMinutes", "CK_EmailNotifications_Attempts",
         "CK_EmailNotifications_Status", "CK_EmailNotifications_Type", "CK_PasswordResetCodes_FailedAttempts",
-        "CK_ReservationStatusHistory_Actor", "CK_ReservationStatuses_CancelledHasNoValue",
-        "CK_ReservationStatuses_SystemHasCode", "CK_Reservations_Price", "CK_Reservations_Time",
+        "CK_ReservationStatusHistory_Actor", "CK_ReservationStatusHistory_ChangedByUser",
+        "CK_ReservationStatuses_CancelledHasNoValue", "CK_ReservationStatuses_CodeOnlyForSystem",
+        "CK_Reservations_Price", "CK_Reservations_Time", "CK_Users_ProfileImage",
     ];
 
     private readonly IModel _model;

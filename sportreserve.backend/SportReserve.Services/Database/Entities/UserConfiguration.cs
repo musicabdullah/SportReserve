@@ -23,5 +23,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasForeignKey(user => user.RoleId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(user => user.City).WithMany()
             .HasForeignKey(user => user.CityId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.ToTable(table => table.HasCheckConstraint(
+            "CK_Users_ProfileImage",
+            "([ProfileImage] IS NULL AND [ProfileImageContentType] IS NULL) OR ([ProfileImage] IS NOT NULL AND [ProfileImageContentType] IS NOT NULL)"));
     }
 }

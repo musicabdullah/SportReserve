@@ -20,6 +20,14 @@ public class ReservationStatusHistoryConfiguration : IEntityTypeConfiguration<Re
         builder.HasOne(history => history.CancellationReason).WithMany()
             .HasForeignKey(history => history.CancellationReasonId).OnDelete(DeleteBehavior.Restrict);
 
-        builder.ToTable(table => table.HasCheckConstraint("CK_ReservationStatusHistory_Actor", "[Actor] BETWEEN 1 AND 3"));
+        builder.ToTable(table =>
+        {
+            table.HasCheckConstraint("CK_ReservationStatusHistory_Actor", "[Actor] BETWEEN 1 AND 3");
+
+            // Korisnik (1) i administrator (2) moraju biti navedeni, a sistem (3) nema korisnika.
+            table.HasCheckConstraint(
+                "CK_ReservationStatusHistory_ChangedByUser",
+                "([Actor] IN (1, 2) AND [ChangedByUserId] IS NOT NULL) OR ([Actor] = 3 AND [ChangedByUserId] IS NULL)");
+        });
     }
 }

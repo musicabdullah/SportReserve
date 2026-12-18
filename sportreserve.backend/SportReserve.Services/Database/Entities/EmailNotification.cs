@@ -4,7 +4,7 @@ namespace SportReserve.Services.Database.Entities;
 
 public class EmailNotification : BaseEntity
 {
-    // ID poruke s RabbitMQ-a. Jedinstven je, pa ista poruka ne može poslati dva emaila.
+    // ID poruke s RabbitMQ-a. Jedinstven je, pa Worker po njemu prepoznaje već obrađenu poruku.
     public Guid MessageId { get; set; }
     public EmailType Type { get; set; }
     public EmailStatus Status { get; set; }

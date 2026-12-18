@@ -114,7 +114,7 @@ erDiagram
     CourtSchedules {
         int Id PK
         int DayOfWeek
-        time StartTime
+        time StartTime "unique s CourtId i DayOfWeek"
         time EndTime
         int CourtId FK
     }

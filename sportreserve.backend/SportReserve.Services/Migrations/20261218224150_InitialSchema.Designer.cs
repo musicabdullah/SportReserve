@@ -12,7 +12,7 @@ using SportReserve.Services.Database;
 namespace SportReserve.Services.Migrations
 {
     [DbContext(typeof(SportReserveDbContext))]
-    [Migration("20261218222033_InitialSchema")]
+    [Migration("20261218224150_InitialSchema")]
     partial class InitialSchema
     {
         /// <inheritdoc />
@@ -568,7 +568,7 @@ namespace SportReserve.Services.Migrations
                         {
                             t.HasCheckConstraint("CK_ReservationStatuses_CancelledHasNoValue", "[Code] <> 'Cancelled' OR [CountsTowardsValue] = 0");
 
-                            t.HasCheckConstraint("CK_ReservationStatuses_SystemHasCode", "[IsSystem] = 0 OR [Code] IS NOT NULL");
+                            t.HasCheckConstraint("CK_ReservationStatuses_CodeOnlyForSystem", "([IsSystem] = 1 AND [Code] IS NOT NULL) OR ([IsSystem] = 0 AND [Code] IS NULL)");
                         });
                 });
 
@@ -623,6 +623,8 @@ namespace SportReserve.Services.Migrations
                     b.ToTable("ReservationStatusHistory", t =>
                         {
                             t.HasCheckConstraint("CK_ReservationStatusHistory_Actor", "[Actor] BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_ReservationStatusHistory_ChangedByUser", "([Actor] IN (1, 2) AND [ChangedByUserId] IS NOT NULL) OR ([Actor] = 3 AND [ChangedByUserId] IS NULL)");
                         });
                 });
 
@@ -884,7 +886,10 @@ namespace SportReserve.Services.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_ProfileImage", "([ProfileImage] IS NULL AND [ProfileImageContentType] IS NULL) OR ([ProfileImage] IS NOT NULL AND [ProfileImageContentType] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("SportReserve.Services.Database.Entities.Court", b =>
