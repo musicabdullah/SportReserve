@@ -4,3 +4,7 @@ root = true
 indent_style = space
 indent_size = 4
 dotnet_diagnostic.IDE0005.severity = warning
+
+# Migracije generiše dotnet ef, pa se na njih ne primjenjuju pravila stila.
+[SportReserve.Services/Migrations/*.cs]
+generated_code = true
