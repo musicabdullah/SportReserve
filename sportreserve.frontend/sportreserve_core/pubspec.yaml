@@ -1,0 +1,20 @@
+name: sportreserve_core
+description: "Shared models, API client, theme and widgets for the SportReserve apps."
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.7.0
+  intl: ^0.20.3
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
