@@ -8,6 +8,7 @@ namespace SportReserve.Services.Database;
 public static class DatabaseRegistration
 {
     public static IServiceCollection AddSportReserveDatabase(this IServiceCollection services) =>
-        services.AddDbContext<SportReserveDbContext>((provider, options) =>
-            options.UseSqlServer(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ToConnectionString()));
+        services.AddDbContext<SportReserveDbContext>((provider, options) => options
+            .UseSqlServer(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ToConnectionString())
+            .AddInterceptors(new AuditInterceptor()));
 }

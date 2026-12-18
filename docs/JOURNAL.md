@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-18: Model baze
+
+**Kontekst:** Prije prve funkcionalnosti htio sam cijelu šemu na jednom mjestu, da kasnije dodajem logiku, a ne tabele.
+**Danas urađeno:** 19 tabela, 11 glavnih i 8 šifarnika, svaka kao entitet sa svojom EF konfiguracijom, i prva migracija `InitialSchema`. Šifarnici dijele baznu klasu s nazivom i oznakom aktivan. Datum kreiranja i izmjene upisuje interceptor, a ne svaki servis posebno. Dijagram je u `docs/erd.mmd`. Testovi čitaju EF model bez baze, pa rade i u CI-ju.
+**Problemi:** Filter unique indeksa u SQL Serveru ne može gledati status iz druge tabele, a otkazana rezervacija mora osloboditi termin. Uz to je migracija koju EF generiše rušila build zbog neiskorištenog `using`.
+**Rješenje/odluke:** Rezervacija ima kolonu `HoldsSlot`, koja je tačna dok je na čekanju ili potvrđena, i unique indeks nad terenom i početkom važi samo za takve redove. Tako baza odbije drugu rezervaciju istog termina i kad dva zahtjeva stignu istovremeno. Kolona `RowVersion` čuva od toga da potvrda korisnika i automatski istek prepišu jedno drugo. Nijedan strani ključ nije kaskadni, jer se rezervacije i historija nikad ne brišu. Folder s migracijama je označen kao generisan kod, pa se na njega ne primjenjuju pravila stila. Baza provjerava i da historija statusa uvijek navodi ko je napravio promjenu, osim kad je napravi sistem. Jedan test pada ako promijenim entitet, a zaboravim napraviti migraciju.
+**Sljedeće:** Seed podataka za testiranje.
+
 ## 2026-12-18: CI na GitHub Actions
 
 **Kontekst:** Build i testove sam do sada pokretao samo na svom računaru. Htio sam da GitHub provjeri svaki PR prije nego što uđe u `development`, da pokvaren kod ne može proći ni kad nešto zaboravim pokrenuti.
