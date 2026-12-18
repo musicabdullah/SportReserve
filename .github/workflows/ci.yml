@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sportreserve.backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: sportreserve.backend/global.json
+
+      - name: Build
+        run: dotnet build SportReserve.slnx -warnaserror
+
+      - name: Test
+        run: dotnet test SportReserve.slnx --no-build
+
+  flutter:
+    name: flutter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: sportreserve_core
+        working-directory: sportreserve.frontend/sportreserve_core
+        run: flutter pub get && flutter analyze && flutter test
+
+      - name: sportreserve_mobile
+        working-directory: sportreserve.frontend/sportreserve_mobile
+        run: flutter pub get && flutter analyze && flutter test
+
+      - name: sportreserve_desktop
+        working-directory: sportreserve.frontend/sportreserve_desktop
+        run: flutter pub get && flutter analyze && flutter test
