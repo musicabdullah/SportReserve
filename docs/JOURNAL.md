@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-18: Kostur Flutter aplikacija
+
+**Kontekst:** Prije prvog ekrana trebale su mi obje aplikacije koje se pokreću, s istom temom i jednim API klijentom, da svaki sljedeći ekran samo uđe u gotov okvir.
+**Danas urađeno:** Tri paketa u `sportreserve.frontend/`: `sportreserve_core`, `sportreserve_mobile` (Android) i `sportreserve_desktop` (Windows). U core-u su konfiguracija (adresa API-ja samo kroz `--dart-define=API_BASE_URL`), API klijent koji čita poruke grešaka u istom obliku u kojem ih backend šalje, tema po mockupima i zajednički widgeti (status pilula, cijena u KM, datum, prazno stanje i stanje greške). Desktop ima lijevi meni kao mockup sportskih objekata, s četiri grupe i deset stavki, a mobilna donju navigaciju Objekti, Rezervacije i Profil s teal zaglavljem. Stavke za sada vode na prazne stranice, a svaku će zamijeniti njen ekran.
+**Problemi:** Kad sam izračunao kontrast boja s mockupa, sivi pomoćni tekst `#64748B` na sivoj pozadini imao je 4,34:1, ispod potrebnih 4,5:1. Isto je bilo s crvenim tekstom na svijetlocrvenoj piluli za otkazanu rezervaciju. Flutter 3.50 je izdvojio Material u zaseban paket `material_ui`, pa stari `flutter_localizations` daje lokalizacije za drugu klasu i ne radi s njim. Android build s .NET pravilom `[Dd]ebug/` iz `.gitignore` nije vidio `src/debug/AndroidManifest.xml`.
+**Rješenje/odluke:** Pomoćni tekst je tamniji (`#475569`), a crvena pilula ima tamniji tekst (`#B91C1C`). Test kontrasta provjerava svaki par boja iz teme, pa niko ne može kasnije slučajno vratiti slabiju boju. Lokalizacije uzimam iz `material_ui`. Dozvolu za internet sam stavio u glavni manifest, jer i release APK mora zvati API, pa su debug i profile manifesti postali višak. HTTP bez TLS-a je dozvoljen samo za `10.0.2.2` i `localhost`. Bez `API_BASE_URL` aplikacija ne pada, nego pokaže poruku s tačnom komandom.
+**Sljedeće:** CI na GitHub Actions za backend i sva tri Flutter paketa.
+
 ## 2026-12-17: Docker Compose
 
 **Kontekst:** Profesor pokreće rad jednom komandom, `docker compose up`. Prije bilo kakve funkcionalnosti htio sam da se baza, RabbitMQ, Mailpit, API i Worker dižu zajedno i u pravom redoslijedu.

@@ -1,0 +1,69 @@
+import 'package:material_ui/material_ui.dart';
+
+class NavigationItem {
+  const NavigationItem(this.group, this.title, this.path, this.icon);
+
+  final String group;
+  final String title;
+  final String path;
+  final IconData icon;
+}
+
+/// Lijevi meni po mockupu 02. Iz ove liste se grade i meni i rute.
+const List<NavigationItem> navigationItems = [
+  NavigationItem(
+    'Pregled',
+    'Dashboard',
+    '/dashboard',
+    Icons.dashboard_outlined,
+  ),
+  NavigationItem(
+    'Poslovanje',
+    'Sportski objekti',
+    '/facilities',
+    Icons.stadium_outlined,
+  ),
+  NavigationItem('Poslovanje', 'Tereni', '/courts', Icons.grid_view_outlined),
+  NavigationItem(
+    'Poslovanje',
+    'Raspored i blokade',
+    '/schedule',
+    Icons.calendar_month_outlined,
+  ),
+  NavigationItem(
+    'Poslovanje',
+    'Rezervacije',
+    '/reservations',
+    Icons.event_note_outlined,
+  ),
+  NavigationItem('Poslovanje', 'Korisnici', '/users', Icons.people_outline),
+  NavigationItem(
+    'Referentni podaci',
+    'Gradovi',
+    '/cities',
+    Icons.location_city_outlined,
+  ),
+  NavigationItem(
+    'Referentni podaci',
+    'Sportovi',
+    '/sports',
+    Icons.sports_soccer_outlined,
+  ),
+  NavigationItem(
+    'Referentni podaci',
+    'Ostali šifarnici',
+    '/reference-data',
+    Icons.list_alt_outlined,
+  ),
+  NavigationItem(
+    'Analiza',
+    'Izvještaji',
+    '/reports',
+    Icons.picture_as_pdf_outlined,
+  ),
+];
+
+NavigationItem navigationItemFor(String location) => navigationItems.firstWhere(
+  (item) => location == item.path || location.startsWith('${item.path}/'),
+  orElse: () => navigationItems.first,
+);

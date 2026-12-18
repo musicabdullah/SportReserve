@@ -1,0 +1,53 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sportreserve_core/sportreserve_core.dart';
+import 'package:sportreserve_mobile/app.dart';
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  await tester.pumpWidget(const ProviderScope(child: MobileApp()));
+  await tester.pumpAndSettle();
+}
+
+Finder _header(String title) =>
+    find.descendant(of: find.byType(AppBar), matching: find.text(title));
+
+void main() {
+  setUpAll(initializeAppFormatting);
+
+  testWidgets('donja navigacija ima tri taba', (tester) async {
+    await _pumpApp(tester);
+
+    final bar = find.byType(NavigationBar);
+    for (final title in ['Objekti', 'Rezervacije', 'Profil']) {
+      expect(
+        find.descendant(of: bar, matching: find.text(title)),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('početni tab je Objekti s teal zaglavljem', (tester) async {
+    await _pumpApp(tester);
+
+    expect(_header('Objekti'), findsOneWidget);
+    final appBar = tester.widget<Material>(
+      find
+          .descendant(of: find.byType(AppBar), matching: find.byType(Material))
+          .first,
+    );
+    expect(appBar.color, SrColors.light.primary);
+  });
+
+  testWidgets('tap na tab mijenja zaglavlje i povratak radi', (tester) async {
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(_header('Profil'), findsOneWidget);
+
+    await tester.tap(find.text('Objekti'));
+    await tester.pumpAndSettle();
+    expect(_header('Objekti'), findsOneWidget);
+  });
+}

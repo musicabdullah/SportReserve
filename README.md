@@ -58,6 +58,32 @@ dotnet run --project SportReserve.API      # http://localhost:5080, Swagger at /
 dotnet run --project SportReserve.Worker
 ```
 
+### Flutter apps
+
+Requires Flutter 3.50 (stable). The frontend lives in `sportreserve.frontend/`:
+
+| Package | Purpose |
+|---|---|
+| `sportreserve_core` | shared API client, theme, formatting and widgets |
+| `sportreserve_mobile` | user app (Android) |
+| `sportreserve_desktop` | administration app (Windows) |
+
+The API address is passed only at run or build time with `--dart-define=API_BASE_URL=...`. Without it the apps show a configuration error instead of starting.
+
+```bash
+cd sportreserve.frontend/sportreserve_desktop
+flutter run -d windows --dart-define=API_BASE_URL=http://localhost:5080
+
+cd sportreserve.frontend/sportreserve_mobile
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5080   # Android emulator; 10.0.2.2 is the host machine
+```
+
+Checks, in each of the three packages:
+
+```bash
+flutter pub get && flutter analyze && flutter test
+```
+
 ## Credentials
 
 Test credentials will be listed here once authentication is implemented.

@@ -1,0 +1,64 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sportreserve_core/sportreserve_core.dart';
+import 'package:sportreserve_desktop/app.dart';
+import 'package:sportreserve_desktop/shell/navigation_items.dart';
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1440, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const ProviderScope(child: DesktopApp()));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(initializeAppFormatting);
+
+  testWidgets('meni ima sve grupe i stavke iz mockupa', (tester) async {
+    await _pumpApp(tester);
+
+    for (final group in [
+      'PREGLED',
+      'POSLOVANJE',
+      'REFERENTNI PODACI',
+      'ANALIZA',
+    ]) {
+      expect(find.text(group), findsOneWidget);
+    }
+    expect(navigationItems, hasLength(10));
+    for (final item in navigationItems.skip(1)) {
+      expect(find.text(item.title), findsOneWidget);
+    }
+  });
+
+  testWidgets('početna stranica je Dashboard', (tester) async {
+    await _pumpApp(tester);
+
+    // Naslov u gornjoj traci i stavka u meniju.
+    expect(find.text('Dashboard'), findsNWidgets(2));
+    expect(find.text('Dashboard: ekran je u izradi.'), findsOneWidget);
+  });
+
+  testWidgets('klik na stavku otvara njenu stranicu i označava je', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('Rezervacije'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rezervacije'), findsNWidgets(2));
+    expect(find.text('Rezervacije: ekran je u izradi.'), findsOneWidget);
+    final selected = tester.widget<Material>(
+      find
+          .ancestor(
+            of: find.byIcon(Icons.event_note_outlined),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(selected.color, SrColors.light.primary);
+  });
+}
