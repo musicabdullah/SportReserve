@@ -84,6 +84,10 @@ Checks, in each of the three packages:
 flutter pub get && flutter analyze && flutter test
 ```
 
+### Continuous integration
+
+Every pull request to `development` or `main` runs `.github/workflows/ci.yml` on GitHub Actions. The `backend` job runs the backend build and tests above, and the `flutter` job runs the Flutter checks above for all three packages (Flutter 3.50.3). Both checks must pass before a pull request can be merged.
+
 ## Credentials
 
 Test credentials will be listed here once authentication is implemented.
