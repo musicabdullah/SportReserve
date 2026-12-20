@@ -99,6 +99,8 @@ Every endpoint requires a valid token except these:
 |---|---|
 | `POST /auth/login` | the user does not have a token yet; this is where it is issued |
 | `POST /auth/register` | creates the account; the role is always `Korisnik` and cannot be sent by the client |
+| `POST /auth/forgot-password` | the user cannot sign in without the password; the response is the same whether or not the account exists |
+| `POST /auth/reset-password` | same flow; the six-digit code from the email replaces the token (valid for 15 minutes, at most 5 wrong attempts) |
 
 ## Credentials
 
@@ -108,3 +110,5 @@ Every endpoint requires a valid token except these:
 | Mobile | `mobile` | `test` | User (`Korisnik`) |
 
 The accounts are created together with the test data on the first start. `mobile` has a long reservation history and two upcoming reservations, so one more can be booked before the limit of three is reached. All other test users, for example `haris.begic`, also have the password `test`; `dino.karic` and `jelena.savic` are deactivated accounts.
+
+The email of every test user is `<username>@example.com`, for example `mobile@example.com`. Emails are not sent to the internet: open Mailpit at http://localhost:8025 to read them, including the code for a password reset.

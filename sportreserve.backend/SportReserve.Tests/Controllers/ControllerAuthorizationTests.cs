@@ -20,7 +20,7 @@ public class ControllerAuthorizationTests
     }
 
     [Fact]
-    public void OnlyLoginAndRegister_AreAnonymous()
+    public void OnlyAuthFlow_IsAnonymous()
     {
         Assert.DoesNotContain(Controllers, controller => controller.IsDefined(typeof(AllowAnonymousAttribute), inherit: true));
 
@@ -30,6 +30,8 @@ public class ControllerAuthorizationTests
             .Select(method => $"{method.DeclaringType!.Name}.{method.Name}")
             .Order();
 
-        Assert.Equal(["AuthController.Login", "AuthController.Register"], anonymous);
+        Assert.Equal(
+            ["AuthController.ForgotPassword", "AuthController.Login", "AuthController.Register", "AuthController.ResetPassword"],
+            anonymous);
     }
 }

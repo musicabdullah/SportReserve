@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using SportReserve.Model.Constants;
 
 namespace SportReserve.Model.Requests;
 
@@ -20,7 +21,7 @@ public class RegisterRequest
 
     [Required(ErrorMessage = "Email je obavezan.")]
     [StringLength(256, ErrorMessage = "Email može imati najviše 256 znakova.")]
-    [RegularExpression(@"^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$", ErrorMessage = "Email mora biti u formatu ime@domena.ba.")]
+    [RegularExpression(AccountRules.EmailPattern, ErrorMessage = AccountRules.EmailMessage)]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Telefon je obavezan.")]
@@ -30,8 +31,7 @@ public class RegisterRequest
     public string Phone { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Lozinka je obavezna.")]
-    [RegularExpression(@"^(?=.*\p{L})(?=.*[0-9]).{8,100}$",
-        ErrorMessage = "Lozinka mora imati 8 do 100 znakova, bar jedno slovo i bar jedan broj.")]
+    [RegularExpression(AccountRules.PasswordPattern, ErrorMessage = AccountRules.PasswordMessage)]
     public string Password { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Potvrda lozinke je obavezna.")]

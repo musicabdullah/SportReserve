@@ -7,11 +7,12 @@ using SportReserve.API.Middleware;
 using SportReserve.API.Security;
 using SportReserve.Services.Configuration;
 using SportReserve.Services.Database;
+using SportReserve.Services.Messaging;
 using SportReserve.Services.Services;
 
 namespace SportReserve.Tests.Auth;
 
-// API u memoriji: iste registracije i redoslijed middlewarea kao u Program.cs, samo je baza SQLite.
+// API u memoriji: iste registracije i redoslijed middlewarea kao u Program.cs, samo je baza SQLite, a poruke se pamte umjesto da idu na RabbitMQ.
 public sealed class ApiFixture : IAsyncLifetime
 {
     public const string JwtKey = "test-key-test-key-test-key-test-key";
@@ -22,6 +23,7 @@ public sealed class ApiFixture : IAsyncLifetime
     private WebApplication _app = null!;
 
     public HttpClient Client { get; private set; } = null!;
+    public FakeMessagePublisher Publisher { get; } = new();
 
     public async Task InitializeAsync()
     {
@@ -39,6 +41,7 @@ public sealed class ApiFixture : IAsyncLifetime
         builder.Services.AddJwtOptions();
         builder.Services.AddDbContext<SportReserveDbContext>(_database.Configure);
         builder.Services.AddSportReserveServices();
+        builder.Services.AddSingleton<IMessagePublisher>(Publisher);
         builder.Services.AddApiControllers();
         builder.Services.AddJwtAuthentication();
         builder.Services.AddMvcCore().AddApplicationPart(typeof(AuthController).Assembly);
