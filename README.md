@@ -21,7 +21,7 @@ The first start downloads the images and can take a few minutes. When `sqlserver
 | RabbitMQ | `localhost:5672`, UI http://localhost:15672 | user and password `RABBITMQ_USER` / `RABBITMQ_PASSWORD` from `.env` |
 | Mailpit | SMTP `localhost:1025`, UI http://localhost:8025 | every email the system sends ends up here |
 
-On startup the API creates the database and applies migrations, and the Worker connects to RabbitMQ and declares its queues. Both retry for about 50 seconds while the database or the broker is still starting.
+On startup the API creates the database, applies migrations and, if the database has no users yet, fills it with test data. The Worker connects to RabbitMQ and declares its queues. The API and the Worker retry for about 50 seconds while the database or the broker is still starting.
 
 ```bash
 docker compose logs -f api worker   # follow the logs
@@ -30,6 +30,7 @@ docker compose down -v              # stop and delete all data for a clean start
 ```
 
 Notes:
+- Test data covers the last 6 months and the next 14 days, counted from the first start. If the database is older than that, `docker compose down -v` followed by `docker compose up -d` creates a fresh one.
 - `DB_USER` must stay `sa`: the SQL Server container only creates the SA login, with the password from `SQL_SA_PASSWORD`.
 - The connection to SQL Server uses `TrustServerCertificate=True` because the development container has a self-signed certificate.
 - The SQL Server image is published for `amd64` only. On Apple Silicon it runs under emulation and starts more slowly.
@@ -90,4 +91,9 @@ Every pull request to `development` or `main` runs `.github/workflows/ci.yml` on
 
 ## Credentials
 
-Test credentials will be listed here once authentication is implemented.
+| Application | Username | Password | Role |
+|---|---|---|---|
+| Desktop | `desktop` | `test` | Administrator |
+| Mobile | `mobile` | `test` | User (`Korisnik`) |
+
+The accounts are created together with the test data on the first start. `mobile` has a long reservation history and two upcoming reservations, so one more can be booked before the limit of three is reached. All other test users, for example `haris.begic`, also have the password `test`; `dino.karic` and `jelena.savic` are deactivated accounts.
