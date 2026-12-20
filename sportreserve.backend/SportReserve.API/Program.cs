@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using SportReserve.API.Controllers;
+using SportReserve.API.Messaging;
 using SportReserve.API.Middleware;
 using SportReserve.API.Security;
 using SportReserve.Services.Configuration;
 using SportReserve.Services.Database;
+using SportReserve.Services.Messaging;
 using SportReserve.Services.Seed;
 using SportReserve.Services.Services;
 
@@ -24,6 +26,8 @@ builder.Services
 
 builder.Services.AddSportReserveDatabase();
 builder.Services.AddSportReserveServices();
+builder.Services.AddSingleton<RabbitMqConnection>();
+builder.Services.AddSingleton<IMessagePublisher, RabbitMqMessagePublisher>();
 
 // Port dolazi iz API_PORT, samo HTTP.
 builder.Services.AddOptions<KestrelServerOptions>()
@@ -83,6 +87,12 @@ if (!await DatabaseMigrator.MigrateAsync(app.Services, app.Logger, app.Lifetime.
 }
 
 await DataSeeder.SeedAsync(app.Services, app.Logger, app.Lifetime.ApplicationStopping);
+
+if (!await app.Services.GetRequiredService<RabbitMqConnection>().OpenAsync("SportReserve.API", app.Lifetime.ApplicationStopping))
+{
+    app.Logger.LogCritical("API nije pokrenut, RabbitMQ nije dostupan.");
+    return 1;
+}
 
 await app.RunAsync();
 return 0;

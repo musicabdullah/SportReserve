@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-20: Slanje emailova kroz Worker
+
+**Kontekst:** Reset lozinke, potvrda i otkazivanje rezervacije šalju email, a korisnik ne treba čekati SMTP server. Zato API samo objavi poruku na RabbitMQ, a email šalje Worker.
+**Danas urađeno:** API ima publisher koji čeka potvrdu brokera. Worker sluša red `email`, sastavi tekst iz baze, pošalje ga i upiše ishod u `EmailNotifications`. Postoje tekstovi za sva četiri tipa emaila. Kad slanje ne uspije, Worker pokuša još četiri puta, poslije 1, 2, 4 i 8 sekundi, pa poruku prebaci u `email.dlq`. Ista poruka se ne šalje dvaput. Reset lozinke i rezervacije još ne objavljuju poruke, to dolazi s tim funkcionalnostima.
+**Problemi:** Poruka poslana u red koji ne postoji nestane bez ikakve greške, a Worker kreće poslije API-ja. Kad sam ugasio Mailpit i zaustavio Worker usred slanja, Docker ga je morao nasilno ugasiti: DNS upit za server kojeg nema traje nekoliko sekundi i ne može se prekinuti.
+**Rješenje/odluke:** Redove sada deklarišu i API i Worker, a publisher traži potvrdu, pa se nepostojeći red vidi kao greška. Priprema i slanje se ponavljaju odvojeno, pa kratak restart baze ne prebaci cijeli red u `email.dlq`. Upis ishoda poslije slanja se ne ponavlja, jer bi inače greška baze poslala isti email više puta. Pri gašenju Worker više ne čeka DNS, a nezavršena poruka ostaje u redu i stiže poslije ponovnog pokretanja. Ako objava ne uspije, zahtjev korisnika svejedno uspijeva, jer je promjena već u bazi, a greška ostaje u logu. Worker adresu čita iz baze, pa je poruka ne nosi. Čitanje rezervacije sam provjerio ručno nad SQL Serverom, jer SQLite u testovima ne može upisati rezervaciju.
+**Sljedeće:** Reset lozinke kodom koji stiže na email.
+
 ## 2026-12-20: Registracija, prijava i odjava
 
 **Kontekst:** Svaki sljedeći endpoint mora znati ko ga zove. Zato su prvi na redu prijava i token, prije bilo kojeg ekrana.

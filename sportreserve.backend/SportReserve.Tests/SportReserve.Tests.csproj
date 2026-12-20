@@ -17,6 +17,7 @@
     <ProjectReference Include="..\SportReserve.API\SportReserve.API.csproj" />
     <ProjectReference Include="..\SportReserve.Model\SportReserve.Model.csproj" />
     <ProjectReference Include="..\SportReserve.Services\SportReserve.Services.csproj" />
+    <ProjectReference Include="..\SportReserve.Worker\SportReserve.Worker.csproj" />
   </ItemGroup>
 
   <ItemGroup>
