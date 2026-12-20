@@ -1,0 +1,35 @@
+using System.Reflection;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SportReserve.API.Controllers;
+
+namespace SportReserve.Tests.Controllers;
+
+public class ControllerAuthorizationTests
+{
+    private static readonly Type[] Controllers = typeof(AuthController).Assembly.GetTypes()
+        .Where(type => type.IsSubclassOf(typeof(ControllerBase)) && !type.IsAbstract)
+        .ToArray();
+
+    [Fact]
+    public void EveryController_RequiresAuthorization()
+    {
+        Assert.NotEmpty(Controllers);
+        Assert.All(Controllers, controller => Assert.True(
+            controller.IsDefined(typeof(AuthorizeAttribute), inherit: true), $"{controller.Name} nema [Authorize]."));
+    }
+
+    [Fact]
+    public void OnlyLoginAndRegister_AreAnonymous()
+    {
+        Assert.DoesNotContain(Controllers, controller => controller.IsDefined(typeof(AllowAnonymousAttribute), inherit: true));
+
+        var anonymous = Controllers
+            .SelectMany(controller => controller.GetMethods(BindingFlags.Instance | BindingFlags.Public))
+            .Where(method => method.IsDefined(typeof(AllowAnonymousAttribute), inherit: true))
+            .Select(method => $"{method.DeclaringType!.Name}.{method.Name}")
+            .Order();
+
+        Assert.Equal(["AuthController.Login", "AuthController.Register"], anonymous);
+    }
+}
