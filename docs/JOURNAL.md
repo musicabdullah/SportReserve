@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-20: Registracija, prijava i odjava
+
+**Kontekst:** Svaki sljedeći endpoint mora znati ko ga zove. Zato su prvi na redu prijava i token, prije bilo kojeg ekrana.
+**Danas urađeno:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout` i `GET /users/me`. Prijava prima email ili korisničko ime i aplikaciju iz koje dolazi, pa administrator ne može u mobilnu, a korisnik ne može u desktop. Odjava upisuje broj tokena u `RevokedTokens`, a API na svakom zahtjevu provjerava da token nije opozvan i da je korisnik aktivan. Testovi šalju stvarne HTTP zahtjeve na API u memoriji, sa SQLite bazom, pa rade i u CI-ju. Jedan test pada ako neki controller ostane bez `[Authorize]`.
+**Problemi:** Paket za JWT povlači stariju verziju `Microsoft.Bcl.Cryptography` s poznatom ranjivošću, pa je build pao. Za neispravan JSON ASP.NET je vraćao engleski tekst s internim nazivom tipa. SQLite razlikuje velika i mala slova, a SQL Server ne, pa testovi ne pokazuju ponašanje prave baze za `DESKTOP` i `desktop`.
+**Rješenje/odluke:** Dodao sam direktnu referencu na ispravljenu verziju paketa umjesto da utišam upozorenje. Klijent sada uvijek dobija naziv polja u istom obliku i poruku na bosanskom. Velika i mala slova sam provjerio ručno na SQL Serveru. Za nepostojeći račun se lozinka svejedno provjerava, nad lažnim hashom, da se po trajanju odgovora ne vidi postoji li račun. Da je račun deaktiviran, sazna samo onaj ko unese tačnu lozinku. Rezultat provjere tokena se pamti 30 sekundi da baza ne dobija dva upita po zahtjevu, a odjava ga odmah poništi.
+**Sljedeće:** RabbitMQ publisher i Worker koji šalje emailove.
+
 ## 2026-12-20: Podaci za testiranje
 
 **Kontekst:** Prazna baza ne pokazuje ništa, ni meni dok pravim ekrane ni profesoru kad pokrene rad. Htio sam da poslije `docker compose up` odmah postoje objekti, termini, korisnici i pola godine rezervacija.

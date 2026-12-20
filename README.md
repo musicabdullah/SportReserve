@@ -89,6 +89,17 @@ flutter pub get && flutter analyze && flutter test
 
 Every pull request to `development` or `main` runs `.github/workflows/ci.yml` on GitHub Actions. The `backend` job runs the backend build and tests above, and the `flutter` job runs the Flutter checks above for all three packages (Flutter 3.50.3). Both checks must pass before a pull request can be merged.
 
+## Authentication
+
+`POST /auth/login` and `POST /auth/register` return a JWT that is sent with every other request as `Authorization: Bearer <token>`. In Swagger, paste the token into the **Authorize** dialog. Login also takes the client application (`Mobile` or `Desktop`): administrators can only use the desktop app and users only the mobile app. `POST /auth/logout` revokes the token on the server, so it stops working immediately even though it has not expired.
+
+Every endpoint requires a valid token except these:
+
+| Endpoint | Why it is anonymous |
+|---|---|
+| `POST /auth/login` | the user does not have a token yet; this is where it is issued |
+| `POST /auth/register` | creates the account; the role is always `Korisnik` and cannot be sent by the client |
+
 ## Credentials
 
 | Application | Username | Password | Role |
