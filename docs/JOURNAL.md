@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-20: Reset lozinke
+
+**Kontekst:** Korisnik koji zaboravi lozinku mora je moći promijeniti sam, a da odgovor na zahtjev ne otkrije postoji li račun s tim emailom.
+**Danas urađeno:** `POST /auth/forgot-password` šalje šestocifreni kod na email, a `POST /auth/reset-password` s tim kodom postavlja novu lozinku. Kod važi 15 minuta i može se iskoristiti jednom, a u bazi je samo njegov hash. Ovo je prvi put da API stvarno objavi poruku koju Worker pretvori u email.
+**Problemi:** Ograničenje od 5 pokušaja nije dovoljno samo provjeriti u kodu: istovremeni zahtjevi bi svi pročitali isti broj i svi prošli. Isto je važilo i za razmak između kodova: prva verzija bi na više zahtjeva odjednom poslala više emailova. Uz to bi neko mogao poslije svakih 5 pokušaja tražiti novi kod i pogađati dalje.
+**Rješenje/odluke:** Provjera i brojanje pokušaja su jedna SQL naredba, a iskorišten kod i nova lozinka se upisuju u istoj transakciji. Novi kod se može tražiti tek poslije 60 sekundi, a zahtjevi za isti račun čekaju jedan drugog, jer transakcija prvo zaključa red korisnika. Provjerio sam to na SQL Serveru: 20 istovremenih zahtjeva za kod napravi jedan kod i jedan email, a od 20 istovremenih pogrešnih unosa upisano je tačno 5 pokušaja i poslije toga je odbijen i tačan kod. Poruka je ista za nepoznat račun, pogrešan i istekao kod, a kod se hashira i za nepostojeći račun, da razlika u trajanju odgovora bude što manja. Mala razlika ostaje, jer se samo za postojeći račun upisuje kod i čeka potvrda brokera. Reset ne odjavljuje uređaje koji su već prijavljeni, njihov token važi do isteka.
+**Sljedeće:** Prijava, registracija i reset lozinke u Flutter aplikacijama.
+
 ## 2026-12-20: Slanje emailova kroz Worker
 
 **Kontekst:** Reset lozinke, potvrda i otkazivanje rezervacije šalju email, a korisnik ne treba čekati SMTP server. Zato API samo objavi poruku na RabbitMQ, a email šalje Worker.
