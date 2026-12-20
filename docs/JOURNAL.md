@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-20: Podaci za testiranje
+
+**Kontekst:** Prazna baza ne pokazuje ništa, ni meni dok pravim ekrane ni profesoru kad pokrene rad. Htio sam da poslije `docker compose up` odmah postoje objekti, termini, korisnici i pola godine rezervacija.
+**Danas urađeno:** API pri startu napuni bazu ako u njoj nema nijednog korisnika. Nastaje 14 objekata s 36 terena, 16 korisnika i oko 350 rezervacija s historijom statusa, zapisima o emailovima i pregledima objekata. Dodao sam i `PasswordHasher` (PBKDF2), koji će koristiti i prijava i reset lozinke. Pristupni podaci su u README-u.
+**Problemi:** Datumi moraju biti relativni na dan pokretanja, inače bi za mjesec dana sve bilo u prošlosti, pa EF `HasData` nije dolazio u obzir. Uz to CI nema SQL Server, a htio sam testove koji dokazuju da se rezervacije ne preklapaju.
+**Rješenje/odluke:** Pravljenje podataka sam odvojio od upisa. `SeedData` sve napravi u memoriji za zadani trenutak, a `DataSeeder` to upiše u jednoj transakciji. Zato testovi rade bez baze i provjeravaju ista pravila za običan dan, za Novu godinu iza ponoći i za dane poslije pomjeranja sata. Rezervacije poštuju sve što će važiti i u aplikaciji: raspored, blokade, otkazivanje do dva sata prije početka i, gledano u trenutku pokretanja, najviše tri predstojeće po korisniku. Dvije potvrđene rezervacije su namjerno ostale s prošlim terminom, da se vidi kad ih Worker bude sam završavao.
+**Sljedeće:** Registracija, prijava i odjava (JWT).
+
 ## 2026-12-18: Model baze
 
 **Kontekst:** Prije prve funkcionalnosti htio sam cijelu šemu na jednom mjestu, da kasnije dodajem logiku, a ne tabele.
