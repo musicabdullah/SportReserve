@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Security.Cryptography;
 using SportReserve.Services.Database;
 using SportReserve.Services.Database.Entities;
 using SportReserve.Services.Security;
@@ -111,7 +109,7 @@ internal sealed class UserSeed
     private PasswordResetCode CreateResetCode(User user, int daysAgo, int failedAttempts, bool isUsed)
     {
         var createdAt = _nowUtc.AddDays(-daysAgo);
-        var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6", CultureInfo.InvariantCulture);
+        var code = ResetCodeGenerator.Create();
         var (hash, salt) = PasswordHasher.Hash(code);
         return new PasswordResetCode
         {

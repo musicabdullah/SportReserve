@@ -8,6 +8,7 @@ public static class ServicesRegistration
         services
             .AddMemoryCache()
             .AddScoped<IAuthService, AuthService>()
+            .AddScoped<IPasswordResetService, PasswordResetService>()
             .AddScoped<IUserService, UserService>()
             .AddScoped<ITokenSessionService, TokenSessionService>();
 }
