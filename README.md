@@ -21,7 +21,7 @@ The first start downloads the images and can take a few minutes. When `sqlserver
 | RabbitMQ | `localhost:5672`, UI http://localhost:15672 | user and password `RABBITMQ_USER` / `RABBITMQ_PASSWORD` from `.env` |
 | Mailpit | SMTP `localhost:1025`, UI http://localhost:8025 | every email the system sends ends up here |
 
-On startup the API creates the database, applies migrations and, if the database has no users yet, fills it with test data. The Worker connects to RabbitMQ and declares its queues. The API and the Worker retry for about 50 seconds while the database or the broker is still starting.
+On startup the API creates the database, applies migrations and, if the database has no users yet, fills it with test data. Both the API and the Worker connect to RabbitMQ and declare the queues, and the Worker then sends the emails requested by the API. The API and the Worker retry for about 50 seconds while the database or the broker is still starting.
 
 ```bash
 docker compose logs -f api worker   # follow the logs
