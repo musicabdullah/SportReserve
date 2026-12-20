@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Cors.Infrastructure;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
+using SportReserve.API.Controllers;
 using SportReserve.API.Middleware;
-using SportReserve.Model.Responses;
+using SportReserve.API.Security;
 using SportReserve.Services.Configuration;
 using SportReserve.Services.Database;
 using SportReserve.Services.Seed;
+using SportReserve.Services.Services;
 
 DotEnvLoader.LoadIfDevelopment();
 
@@ -21,25 +23,14 @@ builder.Services
     .AddReservationOptions();
 
 builder.Services.AddSportReserveDatabase();
+builder.Services.AddSportReserveServices();
 
 // Port dolazi iz API_PORT, samo HTTP.
 builder.Services.AddOptions<KestrelServerOptions>()
     .Configure<IOptions<ApiOptions>>((kestrel, api) => kestrel.ListenAnyIP(api.Value.Port));
 
-builder.Services.AddControllers()
-    .ConfigureApiBehaviorOptions(options =>
-    {
-        options.InvalidModelStateResponseFactory = context =>
-        {
-            var errors = context.ModelState
-                .Where(entry => entry.Value is { Errors.Count: > 0 })
-                .ToDictionary(
-                    entry => entry.Key,
-                    entry => entry.Value!.Errors.Select(error => error.ErrorMessage).ToArray());
-
-            return new BadRequestObjectResult(new ErrorResponse("Poslani podaci nisu ispravni.", errors));
-        };
-    });
+builder.Services.AddApiControllers();
+builder.Services.AddJwtAuthentication();
 
 builder.Services.AddCors();
 builder.Services.AddOptions<CorsOptions>()
@@ -47,7 +38,19 @@ builder.Services.AddOptions<CorsOptions>()
         cors.AddDefaultPolicy(p => p.WithOrigins(policy.Value.Origins).AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = [],
+    });
+});
 
 await using var app = builder.Build();
 
@@ -60,6 +63,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 var configurationErrors = StartupConfigurationErrors.Validate(app.Services);
