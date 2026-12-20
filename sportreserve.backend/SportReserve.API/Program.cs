@@ -6,6 +6,7 @@ using SportReserve.API.Middleware;
 using SportReserve.Model.Responses;
 using SportReserve.Services.Configuration;
 using SportReserve.Services.Database;
+using SportReserve.Services.Seed;
 
 DotEnvLoader.LoadIfDevelopment();
 
@@ -75,6 +76,8 @@ if (!await DatabaseMigrator.MigrateAsync(app.Services, app.Logger, app.Lifetime.
     app.Logger.LogCritical("API nije pokrenut, baza nije dostupna.");
     return 1;
 }
+
+await DataSeeder.SeedAsync(app.Services, app.Logger, app.Lifetime.ApplicationStopping);
 
 await app.RunAsync();
 return 0;
