@@ -1,4 +1,3 @@
-using Mapster;
 using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
 using SportReserve.Model.Requests;
@@ -13,13 +12,19 @@ public static class ServicesRegistration
         services
             .AddMemoryCache()
             .AddSingleton<ReferenceDataCache>()
-            .AddSingleton(new TypeAdapterConfig())
+            .AddSingleton(MappingConfig.Create())
             .AddSingleton<IMapper, Mapper>()
             .AddScoped<IAuthService, AuthService>()
             .AddScoped<IPasswordResetService, PasswordResetService>()
             .AddScoped<IUserService, UserService>()
             .AddScoped<ITokenSessionService, TokenSessionService>()
-            .AddReferenceServices();
+            .AddReferenceServices()
+            .AddFacilityServices();
+
+    private static IServiceCollection AddFacilityServices(this IServiceCollection services) =>
+        services
+            .AddScoped<ICRUDService<FacilityResponse, FacilitySearchObject, FacilityRequest, FacilityRequest>, FacilityService>()
+            .AddScoped<ICRUDService<CourtResponse, CourtSearchObject, CourtInsertRequest, CourtUpdateRequest>, CourtService>();
 
     private static IServiceCollection AddReferenceServices(this IServiceCollection services) =>
         services
