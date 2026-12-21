@@ -4,15 +4,24 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 
 import 'router.dart';
 
-class MobileApp extends ConsumerWidget {
+class MobileApp extends StatelessWidget {
   const MobileApp({super.key});
 
   static const String title = 'SportReserve';
 
   @override
+  Widget build(BuildContext context) {
+    return const AuthStartGate(title: title, child: _RouterApp());
+  }
+}
+
+class _RouterApp extends ConsumerWidget {
+  const _RouterApp();
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: title,
+      title: MobileApp.title,
       theme: AppTheme.light(),
       locale: appLocale,
       supportedLocales: const [appLocale],

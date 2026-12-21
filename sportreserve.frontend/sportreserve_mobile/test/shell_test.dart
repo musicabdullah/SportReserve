@@ -4,8 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_mobile/app.dart';
 
+import 'support/auth_overrides.dart';
+
 Future<void> _pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: MobileApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: loggedInOverrides(), child: const MobileApp()),
+  );
   await tester.pumpAndSettle();
 }
 
