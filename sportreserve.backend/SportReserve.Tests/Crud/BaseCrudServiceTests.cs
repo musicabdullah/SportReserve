@@ -121,18 +121,34 @@ public sealed class BaseCrudServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GetPaged_WithFilter_IsNotCached()
+    public async Task GetPaged_WithFts_IsNotCached()
     {
         var city = await _service.InsertAsync(NewRequest("Tuzla"), CancellationToken.None);
         var byName = new ReferenceSearchObject { Fts = "Tuz" };
-        var active = new ReferenceSearchObject { IsActive = true };
         await _service.GetPagedAsync(byName, CancellationToken.None);
-        await _service.GetPagedAsync(active, CancellationToken.None);
 
         await RenameDirectlyAsync(city.Id, "Tuzla nova");
 
         Assert.Equal("Tuzla nova", (await _service.GetPagedAsync(byName, CancellationToken.None)).Items.Single().Name);
-        Assert.Equal("Tuzla nova", (await _service.GetPagedAsync(active, CancellationToken.None)).Items.Single().Name);
+    }
+
+    [Fact]
+    public async Task GetPaged_ActiveFirstPage_IsCachedSeparatelyUntilChange()
+    {
+        var city = await _service.InsertAsync(NewRequest("Tuzla"), CancellationToken.None);
+        var active = new ReferenceSearchObject { IsActive = true };
+        var inactive = new ReferenceSearchObject { IsActive = false };
+        await _service.GetPagedAsync(active, CancellationToken.None);
+        await _service.GetPagedAsync(inactive, CancellationToken.None);
+
+        await RenameDirectlyAsync(city.Id, "Promijenjeno mimo servisa");
+        Assert.Equal("Tuzla", (await _service.GetPagedAsync(active, CancellationToken.None)).Items.Single().Name);
+        Assert.Empty((await _service.GetPagedAsync(inactive, CancellationToken.None)).Items);
+
+        await _service.UpdateAsync(city.Id, new TestCityRequest { Name = "Tuzla grad", PostalCode = "75000", IsActive = false }, CancellationToken.None);
+
+        Assert.Empty((await _service.GetPagedAsync(active, CancellationToken.None)).Items);
+        Assert.Equal("Tuzla grad", (await _service.GetPagedAsync(inactive, CancellationToken.None)).Items.Single().Name);
     }
 
     [Fact]
@@ -226,5 +242,7 @@ public sealed class BaseCrudServiceTests : IAsyncLifetime
         : BaseReferenceService<CityNameResponse, ReferenceSearchObject, City, TestCityRequest, TestCityRequest>(context, mapper, cache)
     {
         protected override string NotFoundMessage => "Grad ne postoji.";
+
+        protected override string Label => "Grad";
     }
 }
