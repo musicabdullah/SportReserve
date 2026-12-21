@@ -13,7 +13,7 @@ public abstract class BaseReadController<TModel, TSearch>(IReadService<TModel, T
     where TSearch : BaseSearchObject
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResult<TModel>>> Get([FromQuery] TSearch search, CancellationToken cancellationToken) =>
+    public virtual async Task<ActionResult<PagedResult<TModel>>> Get([FromQuery] TSearch search, CancellationToken cancellationToken) =>
         await service.GetPagedAsync(search, cancellationToken);
 
     [HttpGet("{id:int}")]
