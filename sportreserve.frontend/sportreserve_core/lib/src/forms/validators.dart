@@ -98,6 +98,27 @@ abstract final class Validators {
     invalid: 'Kod ima tačno 6 cifara.',
   );
 
+  // ReferenceRequest.Name, CityRequest.PostalCode, SportRequest/ReservationStatusRequest.Description
+  static String? referenceName(String? value) => _check(
+    value,
+    required: 'Naziv je obavezan.',
+    maxLength: 100,
+    tooLong: 'Naziv može imati najviše 100 znakova.',
+  );
+
+  static String? postalCode(String? value) => _check(
+    value,
+    required: 'Poštanski broj je obavezan.',
+    maxLength: 10,
+    tooLong: 'Poštanski broj može imati najviše 10 znakova.',
+  );
+
+  /// Opis nije obavezan, pa se provjerava samo dužina.
+  static String? description(String? value) =>
+      value != null && value.length > 500
+      ? 'Opis može imati najviše 500 znakova.'
+      : null;
+
   /// Potvrda se poredi s trenutnom vrijednošću lozinke u trenutku validacije.
   static FormFieldValidator<String> confirmPassword(
     String Function() password,

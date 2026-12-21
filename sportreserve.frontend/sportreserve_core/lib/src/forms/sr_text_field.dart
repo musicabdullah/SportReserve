@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_spacing.dart';
-import '../theme/sr_colors.dart';
 import '../auth/password_reset_rules.dart';
+import 'field_label.dart';
 import 'validators.dart';
 
 /// Polje forme: labela iznad polja (velikim slovima), primjer u polju, greška ispod.
@@ -54,18 +54,10 @@ class _SrTextFieldState extends State<SrTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.srColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          widget.label.toUpperCase(),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: colors.textSecondary,
-            fontWeight: FontWeight.w700,
-            letterSpacing: AppSpacing.labelLetterSpacing,
-          ),
-        ),
+        FieldLabel(widget.label),
         const SizedBox(height: AppSpacing.sm),
         TextFormField(
           controller: widget.controller,
