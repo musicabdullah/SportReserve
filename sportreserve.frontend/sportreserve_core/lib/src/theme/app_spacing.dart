@@ -14,6 +14,15 @@ class AppSpacing {
 
   /// Velika ikona u praznom stanju i stanju greške.
   static const double iconLarge = 48;
+
+  /// Visina glavnog dugmeta forme.
+  static const double buttonHeight = 48;
+
+  /// Razmak slova u labelama velikim slovima (labele polja, grupe menija).
+  static const double labelLetterSpacing = 1.2;
+
+  /// Najveća širina samostalne forme (prijava, registracija, reset).
+  static const double formMaxWidth = 440;
 }
 
 /// Zaobljenja uglova.

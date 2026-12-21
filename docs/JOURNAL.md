@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-21: Prijava, registracija i reset lozinke u aplikacijama
+
+**Kontekst:** Backend je već imao prijavu, registraciju, odjavu i reset lozinke, ali obje aplikacije su otvarale shell bez prijave. Ovo je i prva forma u Flutteru, pa sam htio da njen obrazac odmah bude onaj koji će koristiti sve kasnije forme.
+**Danas urađeno:** U `sportreserve_core` su stanje prijave (`AuthController`), čuvanje tokena u sigurnom skladištu platforme i zajednička forma za prijavu. Tu su i dijelovi svake forme: polje s labelom iznad i greškom ispod, validatori s istim pravilima i porukama kao backend, mixin koji šalje formu i pamti grešku servera, te dugme koje je onemogućeno dok zahtjev traje. Desktop ima ekran za prijavu i "Administrator | Odjava" gore desno. Mobilna ima prijavu, registraciju poslije koje je korisnik odmah prijavljen, reset lozinke u dva koraka i odjavu na profilu. Aplikacija pri startu provjeri sačuvan token s `GET /users/me`.
+**Problemi:** `ApiClient` je svaki 401 tretirao kao isteklu sesiju i odjavljivao korisnika, iako 401 može doći i sa rute za koju korisnik nije ni bio prijavljen. Token se uopšte nije slao uz zahtjeve. Kontroler prijave koristi API klijent, a API klijent na 401 zove kontroler, pa bi njihovo direktno povezivanje napravilo krug. Od ovog taska aplikacije imaju plugin s nativnim kodom (`flutter_secure_storage`), a na Windowsu Flutter takve pluginove povezuje symlinkovima i bez uključenog Developer Mode build ne prolazi.
+**Rješenje/odluke:** Na 401 se odjavljuje samo kad je zahtjev nosio token, a korisnik vidi poruku backenda ako je odgovor ima. Klijent token čita iz malog objekta koji mijenja samo kontroler, pa kruga nema. Lokalna odjava zbog 401 ne zove `/auth/logout`, pa više istovremenih 401 napravi samo jednu odjavu. Obična odjava briše sesiju i kad server ne odgovori. Kad server ne odgovara pri startu, aplikacija pokaže grešku s dugmetom "Pokušaj ponovo" i ne briše sačuvanu sesiju. Router se ne gradi iznova kad se prijava promijeni, nego samo ponovo izračuna preusmjeravanje. Dugme za novi kod je onemogućeno 60 sekundi, uz tekst koliko još treba čekati. Testovi zamjenjuju sigurno skladište i HTTP vezu, a JSON odgovore sam provjerio i na pravom API-ju: 403 za pogrešnu aplikaciju, 401 s porukom za opozvan token i grešku `email` za zauzet email.
+**Sljedeće:** Ručna provjera na Windowsu i Android emulatoru, kad Developer Mode bude uključen.
+
 ## 2026-12-20: Reset lozinke
 
 **Kontekst:** Korisnik koji zaboravi lozinku mora je moći promijeniti sam, a da odgovor na zahtjev ne otkrije postoji li račun s tim emailom.

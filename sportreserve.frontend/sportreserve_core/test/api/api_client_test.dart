@@ -9,10 +9,12 @@ const _baseUrl = 'http://localhost:5080';
 
 ApiClient _client(
   MockClientHandler handler, {
+  String? token,
   void Function()? onUnauthorized,
 }) => ApiClient(
   _baseUrl,
   client: MockClient(handler),
+  tokenProvider: () => token,
   onUnauthorized: onUnauthorized,
 );
 
@@ -104,18 +106,52 @@ void main() {
     expect(error.fieldErrors, isEmpty);
   });
 
-  test('401 poziva onUnauthorized tačno jednom', () async {
+  test(
+    'šalje token kao Bearer kad postoji, a bez tokena nema zaglavlja',
+    () async {
+      final sent = <http.Request>[];
+      Future<http.Response> handler(http.Request request) async {
+        sent.add(request);
+        return http.Response('', 204);
+      }
+
+      await _client(handler, token: 'abc').get('/users/me');
+      await _client(handler).get('/users/me');
+      await _client(handler, token: '').get('/users/me');
+
+      expect(sent[0].headers['Authorization'], 'Bearer abc');
+      expect(sent[1].headers.containsKey('Authorization'), isFalse);
+      expect(sent[2].headers.containsKey('Authorization'), isFalse);
+    },
+  );
+
+  test('401 zahtjeva s tokenom poziva onUnauthorized tačno jednom', () async {
     var calls = 0;
     final client = _client(
       (_) async => http.Response('', 401),
+      token: 'istekao',
       onUnauthorized: () => calls++,
     );
 
-    final error = await _capture(client.get('/api/profile'));
+    final error = await _capture(client.get('/users/me'));
 
     expect(calls, 1);
     expect(error.statusCode, 401);
     expect(error.message, ApiClient.unauthorizedMessage);
+  });
+
+  test('401 bez tokena ne odjavljuje i prenosi poruku backenda', () async {
+    var calls = 0;
+    final client = _client(
+      (_) async => _json({'message': 'Prijava nije uspjela.'}, 401),
+      onUnauthorized: () => calls++,
+    );
+
+    final error = await _capture(client.post('/auth/login'));
+
+    expect(calls, 0);
+    expect(error.statusCode, 401);
+    expect(error.message, 'Prijava nije uspjela.');
   });
 
   test('tijelo koje nije ErrorResponse daje generičku poruku', () async {

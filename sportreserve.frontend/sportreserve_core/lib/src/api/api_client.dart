@@ -11,6 +11,7 @@ class ApiClient {
   ApiClient(
     this.baseUrl, {
     http.Client? client,
+    this.tokenProvider,
     this.onUnauthorized,
     this.timeout = const Duration(seconds: 30),
   }) : _client = client ?? http.Client();
@@ -26,7 +27,11 @@ class ApiClient {
   final http.Client _client;
   final Duration timeout;
 
-  /// Poziva se na svaki 401, da aplikacija odjavi korisnika.
+  /// Token prijavljenog korisnika; bez njega zahtjev ide bez zaglavlja Authorization.
+  final String? Function()? tokenProvider;
+
+  /// Poziva se na 401 zahtjeva koji je nosio token, da aplikacija odjavi korisnika.
+  /// Anonimne rute (prijava, registracija, reset) token ne nose, pa njihov 401 ne odjavljuje.
   final void Function()? onUnauthorized;
 
   Future<Object?> get(String path, {Map<String, String>? query}) =>
@@ -59,6 +64,11 @@ class ApiClient {
   }) async {
     final request = http.Request(method, buildUri(path, query: query))
       ..headers['Accept'] = 'application/json';
+    final token = tokenProvider?.call();
+    final sentToken = token != null && token.isNotEmpty;
+    if (sentToken) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
     if (body != null) {
       request.headers['Content-Type'] = 'application/json; charset=utf-8';
       request.body = jsonEncode(body);
@@ -87,24 +97,28 @@ class ApiClient {
     }
 
     if (status == HttpStatus.unauthorized) {
-      onUnauthorized?.call();
-      throw const ApiException(HttpStatus.unauthorized, unauthorizedMessage);
+      if (sentToken) onUnauthorized?.call();
+      throw _errorFrom(response, fallbackMessage: unauthorizedMessage);
     }
 
-    throw _errorFrom(response);
+    throw _errorFrom(response, fallbackMessage: unexpectedErrorMessage);
   }
 
   // Backend vraća ErrorResponse: {"message": "...", "errors": {"polje": ["..."]}}.
-  static ApiException _errorFrom(http.Response response) {
+  // Bez takvog tijela korisnik dobija fallbackMessage.
+  static ApiException _errorFrom(
+    http.Response response, {
+    required String fallbackMessage,
+  }) {
     final Object? decoded;
     try {
       decoded = jsonDecode(response.body);
     } on FormatException {
-      return ApiException(response.statusCode, unexpectedErrorMessage);
+      return ApiException(response.statusCode, fallbackMessage);
     }
 
     if (decoded is! Map<String, dynamic> || decoded['message'] is! String) {
-      return ApiException(response.statusCode, unexpectedErrorMessage);
+      return ApiException(response.statusCode, fallbackMessage);
     }
 
     final fieldErrors = <String, List<String>>{};
