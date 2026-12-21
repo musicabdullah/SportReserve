@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using SportReserve.Model.Constants;
 
 namespace SportReserve.Model.SearchObjects;
@@ -17,5 +18,6 @@ public class BaseSearchObject
         set => field = Math.Clamp(value, 1, PagingRules.MaxPageSize);
     } = PagingRules.DefaultPageSize;
 
+    [StringLength(100, ErrorMessage = "Pretraga može imati najviše 100 znakova.")]
     public string? Fts { get; set; }
 }
