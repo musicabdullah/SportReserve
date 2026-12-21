@@ -1,6 +1,9 @@
 using Mapster;
 using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
+using SportReserve.Model.Requests;
+using SportReserve.Model.Responses;
+using SportReserve.Model.SearchObjects;
 
 namespace SportReserve.Services.Services;
 
@@ -15,5 +18,18 @@ public static class ServicesRegistration
             .AddScoped<IAuthService, AuthService>()
             .AddScoped<IPasswordResetService, PasswordResetService>()
             .AddScoped<IUserService, UserService>()
-            .AddScoped<ITokenSessionService, TokenSessionService>();
+            .AddScoped<ITokenSessionService, TokenSessionService>()
+            .AddReferenceServices();
+
+    private static IServiceCollection AddReferenceServices(this IServiceCollection services) =>
+        services
+            .AddScoped<ICRUDService<CityResponse, ReferenceSearchObject, CityRequest, CityRequest>, CityService>()
+            .AddScoped<ICRUDService<SportResponse, ReferenceSearchObject, SportRequest, SportRequest>, SportService>()
+            .AddScoped<ICRUDService<ReservationStatusResponse, ReferenceSearchObject, ReservationStatusRequest, ReservationStatusRequest>,
+                ReservationStatusService>()
+            .AddScoped<ICRUDService<RoleResponse, ReferenceSearchObject, ReferenceRequest, ReferenceRequest>, RoleService>()
+            .AddScoped<SurfaceTypeService>()
+            .AddScoped<CourtTypeService>()
+            .AddScoped<CancellationReasonService>()
+            .AddScoped<BlockReasonService>();
 }

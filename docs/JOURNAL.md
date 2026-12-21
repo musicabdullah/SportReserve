@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-21: API za svih osam šifarnika
+
+**Kontekst:** Generički CRUD je bio spreman, ali ga nijedan pravi šifarnik nije koristio. Upute traže CRUD za sve referentne podatke, a prijava za njih ima i pravila: naziv se ne smije ponoviti, zapis koji se koristi se samo deaktivira, a sistemski statusi i role se ne diraju.
+**Danas urađeno:** Rute za gradove, sportove, vrste podloge, tipove terena, statuse rezervacija, razloge otkazivanja, razloge blokade i role, svaka s listom, detaljem, dodavanjem, izmjenom i brisanjem. Provjera jedinstvenog naziva je na jednom mjestu za sve šifarnike i vraća poruku tipa "Grad Mostar već postoji.". Brisanje zapisa koji se koristi nabroji ko ga koristi i koliko puta. Sport se ne može deaktivirati dok ima aktivnih terena. Sistemski statusi se ne mogu obrisati ni deaktivirati, a status "Otkazana" se ne može uračunati u vrijednost. Sistemske role se ne mogu obrisati, preimenovati ni deaktivirati. Korisnik mobilne aplikacije u listama dobija samo aktivne zapise, a role vidi samo administrator.
+**Problemi:** Za pravilo pri izmjeni servis mora znati novi naziv prije nego što se podaci prepišu, a svaki šifarnik ima svoj request. Ako bi se lista samo aktivnih zapisa nametnula mobilnoj, ne bi išla u keš, jer je do sada svaki filter preskakao keš, pa bi keš pomagao samo desktopu. Za testove "u upotrebi" trebala je rezervacija u testnoj bazi, ali SQLite ne generiše kolonu za verziju reda, a EF je ne šalje sam.
+**Rješenje/odluke:** Svi requesti šifarnika nasljeđuju jednu klasu s nazivom i statusom, pa bazni servis zna naziv i validira ga jednom. Naziv se prije provjere skrati za razmake. Kod i oznaka sistemskog zapisa nisu u requestu, pa ih API ne može promijeniti. Role i statusi koje doda administrator su uvijek nesistemski. Keš sada pamti prvu stranicu posebno za aktivne, neaktivne i sve, a pretraga po nazivu i dalje ide u bazu. Za ne-admina se filter aktivnih postavlja u controlleru, jer servis ne zna ko šalje zahtjev. U testu se rezervacija upisuje direktnim SQL-om. Ako dva administratora u istoj sekundi upišu isti naziv, drugi dobija grešku baze. To je rijetko i zabilježeno.
+**Sljedeće:** Desktop: generički ekran tabele i šifarnici (task 13).
+
 ## 2026-12-21: Generički CRUD za šifarnike
 
 **Kontekst:** Sistem ima osam šifarnika (gradovi, sportovi, podloge, tipovi terena, statusi, dva razloga i role) i svaki treba listu s pretragom i paginacijom, detalj, dodavanje, izmjenu i brisanje. Pisati to osam puta značilo bi osam kopija istog koda, pa sam prvo napravio zajednički obrazac, kao na vježbama.
