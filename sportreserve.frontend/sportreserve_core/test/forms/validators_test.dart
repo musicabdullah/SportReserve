@@ -121,4 +121,38 @@ void main() {
       expect(Validators.code(value), 'Kod ima tačno 6 cifara.');
     }
   });
+
+  // ReferenceRequest, CityRequest, SportRequest.
+  group('šifarnici', () {
+    test('naziv je obavezan i ima najviše 100 znakova', () {
+      for (final value in [null, '', '   ']) {
+        expect(Validators.referenceName(value), 'Naziv je obavezan.');
+      }
+      expect(Validators.referenceName('a' * 100), isNull);
+      expect(
+        Validators.referenceName('a' * 101),
+        'Naziv može imati najviše 100 znakova.',
+      );
+    });
+
+    test('poštanski broj je obavezan i ima najviše 10 znakova', () {
+      expect(Validators.postalCode(''), 'Poštanski broj je obavezan.');
+      expect(Validators.postalCode('88000'), isNull);
+      expect(Validators.postalCode('1' * 10), isNull);
+      expect(
+        Validators.postalCode('1' * 11),
+        'Poštanski broj može imati najviše 10 znakova.',
+      );
+    });
+
+    test('opis nije obavezan i ima najviše 500 znakova', () {
+      expect(Validators.description(null), isNull);
+      expect(Validators.description(''), isNull);
+      expect(Validators.description('a' * 500), isNull);
+      expect(
+        Validators.description('a' * 501),
+        'Opis može imati najviše 500 znakova.',
+      );
+    });
+  });
 }

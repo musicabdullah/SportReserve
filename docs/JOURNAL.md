@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-21: Desktop ekrani šifarnika
+
+**Kontekst:** API za šifarnike je bio gotov, a desktop je za Gradove, Sportove i Ostale šifarnike još prikazivao praznu stranicu. Ovo je prvi pravi admin ekran, pa sam htio da tabela, filter traka i forma budu obrazac koji kasnije koriste i objekti, tereni, korisnici i rezervacije.
+**Danas urađeno:** Filter traka (pretraga po nazivu, status i dugme "Traži"), tabela sa serverskom paginacijom ("Prikazano 1–20 od 47" i brojevi stranica), modal forme s "X" gore desno, potvrdni dijalog i akcija u tabeli koja je onemogućena uz tooltip s razlogom. Sve to koristi jedan ekran liste koji za svaki šifarnik dobija kratak opis: rutu, nazive, dodatna polja i kolone. Gradovi i Sportovi imaju svoje stavke u meniju, a ostalih šest šifarnika su tabovi. Statusi rezervacija biraju boju iz prigušene palete. U `sportreserve_core` su dodani modeli šifarnika, `PagedResult`, validatori naziva, poštanskog broja i opisa (iste poruke kao backend), potvrdni dijalog i padajuća lista s labelom iznad polja.
+**Problemi:** Backend vraća šifarnike sortirane po nazivu, a upute traže da poslije snimanja novi zapis bude na vrhu liste. Sistemski statusi i role imaju pravila koja backend provjerava tek kad zahtjev stigne, pa bi korisnik prvo kliknuo, a tek onda saznao da akcija nije dozvoljena. Brzo klikanje po stranicama moglo je pustiti da stariji odgovor stigne poslije novijeg i pokaže pogrešnu stranicu.
+**Rješenje/odluke:** Sortiranje na backendu sam ostavio, jer je po nazivu ispravno za padajuće liste. Ekran sačuvani zapis prikači na vrh liste dok se ne promijeni pretraga ili stranica. Za sistemske zapise su Obriši i Deaktiviraj onemogućeni, a tooltip pokazuje istu poruku koju bi vratio backend. Status "Otkazana" u formi ima isključen prekidač za uračunavanje u vrijednost, s objašnjenjem. Deaktivacija i brisanje traže potvrdu, a aktivacija ne, jer se lako vrati. Kad se zapis koristi, prikaže se poruka backenda koja kaže ko ga koristi, bez automatske deaktivacije. Paleta boja ima i boje sistemskih statusa iz seeda, a kod izmjene se ponudi i boja koja nije u paleti, da se postojeća vrijednost ne izgubi. Svaki zahtjev liste nosi redni broj, pa se zastarjeli odgovor odbaci.
+**Sljedeće:** API objekata i terena (task 14).
+
 ## 2026-12-21: API za svih osam šifarnika
 
 **Kontekst:** Generički CRUD je bio spreman, ali ga nijedan pravi šifarnik nije koristio. Upute traže CRUD za sve referentne podatke, a prijava za njih ima i pravila: naziv se ne smije ponoviti, zapis koji se koristi se samo deaktivira, a sistemski statusi i role se ne diraju.
