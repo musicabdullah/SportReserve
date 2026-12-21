@@ -47,10 +47,13 @@ public class ControllerAuthorizationTests
         Assert.Equal(AppRoles.Admin, authorize?.Roles);
     }
 
-    [Fact]
-    public void Roles_RequireAdminForReading()
+    [Theory]
+    [InlineData(typeof(RolesController))]
+    [InlineData(typeof(FacilitiesController))]
+    [InlineData(typeof(CourtsController))]
+    public void AdminOnlyControllers_RequireAdminForReading(Type controller)
     {
-        var authorize = typeof(RolesController).GetCustomAttribute<AuthorizeAttribute>(inherit: false);
+        var authorize = controller.GetCustomAttribute<AuthorizeAttribute>(inherit: false);
 
         Assert.Equal(AppRoles.Admin, authorize?.Roles);
     }
