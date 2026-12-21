@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-21: Logo aplikacije
+
+**Kontekst:** Obje aplikacije su imale podrazumijevanu Flutter ikonu, a na ekranima nije bilo nikakvog znaka. Htio sam da aplikacija na telefonu i na Windowsu izgleda kao gotov proizvod.
+**Danas urađeno:** Mobilna ima adaptivnu Android ikonu s teal pozadinom i jednobojnu verziju za temirane ikone (Android 13+). Desktop `.exe` ima novu ikonu u veličinama 16, 32, 48 i 256 px. Znak je na ekranima prijave obje aplikacije i u meniju desktopa, preko zajedničkog widgeta `SrLogo` iz core paketa.
+**Problemi:** Generator ikona podrazumijevano uvlači znak još 16%, pa bi na telefonu bio sitan, iako je slika već pripremljena za sigurnu zonu adaptivne ikone. Slike znaka od 512×512 imale su prazan prostor iznad i ispod, pa bi znak na ekranu bio upola niži od zadate visine. Prvi Windows build poslije zamjene ikone pao je zbog pokvarenog keša u `build/`.
+**Rješenje/odluke:** Uvlačenje sam isključio, a prije toga izmjerio da je cijeli znak unutar sigurnog kruga (293 od 313 px od centra). Slike za ekrane sam izrezao na granice znaka. SVG verziju ne koristim, jer bi za nju trebao dodatni paket, a PNG je dovoljno oštar. Ikone se generišu iz slika u `assets/launcher/`, pa se mogu ponovo napraviti jednom komandom. Za Windows je bio dovoljan `flutter clean`.
+**Sljedeće:** Generički read/CRUD servisi i controlleri (task 11).
+
 ## 2026-12-21: Prijava, registracija i reset lozinke u aplikacijama
 
 **Kontekst:** Backend je već imao prijavu, registraciju, odjavu i reset lozinke, ali obje aplikacije su otvarale shell bez prijave. Ovo je i prva forma u Flutteru, pa sam htio da njen obrazac odmah bude onaj koji će koristiti sve kasnije forme.
