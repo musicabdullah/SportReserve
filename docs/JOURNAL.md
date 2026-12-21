@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-21: Generički CRUD za šifarnike
+
+**Kontekst:** Sistem ima osam šifarnika (gradovi, sportovi, podloge, tipovi terena, statusi, dva razloga i role) i svaki treba listu s pretragom i paginacijom, detalj, dodavanje, izmjenu i brisanje. Pisati to osam puta značilo bi osam kopija istog koda, pa sam prvo napravio zajednički obrazac, kao na vježbama.
+**Danas urađeno:** Search objekat s brojem stranice, veličinom stranice i pretragom, i `PagedResult` kao jedan oblik odgovora za svaku listu. Bazni servisi za čitanje i za pisanje, s mjestima za pravila prije dodavanja, izmjene i brisanja, i pomoćnom metodom koja odbije brisanje zapisa koji se koristi i kaže ko ga koristi. Sloj za šifarnike dodaje pretragu po nazivu, filter aktivnih i sortiranje po nazivu. Keš za prvu stranicu šifarnika i bazni controlleri: čitanje za svakog prijavljenog, pisanje samo za administratora. Mapiranje ide preko Mapstera.
+**Problemi:** Nijedan šifarnik još ne koristi ove klase, a htio sam ih provjeriti kroz pravi HTTP zahtjev, s prijavom i ulogama. Za keš je trebalo smisliti kako ga poništiti bez pamćenja svih ključeva koji su upisani.
+**Rješenje/odluke:** Testovi koriste mali testni šifarnik nad tabelom gradova, koji postoji samo u test projektu. Prvi stvarni šifarnici dolaze u sljedećem tasku. Veličina stranice preko 100 se spušta na 100 umjesto da se odbije, pa nijedna lista ne može vratiti više redova. Keš za svaki entitet drži broj verzije u ključu. Svaka izmjena kroz servis poveća verziju, pa se stari unosi više ne čitaju i sami isteknu za 10 minuta. Filtrirane liste ne idu u keš. Pravilo za izmjenu se izvršava prije nego što se novi podaci prepišu, da može uporediti staru i novu vrijednost.
+**Sljedeće:** API za svih osam šifarnika (task 12).
+
 ## 2026-12-21: Logo aplikacije
 
 **Kontekst:** Obje aplikacije su imale podrazumijevanu Flutter ikonu, a na ekranima nije bilo nikakvog znaka. Htio sam da aplikacija na telefonu i na Windowsu izgleda kao gotov proizvod.

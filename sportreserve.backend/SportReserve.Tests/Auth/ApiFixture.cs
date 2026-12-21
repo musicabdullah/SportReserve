@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -5,14 +8,17 @@ using Microsoft.Extensions.DependencyInjection;
 using SportReserve.API.Controllers;
 using SportReserve.API.Middleware;
 using SportReserve.API.Security;
+using SportReserve.Model.SearchObjects;
 using SportReserve.Services.Configuration;
 using SportReserve.Services.Database;
 using SportReserve.Services.Messaging;
 using SportReserve.Services.Services;
+using SportReserve.Tests.Crud;
 
 namespace SportReserve.Tests.Auth;
 
 // API u memoriji: iste registracije i redoslijed middlewarea kao u Program.cs, samo je baza SQLite, a poruke se pamte umjesto da idu na RabbitMQ.
+// Uz to ima testni šifarnik /test-cities za provjeru generičkog CRUD obrasca.
 public sealed class ApiFixture : IAsyncLifetime
 {
     public const string JwtKey = "test-key-test-key-test-key-test-key";
@@ -44,7 +50,10 @@ public sealed class ApiFixture : IAsyncLifetime
         builder.Services.AddSingleton<IMessagePublisher>(Publisher);
         builder.Services.AddApiControllers();
         builder.Services.AddJwtAuthentication();
-        builder.Services.AddMvcCore().AddApplicationPart(typeof(AuthController).Assembly);
+        builder.Services.AddScoped<ICRUDService<TestCityResponse, ReferenceSearchObject, TestCityRequest, TestCityRequest>, TestCityService>();
+        builder.Services.AddMvcCore()
+            .AddApplicationPart(typeof(AuthController).Assembly)
+            .AddApplicationPart(typeof(ApiFixture).Assembly);
 
         _app = builder.Build();
         _app.UseMiddleware<ExceptionMiddleware>();
@@ -54,6 +63,19 @@ public sealed class ApiFixture : IAsyncLifetime
         await _app.StartAsync();
 
         Client = _app.GetTestClient();
+    }
+
+    // Klijent prijavljenog korisnika iz SqliteTestDatabase ("desktop" je administrator, "mobile" korisnik).
+    public async Task<HttpClient> CreateClientAsync(string login, string clientApp)
+    {
+        using var response = await Client.PostAsJsonAsync(
+            "/auth/login", new { usernameOrEmail = login, password = SqliteTestDatabase.Password, clientApp });
+        response.EnsureSuccessStatusCode();
+        var token = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+
+        var client = _app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
     }
 
     public async Task DisposeAsync()

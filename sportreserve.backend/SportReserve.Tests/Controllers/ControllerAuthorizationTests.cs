@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SportReserve.API.Controllers;
+using SportReserve.Model.Constants;
 
 namespace SportReserve.Tests.Controllers;
 
@@ -33,5 +34,16 @@ public class ControllerAuthorizationTests
         Assert.Equal(
             ["AuthController.ForgotPassword", "AuthController.Login", "AuthController.Register", "AuthController.ResetPassword"],
             anonymous);
+    }
+
+    [Theory]
+    [InlineData("Insert")]
+    [InlineData("Update")]
+    [InlineData("Delete")]
+    public void BaseCrudWriteActions_RequireAdmin(string action)
+    {
+        var authorize = typeof(BaseCRUDController<,,,>).GetMethod(action)!.GetCustomAttribute<AuthorizeAttribute>();
+
+        Assert.Equal(AppRoles.Admin, authorize?.Roles);
     }
 }
