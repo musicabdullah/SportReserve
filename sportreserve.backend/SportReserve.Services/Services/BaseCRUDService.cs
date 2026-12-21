@@ -24,7 +24,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         await Context.SaveChangesAsync(cancellationToken);
         OnChanged();
 
-        return Mapper.Map<TModel>(entity);
+        return await MapResultAsync(entity, cancellationToken);
     }
 
     public async Task<TModel> UpdateAsync(int id, TUpdate request, CancellationToken cancellationToken)
@@ -37,7 +37,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         await Context.SaveChangesAsync(cancellationToken);
         OnChanged();
 
-        return Mapper.Map<TModel>(entity);
+        return await MapResultAsync(entity, cancellationToken);
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
@@ -58,6 +58,11 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
 
     protected virtual Task BeforeDeleteAsync(TEntity entity, CancellationToken cancellationToken) =>
         Task.CompletedTask;
+
+    // Odgovor na insert i update. Servis čiji DTO čita povezane tabele (naziv grada, sportovi) ga ponovo čita iz baze,
+    // jer upravo upisan entitet nema učitane navigacije.
+    protected virtual Task<TModel> MapResultAsync(TEntity entity, CancellationToken cancellationToken) =>
+        Task.FromResult(Mapper.Map<TModel>(entity));
 
     // Poziva se poslije svakog uspješnog upisa; šifarnici ovdje poništavaju keš.
     protected virtual void OnChanged()
