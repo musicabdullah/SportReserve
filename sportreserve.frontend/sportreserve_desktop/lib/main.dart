@@ -14,5 +14,10 @@ Future<void> main() async {
     return;
   }
 
-  runApp(const ProviderScope(child: DesktopApp()));
+  runApp(
+    ProviderScope(
+      overrides: [clientAppProvider.overrideWithValue(ClientApp.desktop)],
+      child: const DesktopApp(),
+    ),
+  );
 }

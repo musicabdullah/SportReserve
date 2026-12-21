@@ -32,7 +32,7 @@ class Sidebar extends StatelessWidget {
               style: textTheme.labelMedium?.copyWith(
                 color: colors.sidebarGroup,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
+                letterSpacing: AppSpacing.labelLetterSpacing,
               ),
             ),
           ),
@@ -70,7 +70,7 @@ class Sidebar extends StatelessWidget {
                     style: textTheme.titleSmall?.copyWith(
                       color: colors.primaryAccent,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
+                      letterSpacing: AppSpacing.labelLetterSpacing,
                     ),
                   ),
                 ],

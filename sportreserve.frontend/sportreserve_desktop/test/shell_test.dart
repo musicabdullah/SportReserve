@@ -5,11 +5,15 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_desktop/app.dart';
 import 'package:sportreserve_desktop/shell/navigation_items.dart';
 
+import 'support/auth_overrides.dart';
+
 Future<void> _pumpApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1440, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const ProviderScope(child: DesktopApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: loggedInOverrides(), child: const DesktopApp()),
+  );
   await tester.pumpAndSettle();
 }
 
