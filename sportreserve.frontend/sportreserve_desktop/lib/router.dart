@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
 import 'features/auth/presentation/login_page.dart';
+import 'features/reference_data/presentation/reference_data_page.dart';
+import 'features/reference_data/presentation/reference_definitions.dart';
+import 'features/reference_data/presentation/reference_list_page.dart';
 import 'shell/admin_shell.dart';
 import 'shell/navigation_items.dart';
 import 'shell/placeholder_page.dart';
@@ -44,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: item.path,
               pageBuilder: (context, state) =>
-                  NoTransitionPage(child: PlaceholderPage(title: item.title)),
+                  NoTransitionPage(child: _pageFor(item)),
             ),
         ],
       ),
@@ -56,3 +59,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Ekran stavke menija; stavke bez urađenog ekrana još vode na `PlaceholderPage`.
+Widget _pageFor(NavigationItem item) => switch (item.path) {
+  citiesPath => ReferenceListPage(definition: citiesDefinition),
+  sportsPath => ReferenceListPage(definition: sportsDefinition),
+  referenceDataPath => const ReferenceDataPage(),
+  _ => PlaceholderPage(title: item.title),
+};

@@ -9,6 +9,11 @@ class NavigationItem {
   final IconData icon;
 }
 
+// Putanje koje i ruter koristi za izbor ekrana.
+const String citiesPath = '/cities';
+const String sportsPath = '/sports';
+const String referenceDataPath = '/reference-data';
+
 /// Lijevi meni po mockupu 02. Iz ove liste se grade i meni i rute.
 const List<NavigationItem> navigationItems = [
   NavigationItem(
@@ -40,19 +45,19 @@ const List<NavigationItem> navigationItems = [
   NavigationItem(
     'Referentni podaci',
     'Gradovi',
-    '/cities',
+    citiesPath,
     Icons.location_city_outlined,
   ),
   NavigationItem(
     'Referentni podaci',
     'Sportovi',
-    '/sports',
+    sportsPath,
     Icons.sports_soccer_outlined,
   ),
   NavigationItem(
     'Referentni podaci',
     'Ostali šifarnici',
-    '/reference-data',
+    referenceDataPath,
     Icons.list_alt_outlined,
   ),
   NavigationItem(

@@ -1,0 +1,55 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sportreserve_core/sportreserve_core.dart';
+
+typedef JsonFactory<T> = T Function(Map<String, dynamic> json);
+
+/// CRUD šifarnika preko ruta iz taska 12: `/<resource>` i `/<resource>/{id}`.
+class ReferenceApi {
+  const ReferenceApi(this._api);
+
+  final ApiClient _api;
+
+  /// Lista uvijek ide sa stranicom; `fts` i `isActive` samo kad su zadani.
+  Future<PagedResult<T>> search<T>(
+    String resource,
+    JsonFactory<T> fromJson, {
+    required int page,
+    required int pageSize,
+    String fts = '',
+    bool? isActive,
+  }) async {
+    final json = await _api.get(
+      '/$resource',
+      query: {
+        'page': '$page',
+        'pageSize': '$pageSize',
+        if (fts.isNotEmpty) 'fts': fts,
+        if (isActive != null) 'isActive': '$isActive',
+      },
+    );
+    return PagedResult.fromJson(json as Map<String, dynamic>, fromJson);
+  }
+
+  Future<T> insert<T>(
+    String resource,
+    Map<String, Object?> body,
+    JsonFactory<T> fromJson,
+  ) async => fromJson(
+    await _api.post('/$resource', body: body) as Map<String, dynamic>,
+  );
+
+  Future<T> update<T>(
+    String resource,
+    int id,
+    Map<String, Object?> body,
+    JsonFactory<T> fromJson,
+  ) async => fromJson(
+    await _api.put('/$resource/$id', body: body) as Map<String, dynamic>,
+  );
+
+  Future<void> delete(String resource, int id) => _api.delete('/$resource/$id');
+}
+
+final referenceApiProvider = Provider<ReferenceApi>(
+  (ref) => ReferenceApi(ref.watch(apiClientProvider)),
+);
