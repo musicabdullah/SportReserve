@@ -71,4 +71,26 @@ void main() {
 
     expect(find.text('Adresa API-ja nije postavljena.'), findsOneWidget);
   });
+
+  testWidgets('SrLogo učitava obje varijante znaka iz asseta paketa', (
+    tester,
+  ) async {
+    for (final variant in SrLogoVariant.values) {
+      await tester.pumpWidget(_host(SrLogo(height: 48, variant: variant)));
+      final image = tester.widget<Image>(find.byType(Image)).image;
+      final element = tester.element(find.byType(Image));
+      Object? loadError;
+      await tester.runAsync(
+        () => precacheImage(
+          image,
+          element,
+          onError: (error, _) => loadError = error,
+        ),
+      );
+      await tester.pump();
+
+      expect(loadError, isNull, reason: 'znak ${variant.name}');
+      expect(find.bySemanticsLabel('SportReserve'), findsOneWidget);
+    }
+  });
 }

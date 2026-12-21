@@ -26,4 +26,5 @@ export 'src/theme/sr_colors.dart';
 export 'src/widgets/empty_state.dart';
 export 'src/widgets/error_state.dart';
 export 'src/widgets/price_text.dart';
+export 'src/widgets/sr_logo.dart';
 export 'src/widgets/status_chip.dart';
