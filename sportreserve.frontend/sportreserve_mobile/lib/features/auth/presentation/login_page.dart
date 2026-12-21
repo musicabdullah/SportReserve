@@ -20,6 +20,11 @@ class LoginPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Prijava')),
       body: AuthPageBody(
         children: [
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: SrLogo(height: AppSpacing.iconLarge),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             'Dobro došli u SportReserve',
             style: textTheme.headlineSmall?.copyWith(

@@ -24,6 +24,11 @@ class LoginPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: SrLogo(height: AppSpacing.iconLarge),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
                       'SportReserve',
                       style: textTheme.headlineSmall?.copyWith(

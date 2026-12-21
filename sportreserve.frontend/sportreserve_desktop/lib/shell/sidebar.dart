@@ -58,6 +58,11 @@ class Sidebar extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SrLogo(
+                    height: AppSpacing.xxl,
+                    variant: SrLogoVariant.white,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     'SportReserve',
                     style: textTheme.headlineSmall?.copyWith(
