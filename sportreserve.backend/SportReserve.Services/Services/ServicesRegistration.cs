@@ -24,7 +24,8 @@ public static class ServicesRegistration
     private static IServiceCollection AddFacilityServices(this IServiceCollection services) =>
         services
             .AddScoped<ICRUDService<FacilityResponse, FacilitySearchObject, FacilityRequest, FacilityRequest>, FacilityService>()
-            .AddScoped<ICRUDService<CourtResponse, CourtSearchObject, CourtInsertRequest, CourtUpdateRequest>, CourtService>();
+            .AddScoped<ICRUDService<CourtResponse, CourtSearchObject, CourtInsertRequest, CourtUpdateRequest>, CourtService>()
+            .AddScoped<IPublicFacilityService, PublicFacilityService>();
 
     private static IServiceCollection AddReferenceServices(this IServiceCollection services) =>
         services
