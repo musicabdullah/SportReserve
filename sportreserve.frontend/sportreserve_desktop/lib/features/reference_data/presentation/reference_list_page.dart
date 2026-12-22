@@ -4,6 +4,7 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 
 import '../../../widgets/filter_bar.dart';
 import '../../../widgets/paged_data_table.dart';
+import '../../../widgets/paged_list_state.dart';
 import '../../../widgets/table_action.dart';
 import '../data/reference_api.dart';
 import 'reference_definition.dart';
@@ -11,8 +12,8 @@ import 'reference_form_dialog.dart';
 
 /// Lista šifarnika (mockup 02): naslov s dugmetom za novi zapis, filter traka i tabela.
 ///
-/// Poslije snimanja zapis je na vrhu liste bez ručnog osvježavanja (upute §6), iako backend
-/// sortira po nazivu: sačuvani zapis se prikači na vrh dok se ne promijeni pretraga ili stranica.
+/// Poslije snimanja zapis je na vrhu liste bez ručnog osvježavanja (upute §6): to i paginaciju
+/// drži `PagedListState`.
 class ReferenceListPage<T extends ReferenceRecord>
     extends ConsumerStatefulWidget {
   const ReferenceListPage({super.key, required this.definition});
@@ -25,85 +26,38 @@ class ReferenceListPage<T extends ReferenceRecord>
 }
 
 class _ReferenceListPageState<T extends ReferenceRecord>
-    extends ConsumerState<ReferenceListPage<T>> {
-  // PagingRules.DefaultPageSize na backendu.
-  static const int _pageSize = 20;
-
+    extends ConsumerState<ReferenceListPage<T>>
+    with PagedListState<ReferenceListPage<T>, T> {
   String _search = '';
   StatusFilter _status = StatusFilter.all;
-  int _page = 1;
-  PagedResult<T>? _result;
-  bool _loading = false;
-  String? _error;
-  T? _pinned;
-
-  // Aktivacija, deaktivacija ili brisanje u toku: akcije redova su onemogućene, pa dupli klik
-  // ne šalje dva zahtjeva.
-  bool _actionBusy = false;
-
-  // Odgovor starijeg zahtjeva (npr. brzi klikovi po stranicama) ne smije prepisati noviji.
-  int _requestId = 0;
 
   ReferenceDefinition<T> get _definition => widget.definition;
 
   @override
   void initState() {
     super.initState();
-    _load(1);
+    load(1);
   }
 
-  Future<void> _load(int page) async {
-    final requestId = ++_requestId;
-    setState(() {
-      _page = page;
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final result = await ref
-          .read(referenceApiProvider)
-          .search(
-            _definition.resource,
-            _definition.fromJson,
-            page: page,
-            pageSize: _pageSize,
-            fts: _search,
-            isActive: _status.isActive,
-          );
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _result = result;
-        _loading = false;
-      });
-    } on ApiException catch (e) {
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
-  }
+  @override
+  Future<PagedResult<T>> fetch(int page, int pageSize) => ref
+      .read(referenceApiProvider)
+      .search(
+        _definition.resource,
+        _definition.fromJson,
+        page: page,
+        pageSize: pageSize,
+        fts: _search,
+        isActive: _status.isActive,
+      );
 
-  List<T> get _rows {
-    final items = _result?.items ?? const [];
-    final pinned = _pinned;
-    if (pinned == null) return items;
-    final rows = [pinned, ...items.where((item) => item.id != pinned.id)];
-    // Prikačeni zapis zauzme mjesto posljednjeg, pa stranica i "Prikazano 1–20" ostaju tačni.
-    if (rows.length > _pageSize) rows.removeLast();
-    return rows;
-  }
+  @override
+  int idOf(T row) => row.id;
 
   void _onSearch(String text, StatusFilter status) {
     _search = text;
     _status = status;
-    _pinned = null;
-    _load(1);
-  }
-
-  void _onPageChanged(int page) {
-    _pinned = null;
-    _load(page);
+    reloadFromStart();
   }
 
   Future<void> _openForm([T? record]) async {
@@ -124,12 +78,10 @@ class _ReferenceListPageState<T extends ReferenceRecord>
         ),
       ),
     );
-    _pinned = saved;
-    _load(1);
+    pinSaved(saved);
   }
 
   Future<void> _toggleActive(T record) async {
-    final messenger = ScaffoldMessenger.of(context);
     final deactivate = record.isActive;
     if (deactivate) {
       final confirmed = await showConfirmDialog(
@@ -144,36 +96,24 @@ class _ReferenceListPageState<T extends ReferenceRecord>
       );
       if (!confirmed) return;
     }
-    setState(() => _actionBusy = true);
-    try {
-      final saved = await ref.read(referenceApiProvider).update(
+    await runRowAction(
+      () => ref.read(referenceApiProvider).update(
         _definition.resource,
         record.id,
         {...record.toRequestJson(), 'isActive': !deactivate},
         _definition.fromJson,
-      );
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            _definition.successMessage(
-              saved.name,
-              deactivate ? 'deaktiviran' : 'aktiviran',
-            ),
-          ),
-        ),
-      );
-      if (_pinned?.id == saved.id) _pinned = saved;
-      _load(_page);
-    } on ApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    } finally {
-      if (mounted) setState(() => _actionBusy = false);
-    }
+      ),
+      successMessage: (saved) => _definition.successMessage(
+        saved.name,
+        deactivate ? 'deaktiviran' : 'aktiviran',
+      ),
+      onSuccess: (saved) {
+        if (pinned?.id == saved.id) pinned = saved;
+      },
+    );
   }
 
   Future<void> _delete(T record) async {
-    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showConfirmDialog(
       context,
       title: 'Brisanje: ${record.name}',
@@ -185,27 +125,16 @@ class _ReferenceListPageState<T extends ReferenceRecord>
       destructive: true,
     );
     if (!confirmed) return;
-    setState(() => _actionBusy = true);
-    try {
-      await ref
+    await runRowAction(
+      () => ref
           .read(referenceApiProvider)
-          .delete(_definition.resource, record.id);
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(_definition.successMessage(record.name, 'obrisan')),
-        ),
-      );
-      if (_pinned?.id == record.id) _pinned = null;
-      // Obrisan posljednji zapis stranice: prelazi se na prethodnu.
-      final lastOnPage = (_result?.items.length ?? 0) <= 1;
-      _load(lastOnPage && _page > 1 ? _page - 1 : _page);
-    } on ApiException catch (e) {
-      // Npr. "u upotrebi": poruka backenda kaže ko koristi zapis.
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    } finally {
-      if (mounted) setState(() => _actionBusy = false);
-    }
+          .delete(_definition.resource, record.id),
+      successMessage: (_) => _definition.successMessage(record.name, 'obrisan'),
+      onSuccess: (_) {
+        if (pinned?.id == record.id) pinned = null;
+      },
+      reloadPage: pageAfterDelete,
+    );
   }
 
   List<PagedColumn<T>> get _columns => [
@@ -245,19 +174,19 @@ class _ReferenceListPageState<T extends ReferenceRecord>
                 label: 'Deaktiviraj',
                 icon: Icons.toggle_off_outlined,
                 destructive: true,
-                onPressed: _actionBusy ? null : () => _toggleActive(record),
+                onPressed: actionBusy ? null : () => _toggleActive(record),
                 disabledReason: definition.deactivateLock?.call(record),
               )
             : TableAction(
                 label: 'Aktiviraj',
                 icon: Icons.toggle_on_outlined,
-                onPressed: _actionBusy ? null : () => _toggleActive(record),
+                onPressed: actionBusy ? null : () => _toggleActive(record),
               ),
         TableAction(
           label: 'Obriši',
           icon: Icons.delete_outline,
           destructive: true,
-          onPressed: _actionBusy ? null : () => _delete(record),
+          onPressed: actionBusy ? null : () => _delete(record),
           disabledReason: definition.deleteLock?.call(record),
         ),
       ],
@@ -298,14 +227,14 @@ class _ReferenceListPageState<T extends ReferenceRecord>
           const SizedBox(height: AppSpacing.xl),
           PagedDataTable<T>(
             columns: _columns,
-            rows: _rows,
-            totalCount: _result?.totalCount ?? 0,
-            page: _page,
-            pageSize: _pageSize,
-            onPageChanged: _onPageChanged,
-            loading: _loading,
-            errorMessage: _error,
-            onRetry: () => _load(_page),
+            rows: rows,
+            totalCount: result?.totalCount ?? 0,
+            page: page,
+            pageSize: PagedListState.pageSize,
+            onPageChanged: changePage,
+            loading: loading,
+            errorMessage: error,
+            onRetry: () => load(page),
             emptyMessage: 'Nema zapisa za zadanu pretragu.',
           ),
         ],
