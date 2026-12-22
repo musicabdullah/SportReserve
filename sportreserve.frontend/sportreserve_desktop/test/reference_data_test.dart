@@ -11,30 +11,7 @@ import 'package:sportreserve_desktop/features/reference_data/presentation/refere
 import 'package:sportreserve_desktop/features/reference_data/presentation/reference_list_page.dart';
 
 import 'support/auth_overrides.dart';
-
-/// Zahtjevi koje je ekran poslao i odgovori koje backend vraća, po metodi i putanji.
-class _FakeBackend {
-  final requests = <http.Request>[];
-  final responses = <String, FutureOr<http.Response> Function(http.Request)>{};
-
-  Future<http.Response> handle(http.Request request) async {
-    requests.add(request);
-    final key = '${request.method} ${request.url.path}';
-    final respond = responses[key];
-    if (respond == null) throw StateError('Neočekivan zahtjev: $key');
-    return await respond(request);
-  }
-
-  List<http.Request> sent(String method, String path) =>
-      requests.where((r) => r.method == method && r.url.path == path).toList();
-}
-
-Map<String, Object?> _page(List<Map<String, Object?>> items) => {
-  'items': items,
-  'totalCount': items.length,
-  'page': 1,
-  'pageSize': 20,
-};
+import 'support/fake_backend.dart';
 
 Map<String, Object?> _city(int id, String name, String postalCode) => {
   'id': id,
@@ -45,7 +22,7 @@ Map<String, Object?> _city(int id, String name, String postalCode) => {
 
 Future<void> _pumpPage<T extends ReferenceRecord>(
   WidgetTester tester,
-  _FakeBackend backend,
+  FakeBackend backend,
   ReferenceDefinition<T> definition,
 ) async {
   tester.view.physicalSize = const Size(1600, 1000);
@@ -72,12 +49,15 @@ Future<void> _pumpPage<T extends ReferenceRecord>(
 void main() {
   setUpAll(initializeAppFormatting);
 
-  late _FakeBackend backend;
+  late FakeBackend backend;
 
   setUp(() {
-    backend = _FakeBackend()
+    backend = FakeBackend()
       ..responses['GET /cities'] = (_) => jsonResponse(
-        _page([_city(11, 'Mostar', '88000'), _city(12, 'Sarajevo', '71000')]),
+        pageJson([
+          _city(11, 'Mostar', '88000'),
+          _city(12, 'Sarajevo', '71000'),
+        ]),
         200,
       );
   });
@@ -267,7 +247,7 @@ void main() {
     tester,
   ) async {
     backend.responses['GET /reservation-statuses'] = (_) => jsonResponse(
-      _page([
+      pageJson([
         {
           'id': 4,
           'name': 'Otkazana',
@@ -333,7 +313,7 @@ void main() {
 
   testWidgets('sistemska rola se ne može urediti, uz razlog', (tester) async {
     backend.responses['GET /roles'] = (_) => jsonResponse(
-      _page([
+      pageJson([
         {'id': 1, 'name': 'Administrator', 'isSystem': true, 'isActive': true},
       ]),
       200,
@@ -356,7 +336,7 @@ void main() {
       for (var i = 0; i < 20; i++) _city(100 + i, 'Grad $i', '7${i}000'),
     ];
     backend.responses['GET /cities'] = (_) =>
-        jsonResponse({..._page(cities), 'totalCount': 25}, 200);
+        jsonResponse({...pageJson(cities), 'totalCount': 25}, 200);
     backend.responses['POST /cities'] = (_) =>
         jsonResponse(_city(200, 'Zvornik', '75400'), 201);
     await _pumpPage(tester, backend, citiesDefinition);

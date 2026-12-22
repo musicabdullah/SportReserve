@@ -155,4 +155,75 @@ void main() {
       );
     });
   });
+
+  // Poruke iz FacilityRequest i CourtUpdateRequest.
+  group('objekti i tereni', () {
+    test('naziv, adresa i radno vrijeme su obavezni, uz najveću dužinu', () {
+      expect(Validators.facilityName(''), 'Naziv je obavezan.');
+      expect(Validators.facilityName('a' * 150), isNull);
+      expect(
+        Validators.facilityName('a' * 151),
+        'Naziv može imati najviše 150 znakova.',
+      );
+      expect(Validators.address('  '), 'Adresa je obavezna.');
+      expect(Validators.address('a' * 200), isNull);
+      expect(
+        Validators.address('a' * 201),
+        'Adresa može imati najviše 200 znakova.',
+      );
+      expect(Validators.workingHours(null), 'Radno vrijeme je obavezno.');
+      expect(Validators.workingHours('a' * 100), isNull);
+      expect(
+        Validators.workingHours('a' * 101),
+        'Radno vrijeme može imati najviše 100 znakova.',
+      );
+    });
+
+    test('opis objekta nije obavezan i ima najviše 1000 znakova', () {
+      expect(Validators.facilityDescription(null), isNull);
+      expect(Validators.facilityDescription('a' * 1000), isNull);
+      expect(
+        Validators.facilityDescription('a' * 1001),
+        'Opis može imati najviše 1000 znakova.',
+      );
+    });
+
+    test('kapacitet je cijeli broj od 1 do 500', () {
+      expect(Validators.capacity(''), 'Kapacitet je obavezan.');
+      for (final value in ['1', '10', '500']) {
+        expect(Validators.capacity(value), isNull);
+      }
+      for (final value in ['0', '501', '-3', 'abc', '2,5']) {
+        expect(
+          Validators.capacity(value),
+          'Kapacitet mora biti između 1 i 500.',
+          reason: value,
+        );
+      }
+    });
+
+    test('cijena prihvata zarez ili tačku, od 0 do 1000, s dvije decimale', () {
+      expect(Validators.price(''), 'Cijena termina je obavezna.');
+      for (final value in ['0', '60', '60,5', '60,50', '45.50', '1000']) {
+        expect(Validators.price(value), isNull, reason: value);
+      }
+      for (final value in ['-1', '1000,01', 'abc', 'NaN', 'Infinity']) {
+        expect(
+          Validators.price(value),
+          'Cijena termina mora biti između 0,00 i 1.000,00 KM.',
+          reason: value,
+        );
+      }
+      expect(
+        Validators.price('60,505'),
+        'Cijena termina može imati najviše 2 decimale.',
+      );
+    });
+
+    test('parsePrice čita zarez i tačku kao decimalni separator', () {
+      expect(Validators.parsePrice('45,50'), 45.5);
+      expect(Validators.parsePrice(' 45.50 '), 45.5);
+      expect(Validators.parsePrice('x'), isNull);
+    });
+  });
 }

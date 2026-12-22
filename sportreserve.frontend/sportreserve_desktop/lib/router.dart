@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
 import 'features/auth/presentation/login_page.dart';
+import 'features/courts/presentation/court_list_view.dart';
+import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/reference_data/presentation/reference_data_page.dart';
 import 'features/reference_data/presentation/reference_definitions.dart';
 import 'features/reference_data/presentation/reference_list_page.dart';
@@ -62,6 +64,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// Ekran stavke menija; stavke bez urađenog ekrana još vode na `PlaceholderPage`.
 Widget _pageFor(NavigationItem item) => switch (item.path) {
+  facilitiesPath => const FacilityListPage(),
+  courtsPath => const CourtListView(),
   citiesPath => ReferenceListPage(definition: citiesDefinition),
   sportsPath => ReferenceListPage(definition: sportsDefinition),
   referenceDataPath => const ReferenceDataPage(),
