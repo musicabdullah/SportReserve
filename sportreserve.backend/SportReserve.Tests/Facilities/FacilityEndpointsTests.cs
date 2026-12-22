@@ -10,6 +10,8 @@ public class FacilityEndpointsTests(ApiFixture fixture) : IClassFixture<ApiFixtu
     [Theory]
     [InlineData("/facilities")]
     [InlineData("/courts")]
+    [InlineData("/court-schedules")]
+    [InlineData("/court-blocks")]
     public async Task User_CannotReadOrWriteAdminRoutes(string route)
     {
         using var user = await fixture.CreateClientAsync("mobile", "Mobile");

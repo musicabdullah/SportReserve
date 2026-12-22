@@ -16,6 +16,10 @@ public static class MappingConfig
                 .OrderBy(court => court.Sport.Name).Select(court => court.Sport.Name).ToList())
             .Map(response => response.CourtCount, facility => facility.Courts.Count);
 
+        config.NewConfig<CourtBlock, CourtBlockResponse>()
+            .Map(response => response.SportsFacilityId, block => block.Court.SportsFacilityId)
+            .Map(response => response.SportsFacilityName, block => block.Court.SportsFacility.Name);
+
         return config;
     }
 }

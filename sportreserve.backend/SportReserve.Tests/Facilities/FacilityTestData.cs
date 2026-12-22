@@ -43,7 +43,7 @@ internal sealed class FacilityTestData(SportReserveDbContext context)
     }
 
     // SQLite ne generiše rowversion, a EF ga ne šalje u INSERT, pa rezervacija ide direktnim SQL-om (kao u ReferenceRulesTests).
-    public async Task ReservationAsync(Court court, string statusCode, DateTime startUtc)
+    public async Task ReservationAsync(Court court, string statusCode, DateTime startUtc, bool holdsSlot = false)
     {
         var status = await context.ReservationStatuses.FirstOrDefaultAsync(entity => entity.Code == statusCode)
             ?? await AddAsync(new ReservationStatus { Name = statusCode, Code = statusCode, Color = "#475569", IsSystem = true });
@@ -53,9 +53,12 @@ internal sealed class FacilityTestData(SportReserveDbContext context)
         await context.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO Reservations (ReservationNumber, StartUtc, EndUtc, Price, HoldExpiresUtc, HoldsSlot, RowVersion,
                 UserId, CourtId, ReservationStatusId, CreatedAt)
-            VALUES ({number}, {startUtc}, {startUtc.AddHours(1)}, 50, {startUtc}, 0, X'01', {userId}, {court.Id}, {status.Id}, {startUtc})
+            VALUES ({number}, {startUtc}, {startUtc.AddHours(1)}, 50, {startUtc}, {holdsSlot}, X'01', {userId}, {court.Id}, {status.Id}, {startUtc})
             """);
     }
+
+    public async Task<BlockReason> BlockReasonAsync(string name, bool isActive = true) =>
+        await AddAsync(new BlockReason { Name = name, IsActive = isActive });
 
     private async Task<T> AddAsync<T>(T entity)
         where T : class

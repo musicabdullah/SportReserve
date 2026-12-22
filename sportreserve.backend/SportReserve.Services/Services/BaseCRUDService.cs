@@ -15,7 +15,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
     where TInsert : class
     where TUpdate : class
 {
-    public async Task<TModel> InsertAsync(TInsert request, CancellationToken cancellationToken)
+    public virtual async Task<TModel> InsertAsync(TInsert request, CancellationToken cancellationToken)
     {
         var entity = Mapper.Map<TEntity>(request);
         await BeforeInsertAsync(entity, request, cancellationToken);
@@ -27,7 +27,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         return await MapResultAsync(entity, cancellationToken);
     }
 
-    public async Task<TModel> UpdateAsync(int id, TUpdate request, CancellationToken cancellationToken)
+    public virtual async Task<TModel> UpdateAsync(int id, TUpdate request, CancellationToken cancellationToken)
     {
         var entity = await FindAsync(id, cancellationToken);
         // Prije mapiranja, da pravilo vidi staru vrijednost.

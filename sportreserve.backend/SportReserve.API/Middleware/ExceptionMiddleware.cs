@@ -57,6 +57,7 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         BusinessException e => (StatusCodes.Status400BadRequest, new ErrorResponse(e.Message)),
         ForbiddenException e => (StatusCodes.Status403Forbidden, new ErrorResponse(e.Message)),
         NotFoundException e => (StatusCodes.Status404NotFound, new ErrorResponse(e.Message)),
+        ReservationConflictException e => (StatusCodes.Status409Conflict, new ErrorResponse(e.Message, Reservations: e.Reservations)),
         ConflictException e => (StatusCodes.Status409Conflict, new ErrorResponse(e.Message)),
         _ => (StatusCodes.Status500InternalServerError, new ErrorResponse(UnexpectedErrorMessage)),
     };
