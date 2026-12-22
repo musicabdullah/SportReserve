@@ -11,12 +11,18 @@ class SrDropdownField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.initialValue,
+    this.validator,
+    this.errorText,
   });
 
   final String label;
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?> onChanged;
   final T? initialValue;
+  final FormFieldValidator<T>? validator;
+
+  /// Greška servera za polje (`serverError`), prikazana ispod polja kao kod `SrTextField`.
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +37,8 @@ class SrDropdownField<T> extends StatelessWidget {
           initialValue: initialValue,
           items: items,
           onChanged: onChanged,
+          validator: validator,
+          forceErrorText: errorText,
         ),
       ],
     );

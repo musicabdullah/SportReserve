@@ -119,6 +119,61 @@ abstract final class Validators {
       ? 'Opis može imati najviše 500 znakova.'
       : null;
 
+  // FacilityRequest
+  static String? facilityName(String? value) => _check(
+    value,
+    required: 'Naziv je obavezan.',
+    maxLength: 150,
+    tooLong: 'Naziv može imati najviše 150 znakova.',
+  );
+
+  static String? address(String? value) => _check(
+    value,
+    required: 'Adresa je obavezna.',
+    maxLength: 200,
+    tooLong: 'Adresa može imati najviše 200 znakova.',
+  );
+
+  static String? workingHours(String? value) => _check(
+    value,
+    required: 'Radno vrijeme je obavezno.',
+    maxLength: 100,
+    tooLong: 'Radno vrijeme može imati najviše 100 znakova.',
+  );
+
+  /// Opis objekta nije obavezan, pa se provjerava samo dužina.
+  static String? facilityDescription(String? value) =>
+      value != null && value.length > 1000
+      ? 'Opis može imati najviše 1000 znakova.'
+      : null;
+
+  // CourtUpdateRequest.Capacity / Price
+  static String? capacity(String? value) {
+    final required = _check(value, required: 'Kapacitet je obavezan.');
+    if (required != null) return required;
+    final number = int.tryParse(value!.trim());
+    return number == null || number < 1 || number > 500
+        ? 'Kapacitet mora biti između 1 i 500.'
+        : null;
+  }
+
+  static String? price(String? value) {
+    final required = _check(value, required: 'Cijena termina je obavezna.');
+    if (required != null) return required;
+    final number = parsePrice(value!);
+    if (number == null || number.isNaN || number < 0 || number > 1000) {
+      return 'Cijena termina mora biti između 0,00 i 1.000,00 KM.';
+    }
+    // Kolona je decimal(10,2), kao provjera u CourtUpdateRequest.Validate.
+    return (number * 100).round() / 100 != number
+        ? 'Cijena termina može imati najviše 2 decimale.'
+        : null;
+  }
+
+  /// Cijena iz polja: decimalni separator može biti zarez ili tačka ("45,50" i "45.50").
+  static num? parsePrice(String value) =>
+      num.tryParse(value.trim().replaceAll(',', '.'));
+
   /// Potvrda se poredi s trenutnom vrijednošću lozinke u trenutku validacije.
   static FormFieldValidator<String> confirmPassword(
     String Function() password,
