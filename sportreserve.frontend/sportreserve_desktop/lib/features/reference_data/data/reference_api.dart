@@ -3,13 +3,13 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 
 typedef JsonFactory<T> = T Function(Map<String, dynamic> json);
 
-/// CRUD šifarnika preko ruta iz taska 12: `/<resource>` i `/<resource>/{id}`.
+/// CRUD preko ruta oblika `/<resource>` i `/<resource>/{id}`: šifarnici (task 12), objekti i tereni (task 14).
 class ReferenceApi {
   const ReferenceApi(this._api);
 
   final ApiClient _api;
 
-  /// Lista uvijek ide sa stranicom; `fts` i `isActive` samo kad su zadani.
+  /// Lista uvijek ide sa stranicom; `fts`, `isActive` i [filters] (npr. `cityId`) samo kad su zadani.
   Future<PagedResult<T>> search<T>(
     String resource,
     JsonFactory<T> fromJson, {
@@ -17,6 +17,7 @@ class ReferenceApi {
     required int pageSize,
     String fts = '',
     bool? isActive,
+    Map<String, String> filters = const {},
   }) async {
     final json = await _api.get(
       '/$resource',
@@ -25,10 +26,17 @@ class ReferenceApi {
         'pageSize': '$pageSize',
         if (fts.isNotEmpty) 'fts': fts,
         if (isActive != null) 'isActive': '$isActive',
+        ...filters,
       },
     );
     return PagedResult.fromJson(json as Map<String, dynamic>, fromJson);
   }
+
+  Future<T> getById<T>(
+    String resource,
+    int id,
+    JsonFactory<T> fromJson,
+  ) async => fromJson(await _api.get('/$resource/$id') as Map<String, dynamic>);
 
   Future<T> insert<T>(
     String resource,

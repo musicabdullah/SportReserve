@@ -27,6 +27,8 @@ class PagedDataTable<T> extends StatelessWidget {
     this.loading = false,
     this.errorMessage,
     this.onRetry,
+    this.onRowTap,
+    this.isSelected,
   });
 
   // Najviše ovoliko brojeva stranica je vidljivo oko trenutne.
@@ -42,6 +44,12 @@ class PagedDataTable<T> extends StatelessWidget {
   final bool loading;
   final String? errorMessage;
   final VoidCallback? onRetry;
+
+  /// Klik na red (npr. izbor objekta za panel terena). Bez njega red nije klikabilan.
+  final ValueChanged<T>? onRowTap;
+
+  /// Označen red, npr. odabrani objekat.
+  final bool Function(T row)? isSelected;
 
   int get _pageCount => max(1, (totalCount / pageSize).ceil());
 
@@ -83,6 +91,15 @@ class PagedDataTable<T> extends StatelessWidget {
           child: DataTable(
             headingRowColor: WidgetStatePropertyAll(colors.background),
             dividerThickness: 1,
+            showCheckboxColumn: false,
+            // Pune boje teme umjesto providnog Material sloja: odabran red kao indikator menija mobilne.
+            dataRowColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? colors.successContainer
+                  : states.contains(WidgetState.hovered)
+                  ? colors.background
+                  : null,
+            ),
             columns: [
               for (final column in columns)
                 DataColumn(
@@ -99,6 +116,10 @@ class PagedDataTable<T> extends StatelessWidget {
             rows: [
               for (final row in rows)
                 DataRow(
+                  selected: isSelected?.call(row) ?? false,
+                  onSelectChanged: onRowTap == null
+                      ? null
+                      : (_) => onRowTap!(row),
                   cells: [
                     for (final column in columns) DataCell(column.cell(row)),
                   ],

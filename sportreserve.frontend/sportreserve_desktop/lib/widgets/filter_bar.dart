@@ -14,13 +14,39 @@ enum StatusFilter {
   final bool? isActive;
 }
 
-/// Filter traka iznad tabele (mockup 02): pretraga po nazivu, status i dugme "Traži".
+/// Dodatni filter po povezanom zapisu (grad, sport, objekat): opcije su `(id, naziv)`, a `null` znači sve.
 ///
-/// Pretraga se pokreće dugmetom ili tipkom Enter, a promjena statusa odmah.
+/// Ekran pamti izabrani id u [onChanged]; traka odmah zatim pokreće pretragu, kao kod statusa.
+class FilterChoice {
+  const FilterChoice({
+    required this.label,
+    required this.allLabel,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String label;
+
+  /// Prva stavka, bez filtera ("Svi gradovi").
+  final String allLabel;
+  final List<({int id, String name})> options;
+  final ValueChanged<int?> onChanged;
+}
+
+/// Filter traka iznad tabele (mockup 02): pretraga, dodatni filteri ([choices]), status i dugme "Traži".
+///
+/// Pretraga se pokreće dugmetom ili tipkom Enter, a promjena statusa ili dodatnog filtera odmah.
 class FilterBar extends StatefulWidget {
-  const FilterBar({super.key, required this.onSearch});
+  const FilterBar({
+    super.key,
+    required this.onSearch,
+    this.searchHint = 'Naziv…',
+    this.choices = const [],
+  });
 
   final void Function(String text, StatusFilter status) onSearch;
+  final String searchHint;
+  final List<FilterChoice> choices;
 
   @override
   State<FilterBar> createState() => _FilterBarState();
@@ -53,7 +79,7 @@ class _FilterBarState extends State<FilterBar> {
               flex: 2,
               child: SrTextField(
                 label: 'Pretraga',
-                hint: 'Naziv…',
+                hint: widget.searchHint,
                 controller: _search,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _apply(),
@@ -62,6 +88,27 @@ class _FilterBarState extends State<FilterBar> {
                 ],
               ),
             ),
+            for (final choice in widget.choices) ...[
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: SrDropdownField<int?>(
+                  label: choice.label,
+                  initialValue: null,
+                  items: [
+                    DropdownMenuItem(child: Text(choice.allLabel)),
+                    for (final option in choice.options)
+                      DropdownMenuItem(
+                        value: option.id,
+                        child: Text(option.name),
+                      ),
+                  ],
+                  onChanged: (id) {
+                    choice.onChanged(id);
+                    _apply();
+                  },
+                ),
+              ),
+            ],
             const SizedBox(width: AppSpacing.lg),
             Expanded(
               child: SrDropdownField<StatusFilter>(
