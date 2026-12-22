@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-22: API rasporeda i blokada
+
+**Kontekst:** Termini se računaju iz rasporeda terena, pa bez rasporeda nema ni mreže termina ni rezervacija. Prijava traži i blokade, kad je teren izuzetno zatvoren, uz pravilo da blokada ne smije pasti preko aktivne rezervacije.
+**Danas urađeno:** Rute `/court-schedules` i `/court-blocks` za administratora: lista, detalj, dodavanje, izmjena i brisanje. Upute traže pun CRUD za glavne tabele, pa je i blokadu moguće mijenjati. Interval rasporeda mora imati mjesta bar za jedan termin terena i ne smije se preklapati s drugim intervalom istog dana. Kraj jednog intervala smije biti početak drugog. Poruka o preklapanju kaže s kojim intervalom se sudara. Blokade se filtriraju po objektu, terenu i periodu. Blokada se ne može kreirati u prošlosti, ne smije se preklapati s drugom blokadom, a ona koja je već počela se više ne mijenja i ne uklanja, da ostane zapis da je teren bio zatvoren. Kad blokada padne preko rezervacije na čekanju ili potvrđene, API vraća 409 s listom tih rezervacija (broj, korisnik, vrijeme), da ih administrator prvo otkaže.
+**Problemi:** Datum i vrijeme blokade su lokalno vrijeme objekta, a rezervacije su spremljene u UTC, pa se ne mogu porediti direktno. Na dan prelaska na ljetno vrijeme sat od 02:00 do 03:00 ne postoji, i pretvaranje takvog vremena bi srušilo zahtjev. Postojeći oblik greške je imao samo poruku i greške po polju, a lista rezervacija kao običan tekst ne bi dozvolila desktopu da otvori baš te rezervacije. Ostalo je i pitanje šta ako korisnik rezerviše termin u istom trenutku dok administrator snima blokadu: obje provjere bi mogle proći.
+**Rješenje/odluke:** Blokada se pretvara u UTC prema vremenskoj zoni iz konfiguracije, a vrijeme koje ne postoji vraća grešku uz polje. Odgovor o grešci je dobio opciono polje `reservations`, koje se šalje samo uz ovu grešku, pa se ostali odgovori nisu promijenili. Blokada se snima u transakciji koja prvo zaključa red terena u bazi. Kreiranje rezervacije (task 18) će zaključati isti red, pa jedna operacija čeka drugu. Ostali su raspored i blokada na neaktivnom terenu, da se teren pripremi prije otvaranja. Dva administratora koja u istoj sekundi dodaju intervale koji se djelimično preklapaju mogu oba uspjeti. To je rijetko, jer rasporedom upravlja administrator, i zabilježeno je. Sve sam ručno provjerio i na SQL Serveru u Dockeru.
+**Sljedeće:** Kalkulator termina (task 17).
+
 ## 2026-12-22: Desktop ekrani objekata i terena
 
 **Kontekst:** API objekata i terena je bio gotov, a desktop je za "Sportski objekti" i "Tereni" još prikazivao praznu stranicu. Ovo je prvi master-details ekran na desktopu (mockup 02): lista objekata, a ispod nje tereni odabranog objekta, uz dodavanje terena bez napuštanja ekrana.
