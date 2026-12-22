@@ -13,6 +13,8 @@ void main() {
     int totalCount = 47,
     int page = 1,
     String? errorMessage,
+    ValueChanged<String>? onRowTap,
+    bool Function(String row)? isSelected,
   }) async {
     pages.clear();
     retried = false;
@@ -34,6 +36,8 @@ void main() {
               emptyMessage: 'Nema zapisa za zadanu pretragu.',
               errorMessage: errorMessage,
               onRetry: () => retried = true,
+              onRowTap: onRowTap,
+              isSelected: isSelected,
             ),
           ),
         ),
@@ -95,5 +99,34 @@ void main() {
     expect(find.text('Mostar'), findsNothing);
     await tester.tap(find.text('Pokušaj ponovo'));
     expect(retried, isTrue);
+  });
+
+  testWidgets('bez onRowTap red nije klikabilan i nema checkbox kolone', (
+    tester,
+  ) async {
+    await pumpTable(tester);
+
+    expect(find.byType(Checkbox), findsNothing);
+    final rows = tester.widget<DataTable>(find.byType(DataTable)).rows;
+    expect(rows.every((row) => row.onSelectChanged == null), isTrue);
+  });
+
+  testWidgets('klik na red javlja red, a odabrani red je označen', (
+    tester,
+  ) async {
+    final tapped = <String>[];
+    await pumpTable(
+      tester,
+      onRowTap: tapped.add,
+      isSelected: (row) => row == 'Sarajevo',
+    );
+
+    await tester.tap(find.text('Mostar'));
+    await tester.pump();
+
+    expect(tapped, ['Mostar']);
+    expect(find.byType(Checkbox), findsNothing);
+    final rows = tester.widget<DataTable>(find.byType(DataTable)).rows;
+    expect([for (final row in rows) row.selected], [false, true]);
   });
 }
