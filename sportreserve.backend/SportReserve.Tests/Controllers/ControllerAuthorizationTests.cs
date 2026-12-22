@@ -51,6 +51,8 @@ public class ControllerAuthorizationTests
     [InlineData(typeof(RolesController))]
     [InlineData(typeof(FacilitiesController))]
     [InlineData(typeof(CourtsController))]
+    [InlineData(typeof(CourtSchedulesController))]
+    [InlineData(typeof(CourtBlocksController))]
     public void AdminOnlyControllers_RequireAdminForReading(Type controller)
     {
         var authorize = controller.GetCustomAttribute<AuthorizeAttribute>(inherit: false);

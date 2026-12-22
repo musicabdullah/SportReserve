@@ -43,8 +43,11 @@ public sealed class ApiFixture : IAsyncLifetime
             [EnvVars.JwtIssuer] = JwtIssuer,
             [EnvVars.JwtAudience] = JwtAudience,
             [EnvVars.JwtExpiresMinutes] = "120",
+            [EnvVars.ReservationHoldMinutes] = "10",
+            [EnvVars.TimeZone] = "Europe/Sarajevo",
         });
         builder.Services.AddJwtOptions();
+        builder.Services.AddReservationOptions();
         builder.Services.AddDbContext<SportReserveDbContext>(_database.Configure);
         builder.Services.AddSportReserveServices();
         builder.Services.AddSingleton<IMessagePublisher>(Publisher);
@@ -77,6 +80,9 @@ public sealed class ApiFixture : IAsyncLifetime
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return client;
     }
+
+    // Za podatke koje API još ne može napraviti (npr. rezervacije prije taska 18).
+    public SportReserveDbContext CreateContext() => _database.CreateContext();
 
     public async Task DisposeAsync()
     {

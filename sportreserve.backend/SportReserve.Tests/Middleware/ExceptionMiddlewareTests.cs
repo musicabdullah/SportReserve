@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using SportReserve.API.Middleware;
 using SportReserve.Model.Exceptions;
+using SportReserve.Model.Responses;
 
 namespace SportReserve.Tests.Middleware;
 
@@ -25,6 +26,28 @@ public class ExceptionMiddlewareTests
         Assert.Equal(expectedStatus, context.Response.StatusCode);
         using var body = await ReadBody(context);
         Assert.Equal(exception.Message, body.RootElement.GetProperty("message").GetString());
+        Assert.False(body.RootElement.TryGetProperty("errors", out _));
+        Assert.False(body.RootElement.TryGetProperty("reservations", out _));
+        AssertErrorHeaders(context);
+    }
+
+    [Fact]
+    public async Task ReservationConflictException_Returns409WithAffectedReservations()
+    {
+        var startUtc = new DateTime(2027, 1, 10, 9, 0, 0, DateTimeKind.Utc);
+        var exception = new ReservationConflictException(
+            "Blokada se preklapa s aktivnim rezervacijama (1).",
+            [new AffectedReservationResponse("SR-2027-0001", "Amra Hodžić", startUtc, startUtc.AddHours(1))]);
+
+        var context = await InvokeThrowing(exception);
+
+        Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
+        using var body = await ReadBody(context);
+        Assert.Equal(exception.Message, body.RootElement.GetProperty("message").GetString());
+        var reservation = body.RootElement.GetProperty("reservations")[0];
+        Assert.Equal("SR-2027-0001", reservation.GetProperty("reservationNumber").GetString());
+        Assert.Equal("Amra Hodžić", reservation.GetProperty("userFullName").GetString());
+        Assert.Equal(startUtc, reservation.GetProperty("startUtc").GetDateTime().ToUniversalTime());
         Assert.False(body.RootElement.TryGetProperty("errors", out _));
         AssertErrorHeaders(context);
     }
