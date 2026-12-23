@@ -104,6 +104,19 @@ Every endpoint requires a valid token except these:
 | `POST /auth/forgot-password` | the user cannot sign in without the password; the response is the same whether or not the account exists |
 | `POST /auth/reset-password` | same flow; the six-digit code from the email replaces the token (valid for 15 minutes, at most 5 wrong attempts) |
 
+## Reservations
+
+A reservation goes through `Pending → Confirmed → Cancelled / Completed`, and every change of status goes through one place, `ReservationStateMachine`, which also writes the status history.
+
+- **Pending.** Tapping "Continue" on a free slot calls `POST /reservations` and holds the slot for 10 minutes (`RESERVATION_HOLD_MINUTES`), so nobody else can take it while the user reads the summary. A user has at most one pending reservation: choosing another slot cancels the previous one.
+- **Confirmed.** `POST /reservations/{id}/confirm` before the hold expires. After that the API answers 409 and the Worker releases the slot.
+- **Cancelled.** The user cancels a pending reservation at any time and a confirmed one at least 2 hours before it starts. An administrator cancels any upcoming confirmed reservation and must give a reason. Confirming and cancelling a confirmed reservation send an email through the Worker.
+- **Completed.** Set by the Worker when the slot has passed. An administrator can then give it an additional status, such as "Nije se pojavio".
+
+The project proposal (§4.2.5) described booking as an immediate confirmation. The guidelines (§7) require the `Pending` state for every reservation system, so the hold step is the one intended difference: the screens stay as in the mockups, and a reservation that was never confirmed does not appear in the user's reservations, the activity history or the reports.
+
+Double booking is not possible: the slot is checked inside a transaction that first locks the court, and a filtered unique index on active reservations (`HoldsSlot`) rejects a second one. A conflict returns 409. A user can have at most 3 upcoming reservations, up to 30 days ahead.
+
 ## Credentials
 
 | Application | Username | Password | Role |
