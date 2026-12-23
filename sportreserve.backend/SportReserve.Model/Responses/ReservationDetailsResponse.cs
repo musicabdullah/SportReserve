@@ -1,0 +1,30 @@
+namespace SportReserve.Model.Responses;
+
+// Notifications puni samo administratorski detalj; korisnik dobija praznu listu.
+public record ReservationDetailsResponse(
+    int Id,
+    string ReservationNumber,
+    DateTime StartUtc,
+    DateTime EndUtc,
+    decimal Price,
+    int ReservationStatusId,
+    string StatusName,
+    string? StatusCode,
+    string StatusColor,
+    int CourtId,
+    string CourtName,
+    string SportName,
+    int SportsFacilityId,
+    string SportsFacilityName,
+    string SportsFacilityAddress,
+    string CityName,
+    int UserId,
+    string UserFullName,
+    string UserEmail,
+    string? Note,
+    DateTime HoldExpiresUtc,
+    DateTime? ConfirmedAt,
+    DateTime CreatedAt,
+    DateTime CancellationDeadlineUtc,
+    IReadOnlyList<ReservationHistoryResponse> History,
+    IReadOnlyList<ReservationNotificationResponse> Notifications);
