@@ -1,4 +1,5 @@
 using SportReserve.Model.Enums;
+using SportReserve.Services.Availability;
 using SportReserve.Services.Database;
 using SportReserve.Services.Database.Entities;
 
@@ -336,25 +337,19 @@ internal sealed class ReservationSeed
 
     private IEnumerable<Slot> FreeSlots(Court court, DateOnly date)
     {
-        var duration = TimeSpan.FromMinutes(court.SlotDurationMinutes);
-        foreach (var schedule in court.Schedules.Where(schedule => schedule.DayOfWeek == date.DayOfWeek))
+        // Termini se nižu isto kao u radu. Stanje se računa ovdje, jer seed radi i za prošle datume.
+        foreach (var time in SlotCalculator.GetSlotTimes(date, court.Schedules, court.SlotDurationMinutes, _timeZone))
         {
-            // Termin koji ne stane do kraja intervala se ne nudi.
-            for (var start = schedule.StartTime; schedule.EndTime - start >= duration; start = start.Add(duration))
+            var isBlocked = _facilities.Blocks.Any(block =>
+                block.Court == court && block.Date == date && block.StartTime < time.End && time.Start < block.EndTime);
+
+            // I otkazani termin se ovdje računa kao zauzet. Ponovo ga rezerviše samo RebookCancelledSlot, poslije otkazivanja.
+            var isTaken = _reservations.Any(reservation =>
+                reservation.Court == court && reservation.StartUtc < time.EndUtc && time.StartUtc < reservation.EndUtc);
+
+            if (!isBlocked && !isTaken)
             {
-                var end = start.Add(duration);
-                var slot = new Slot(court, date, ToUtc(date, start), ToUtc(date, end));
-                var isBlocked = _facilities.Blocks.Any(block =>
-                    block.Court == court && block.Date == date && block.StartTime < end && start < block.EndTime);
-
-                // I otkazani termin se ovdje računa kao zauzet. Ponovo ga rezerviše samo RebookCancelledSlot, poslije otkazivanja.
-                var isTaken = _reservations.Any(reservation =>
-                    reservation.Court == court && reservation.StartUtc < slot.EndUtc && slot.StartUtc < reservation.EndUtc);
-
-                if (!isBlocked && !isTaken)
-                {
-                    yield return slot;
-                }
+                yield return new Slot(court, date, time.StartUtc, time.EndUtc);
             }
         }
     }
@@ -444,8 +439,6 @@ internal sealed class ReservationSeed
     // Poslije potvrde, a najkasnije 2 h prije početka.
     private DateTime CancellationTime(DateTime confirmedAt, Slot slot) =>
         Between(confirmedAt, Earlier(slot.StartUtc - CancellationDeadline, _nowUtc.AddMinutes(-1)));
-
-    private DateTime ToUtc(DateOnly date, TimeOnly time) => TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(time), _timeZone);
 
     private DateOnly LocalDate(DateTime utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, _timeZone));
 
