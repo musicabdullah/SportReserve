@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using SportReserve.Model.Constants;
 using SportReserve.Services.Database;
 using SportReserve.Services.Database.Entities;
@@ -37,7 +38,9 @@ internal sealed class SqliteTestDatabase : IAsyncDisposable
     }
 
     public void Configure(DbContextOptionsBuilder options) =>
-        options.UseSqlite(_connection).AddInterceptors(new AuditInterceptor());
+        options.UseSqlite(_connection)
+            .ReplaceService<IModelCustomizer, SqliteModelCustomizer>()
+            .AddInterceptors(new AuditInterceptor());
 
     public SportReserveDbContext CreateContext(params IInterceptor[] interceptors)
     {
@@ -61,4 +64,15 @@ internal sealed class SqliteTestDatabase : IAsyncDisposable
     };
 
     public ValueTask DisposeAsync() => _connection.DisposeAsync();
+
+    // SQLite ne generiše rowversion, pa kolona dobija zadanu vrijednost i rezervacija se može upisati kroz EF.
+    // Vrijednost se ne mijenja pri izmjeni reda, pa SQLite ne otkriva istovremenu izmjenu kao SQL Server.
+    private sealed class SqliteModelCustomizer(ModelCustomizerDependencies dependencies) : RelationalModelCustomizer(dependencies)
+    {
+        public override void Customize(ModelBuilder modelBuilder, DbContext context)
+        {
+            base.Customize(modelBuilder, context);
+            modelBuilder.Entity<Reservation>().Property(reservation => reservation.RowVersion).HasDefaultValueSql("randomblob(8)");
+        }
+    }
 }
