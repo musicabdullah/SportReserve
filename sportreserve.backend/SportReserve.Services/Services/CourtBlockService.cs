@@ -25,7 +25,7 @@ public class CourtBlockService(SportReserveDbContext context, IMapper mapper, IO
     public override async Task<CourtBlockResponse> InsertAsync(CourtBlockRequest request, CancellationToken cancellationToken)
     {
         await using var transaction = await Context.Database.BeginTransactionAsync(cancellationToken);
-        await LockCourtAsync(request.CourtId, cancellationToken);
+        await RowLocks.LockCourtAsync(Context, request.CourtId, cancellationToken);
         var result = await base.InsertAsync(request, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return result;
@@ -34,7 +34,7 @@ public class CourtBlockService(SportReserveDbContext context, IMapper mapper, IO
     public override async Task<CourtBlockResponse> UpdateAsync(int id, CourtBlockRequest request, CancellationToken cancellationToken)
     {
         await using var transaction = await Context.Database.BeginTransactionAsync(cancellationToken);
-        await LockCourtAsync(request.CourtId, cancellationToken);
+        await RowLocks.LockCourtAsync(Context, request.CourtId, cancellationToken);
         var result = await base.UpdateAsync(id, request, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return result;
@@ -183,10 +183,4 @@ public class CourtBlockService(SportReserveDbContext context, IMapper mapper, IO
     private DateTime ToUtc(DateOnly date, TimeOnly time) => TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(time), _timeZone);
 
     private static string FormatDate(DateOnly date) => date.ToString("d.M.yyyy.", CultureInfo.InvariantCulture);
-
-    // Prazna izmjena reda terena zaključava ga do kraja transakcije.
-    private Task<int> LockCourtAsync(int courtId, CancellationToken cancellationToken) =>
-        Context.Courts
-            .Where(court => court.Id == courtId)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(court => court.IsActive, court => court.IsActive), cancellationToken);
 }

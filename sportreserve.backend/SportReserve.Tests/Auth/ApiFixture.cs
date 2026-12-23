@@ -81,7 +81,7 @@ public sealed class ApiFixture : IAsyncLifetime
         return client;
     }
 
-    // Za podatke koje API još ne može napraviti (npr. rezervacije prije taska 18).
+    // Za testne podatke koji idu mimo API-ja (npr. rezervacija u zadanom stanju).
     public SportReserveDbContext CreateContext() => _database.CreateContext();
 
     public async Task DisposeAsync()

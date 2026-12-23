@@ -42,7 +42,7 @@ internal sealed class FacilityTestData(SportReserveDbContext context)
         });
     }
 
-    // SQLite ne generiše rowversion, a EF ga ne šalje u INSERT, pa rezervacija ide direktnim SQL-om (kao u ReferenceRulesTests).
+    // Direktan SQL, da test postavi bilo koji status i vrijeme bez prolaska kroz pravila rezervacije.
     public async Task ReservationAsync(Court court, string statusCode, DateTime startUtc, bool holdsSlot = false)
     {
         var status = await context.ReservationStatuses.FirstOrDefaultAsync(entity => entity.Code == statusCode)

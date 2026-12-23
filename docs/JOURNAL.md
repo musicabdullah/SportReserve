@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-23: Rezervacije i mašina stanja
+
+**Kontekst:** Termini su se mogli vidjeti, ali ne i rezervisati. Upute traže tok `Pending → Confirmed → Cancelled / Completed` kroz jedno centralno mjesto, historiju svake promjene i nemogućnost dvostruke rezervacije, a to je jezgro cijelog sistema.
+**Danas urađeno:** `ReservationStateMachine` drži tabelu dozvoljenih prelaza i jedina mijenja status: uz status postavlja zauzetost termina i vrijeme potvrde i dodaje zapis u historiju. Korisnik "Nastavi" na terminu pravi rezervaciju na čekanju koja drži termin 10 minuta, potvrdom je potvrđuje, a otkazuje je bilo kad dok čeka i najkasnije 2 sata prije početka kad je potvrđena. Novi izbor termina otkazuje prethodnu rezervaciju na čekanju. Administrator vidi sve rezervacije s filterima i detaljem (historija i poslani emailovi), otkazuje potvrđenu predstojeću uz razlog i završenoj dodjeljuje dodatni status. Dodana je i historija aktivnosti korisnika sa sažetkom. Potvrda i otkazivanje potvrđene rezervacije šalju email kroz Worker.
+**Problemi:** Zaključavanje samo terena ne sprečava da isti korisnik u istom trenutku rezerviše dva različita terena i tako prođe ograničenje od tri predstojeće. Broj rezervacije (najveći broj godine + 1) mogu istovremeno uzeti dva zahtjeva na različitim terenima. Testna baza (SQLite) nije mogla upisati rezervaciju jer ne generiše `RowVersion`, a stvarnu utrku dva zahtjeva na jednoj SQLite konekciji nije moguće pokrenuti.
+**Rješenje/odluke:** Kreiranje rezervacije zaključava red terena pa red korisnika, istim redoslijedom kao blokada, pa nema ni mimoilaženja ni zaglavljivanja. Kad unique indeks odbije broj, cijela operacija se ponovi s novim brojem, a kad odbije termin, korisnik dobija 409. Obje greške se razlikuju po koloni u poruci baze, isto na SQL Serveru i SQLite-u, pa nije trebala ni migracija ni sekvenca. Rezervaciju kojoj je istekao rok API samo odbija, a termin oslobađa Worker, da logika isteka bude na jednom mjestu. U testnoj bazi kolona `RowVersion` dobija zadanu vrijednost. Utrku sam simulirao tako da se konkurentska rezervacija upiše tačno između provjere i upisa: test potvrđuje da je tada odbija unique indeks. Na SQL Serveru u Dockeru sam poslao dva istovremena zahtjeva za isti termin: jedan je dobio 201, drugi 409. Emailovi potvrde i otkazivanja, uključujući razlog administratora, stigli su u Mailpit.
+**Sljedeće:** Worker koji otkazuje istekle rezervacije na čekanju i završava prošle (task 19).
+
 ## 2026-12-23: Kalkulator slobodnih termina
 
 **Kontekst:** Raspored i blokade su bili gotovi, ali nije postojalo mjesto koje kaže koji termini terena postoje za dan i da li su slobodni. To pitanje postavljaju mobilna mreža termina i kreiranje rezervacije, a upute posebno traže tačan proračun na kraju intervala i pri prelasku na ljetno i zimsko vrijeme.

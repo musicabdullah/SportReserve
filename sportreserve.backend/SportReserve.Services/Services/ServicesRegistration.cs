@@ -20,7 +20,8 @@ public static class ServicesRegistration
             .AddScoped<IUserService, UserService>()
             .AddScoped<ITokenSessionService, TokenSessionService>()
             .AddReferenceServices()
-            .AddFacilityServices();
+            .AddFacilityServices()
+            .AddReservationServices();
 
     private static IServiceCollection AddFacilityServices(this IServiceCollection services) =>
         services
@@ -31,6 +32,11 @@ public static class ServicesRegistration
             .AddScoped<ICRUDService<CourtBlockResponse, CourtBlockSearchObject, CourtBlockRequest, CourtBlockRequest>, CourtBlockService>()
             .AddScoped<IPublicFacilityService, PublicFacilityService>()
             .AddScoped<IAvailabilityService, AvailabilityService>();
+
+    private static IServiceCollection AddReservationServices(this IServiceCollection services) =>
+        services
+            .AddScoped<IReservationService, ReservationService>()
+            .AddScoped<IAdminReservationService, AdminReservationService>();
 
     private static IServiceCollection AddReferenceServices(this IServiceCollection services) =>
         services
