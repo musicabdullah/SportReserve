@@ -1,8 +1,10 @@
 using SportReserve.Services.Configuration;
 using SportReserve.Services.Database;
 using SportReserve.Services.Messaging;
+using SportReserve.Services.Services;
 using SportReserve.Worker.Consumers;
 using SportReserve.Worker.Emails;
+using SportReserve.Worker.Scheduling;
 
 DotEnvLoader.LoadIfDevelopment();
 
@@ -22,6 +24,8 @@ builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<EmailContentBuilder>();
 builder.Services.AddSingleton<EmailMessageHandler>();
 builder.Services.AddHostedService<EmailConsumer>();
+builder.Services.AddScoped<ReservationLifecycleService>();
+builder.Services.AddHostedService<ReservationLifecycleScheduler>();
 
 using var host = builder.Build();
 
