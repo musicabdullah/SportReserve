@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-23: Kalkulator slobodnih termina
+
+**Kontekst:** Raspored i blokade su bili gotovi, ali nije postojalo mjesto koje kaže koji termini terena postoje za dan i da li su slobodni. To pitanje postavljaju mobilna mreža termina i kreiranje rezervacije, a upute posebno traže tačan proračun na kraju intervala i pri prelasku na ljetno i zimsko vrijeme.
+**Danas urađeno:** Ruta `GET /courts/{id}/slots?date=` za svakog prijavljenog korisnika vraća termine dana sa stanjem slobodan, zauzet ili blokiran i cijenom. Termini se nižu od početka svakog intervala rasporeda po trajanju terena, a zadnji koji ne stane do kraja intervala se ne nudi. Termin je zauzet ako ga dodiruje rezervacija na čekanju ili potvrđena, a blokiran ako ga dodiruje blokada. Termini koji su već počeli se ne vraćaju, datum može biti od danas do 30 dana unaprijed, a neaktivan teren ili objekat nema termina. Seed sada niže termine istom funkcijom.
+**Problemi:** Pravilo je trebalo testirati bez baze, a servis čita bazu i trenutno vrijeme. Na dan prelaska na ljetno vrijeme sat od 02:00 do 03:00 ne postoji, a pri prelasku na zimsko se ponavlja, pa bi termin od 01:00 do 02:00 stvarno trajao dva sata. Ruta terena je bila samo za administratora, a termine mora vidjeti i korisnik. Izmjena seeda je mogla tiho promijeniti testne podatke.
+**Rješenje/odluke:** Pravilo je u jednoj statičkoj funkciji koja dobija raspored, blokade, rezervacije i trenutno vrijeme kao parametre, pa je pokriveno testovima bez baze, uključujući oba dana prelaska vremena. Termin se nudi samo ako mu oba kraja postoje i ako stvarno traje koliko i trajanje terena. Zauzetost se računa isto kao unique indeks u bazi, pa mreža ne pokaže slobodan termin koji bi upis odbio. Kad termin ima i blokadu i rezervaciju, prikazuje se kao blokiran. Termini su u posebnom controlleru, jer pravilo samo za administratora na controlleru terena važi za sve njegove akcije. Lista nije paginirana, jer je to izračunat skup jednog dana od najviše 48 termina. Prije i poslije izmjene seeda uporedio sam sve generisane rezervacije za pet testnih trenutaka i identične su. Ručno sam provjerio rutu i na SQL Serveru u Dockeru, uključujući blokadu koja se odmah vidi kao blokiran termin.
+**Sljedeće:** Rezervacije i centralizovana mašina stanja (task 18).
+
 ## 2026-12-22: API rasporeda i blokada
 
 **Kontekst:** Termini se računaju iz rasporeda terena, pa bez rasporeda nema ni mreže termina ni rezervacija. Prijava traži i blokade, kad je teren izuzetno zatvoren, uz pravilo da blokada ne smije pasti preko aktivne rezervacije.

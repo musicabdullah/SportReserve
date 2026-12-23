@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SportReserve.Model.Requests;
 using SportReserve.Model.Responses;
 using SportReserve.Model.SearchObjects;
+using SportReserve.Services.Availability;
 
 namespace SportReserve.Services.Services;
 
@@ -28,7 +29,8 @@ public static class ServicesRegistration
             .AddScoped<ICRUDService<CourtScheduleResponse, CourtScheduleSearchObject, CourtScheduleRequest, CourtScheduleRequest>,
                 CourtScheduleService>()
             .AddScoped<ICRUDService<CourtBlockResponse, CourtBlockSearchObject, CourtBlockRequest, CourtBlockRequest>, CourtBlockService>()
-            .AddScoped<IPublicFacilityService, PublicFacilityService>();
+            .AddScoped<IPublicFacilityService, PublicFacilityService>()
+            .AddScoped<IAvailabilityService, AvailabilityService>();
 
     private static IServiceCollection AddReferenceServices(this IServiceCollection services) =>
         services
