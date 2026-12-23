@@ -267,7 +267,7 @@ public class ReservationService(
                 reservation,
                 statuses[ReservationStatusCodes.Pending],
                 statuses[ReservationStatusCodes.Cancelled],
-                new StatusChange(StatusChangeActor.System, null, Note: "Izabran drugi termin"),
+                new StatusChange(StatusChangeActor.System, null, Note: ReservationNotes.ReplacedByAnotherSlot),
                 nowUtc);
         }
 
