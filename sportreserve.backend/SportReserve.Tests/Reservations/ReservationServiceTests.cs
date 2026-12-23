@@ -88,7 +88,7 @@ public sealed class ReservationServiceTests : IAsyncLifetime
         var entry = cancelled.StatusHistory.OrderBy(history => history.Id).Last();
         Assert.Equal(StatusChangeActor.System, entry.Actor);
         Assert.Null(entry.ChangedByUserId);
-        Assert.Equal("Izabran drugi termin", entry.Note);
+        Assert.Equal(ReservationNotes.ReplacedByAnotherSlot, entry.Note);
         Assert.Equal(ReservationStatusCodes.Pending, second.StatusCode);
 
         // Termin prve rezervacije je opet slobodan za drugog korisnika.

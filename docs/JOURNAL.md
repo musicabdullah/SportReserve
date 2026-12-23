@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-23: Worker završava i otkazuje rezervacije
+
+**Kontekst:** Rezervacija na čekanju kojoj je istekao rok je i dalje držala termin, a potvrđene rezervacije nisu prelazile u završene ni kad termin prođe. Upute ne priznaju pozadinski posao u API-ju, pa je to trebalo uraditi u Workeru.
+**Danas urađeno:** Worker sada ima zakazivač s dva posla. Svakih 60 sekundi otkazuje rezervacije na čekanju kojima je istekao rok i oslobađa njihov termin, a svakih 15 minuta završava potvrđene rezervacije čiji je termin prošao. Oba perioda su u `.env`. Promjene idu kroz istu mašinu stanja kao u API-ju, pa se u historiju upisuje sistem kao izvršilac, a kod isteka i napomena "Rezervacija nije potvrđena na vrijeme". Ta i druga sistemska napomena su sada konstante koje koriste i seed, i API, i Worker.
+**Problemi:** Korisnik može potvrditi rezervaciju u istom trenutku u kojem je Worker otkazuje. Poslije dužeg zastoja Workera moglo bi se nakupiti mnogo rezervacija za obradu. Testna baza (SQLite) sama ne mijenja verziju reda, pa se istovremena izmjena nije mogla dobiti prirodno.
+**Rješenje/odluke:** Logika je u servisu koji dobija trenutno vrijeme kao parametar, pa je testirana bez tajmera i s fiksnim satom, a Worker samo zove servis u ciklusima. Rezervacije se obrađuju u serijama od 100, svaka serija u jednom upisu, pa se upiše cijela ili nikako. Ako je API u međuvremenu promijenio neku rezervaciju iz serije, baza to prepozna po verziji reda. Tada se serija odbacuje, a u sljedećem ciklusu ta rezervacija više ne ispunjava uslov. U testu verziju reda mijenja drugi kontekst tačno prije upisa. API odbija potvrdu od trenutka isteka roka, a Worker otkazuje od istog trenutka, pa obje strane ne mogu uspjeti. Prvi ciklus ide odmah pri startu, da se pospremi ono što se nakupilo dok Worker nije radio. Na SQL Serveru u Dockeru prvi ciklus je završio 8 seed rezervacija s prošlim terminom. Rezervacija na čekanju napravljena kroz API se otkazala u roku jednog ciklusa i termin je opet bio slobodan. Restart Workera nije dodao nijedan zapis u historiju.
+**Sljedeće:** Desktop ekran rasporeda i blokada (task 20).
+
 ## 2026-12-23: Rezervacije i mašina stanja
 
 **Kontekst:** Termini su se mogli vidjeti, ali ne i rezervisati. Upute traže tok `Pending → Confirmed → Cancelled / Completed` kroz jedno centralno mjesto, historiju svake promjene i nemogućnost dvostruke rezervacije, a to je jezgro cijelog sistema.

@@ -69,6 +69,10 @@ internal sealed class ReservationTestContext : IAsyncDisposable
 
     public UserService UserService() => new(Context, CurrentUser, Options);
 
+    public ReservationLifecycleService LifecycleService() => new(Context);
+
+    public AvailabilityService AvailabilityService() => new(Context, Options);
+
     public SportReserveDbContext Fresh() => Database.CreateContext();
 
     // Rezervacija u bilo kom stanju, mimo pravila; za provjeru čitanja i rokova.

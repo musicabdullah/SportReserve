@@ -256,7 +256,7 @@ public class SeedDataTests(SeedDataFixture fixture) : IClassFixture<SeedDataFixt
         Assert.All(expired, reservation =>
         {
             Assert.Equal(StatusChangeActor.System, LastChange(reservation).Actor);
-            Assert.Equal("Rezervacija nije potvrđena na vrijeme", LastChange(reservation).Note);
+            Assert.Equal(ReservationNotes.HoldExpired, LastChange(reservation).Note);
         });
 
         Assert.All(data.Get<User>().Where(user => !user.IsActive), user =>

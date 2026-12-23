@@ -1,3 +1,4 @@
+using SportReserve.Model.Constants;
 using SportReserve.Model.Enums;
 using SportReserve.Services.Availability;
 using SportReserve.Services.Database;
@@ -244,7 +245,7 @@ internal sealed class ReservationSeed
         {
             ChangeStatus(
                 reservation, _reference.Cancelled, reservation.HoldExpiresUtc.AddSeconds(30), StatusChangeActor.System,
-                note: "Rezervacija nije potvrđena na vrijeme");
+                note: ReservationNotes.HoldExpired);
             return true;
         }
 
