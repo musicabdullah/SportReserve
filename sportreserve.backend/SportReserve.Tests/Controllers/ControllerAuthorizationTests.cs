@@ -53,10 +53,21 @@ public class ControllerAuthorizationTests
     [InlineData(typeof(CourtsController))]
     [InlineData(typeof(CourtSchedulesController))]
     [InlineData(typeof(CourtBlocksController))]
+    [InlineData(typeof(AdminReservationsController))]
     public void AdminOnlyControllers_RequireAdminForReading(Type controller)
     {
         var authorize = controller.GetCustomAttribute<AuthorizeAttribute>(inherit: false);
 
         Assert.Equal(AppRoles.Admin, authorize?.Roles);
+    }
+
+    // Rezervacije i historija aktivnosti su samo za korisnika mobilne aplikacije; administrator ne rezerviše.
+    [Fact]
+    public void UserReservationEndpoints_RequireUserRole()
+    {
+        Assert.Equal(AppRoles.User, typeof(ReservationsController).GetCustomAttribute<AuthorizeAttribute>(inherit: false)?.Roles);
+        Assert.Equal(
+            AppRoles.User,
+            typeof(UsersController).GetMethod(nameof(UsersController.GetMyActivity))!.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
     }
 }
