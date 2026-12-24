@@ -8,8 +8,8 @@ import '../features/reference_data/presentation/reference_form_dialog.dart';
 /// Stavka padajuće liste: id je vrijednost, a prikazuje se samo naziv (upute §6: bez ID-eva).
 typedef LookupOption = ({int id, String name});
 
-// Najveća stranica koju backend vraća (PagingRules.MaxPageSize).
-const int _lookupPageSize = 100;
+/// Najveća stranica koju backend vraća (PagingRules.MaxPageSize): opcije dropdowna i kratke liste u jednom pozivu.
+const int lookupPageSize = 100;
 
 /// Opcije za dropdown iz baze: zapisi resursa (šifarnik ili objekti) sortirani kao na backendu, po nazivu.
 /// [isActive] `true` za forme (bira se samo aktivno), `null` za filtere (i neaktivni imaju podatke).
@@ -22,7 +22,7 @@ Future<List<LookupOption>> loadLookup(
     resource,
     ReferenceItem.fromJson,
     page: 1,
-    pageSize: _lookupPageSize,
+    pageSize: lookupPageSize,
     isActive: isActive,
   );
   return [for (final item in page.items) (id: item.id, name: item.name)];

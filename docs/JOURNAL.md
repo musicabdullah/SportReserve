@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-24: Desktop ekran rasporeda i blokada
+
+**Kontekst:** Backend je već znao čuvati raspored terena i blokade, ali administrator ih nije imao gdje uređivati. Stavka menija "Raspored i blokade" vodila je na praznu stranicu, a bez rasporeda mobilna aplikacija nema šta ponuditi kao slobodan termin.
+**Danas urađeno:** Ekran ima dva taba. U tabu Raspored administrator bira objekat pa teren i vidi sedmicu u sedam kolona, od ponedjeljka do nedjelje. Interval dodaje iz kolone dana ili dugmetom "Novi interval", mijenja ga klikom, a briše uz potvrdu. U tabu Blokade je tabela sa stranicama i filterima objekat, teren i period, forma s datumom, vremenom od–do, razlogom i napomenom, te uklanjanje uz potvrdu. Kad backend odbije blokadu jer na tom terminu postoje aktivne rezervacije, otvara se dijalog sa spiskom tih rezervacija (broj, korisnik, termin) i dugmetom koje vodi na ekran rezervacija. To su ujedno prvi datum i time pickeri u aplikaciji.
+**Problemi:** API klijent u zajedničkom paketu je iz odgovora greške čitao samo poruku i greške po poljima, pa se lista rezervacija koju backend šalje uz 409 gubila. Postojeća filter traka uvijek ima pretragu po nazivu i status, a blokade nemaju ni jedno, dok teren u filteru mora zavisiti od izabranog objekta. U testovima je picker u formi bio zaklonjen jer je test pronalazio istoimeno polje filtera ispod dijaloga.
+**Rješenje/odluke:** Greška API-ja sada ima i listu pogođenih rezervacija, prazna kad je backend ne pošalje, pa se ništa postojeće nije promijenilo, ni u desktopu ni u mobilnoj. Blokade imaju svoju karticu filtera umjesto proširenja zajedničke trake, da se ne diraju tri ekrana koji je već koriste. Ako i ekran rezervacija bude trebao isti filter, tada će se izdvojiti zajednički. Pravila za vrijeme, datum i napomenu su u zajedničkim validatorima, s istim porukama kao backend. Preklapanje i minimalno trajanje i dalje provjerava backend, a greška stoji ispod polja "Od" ili "Do". Blokadu iz prošlog dana nije moguće izmijeniti ni ukloniti, a tooltip na dugmetu objašnjava zašto. Za blokadu koja počinje danas odlučuje backend, jer jedini zna tačan sat objekta. Vremena rasporeda i blokade su lokalno vrijeme objekta i ne konvertuju se. Na SQL Serveru u Dockeru preklapajući interval je odbijen s porukom na polju početka, a novi interval je sačuvan. Blokada slobodnog termina je u terminima tog dana postala `Blocked`, a nakon uklanjanja ponovo `Free`. Blokada preko rezervacije vratila je 409 s brojem rezervacije i imenom korisnika.
+**Sljedeće:** Desktop ekran rezervacija (task 21).
+
 ## 2026-12-23: Worker završava i otkazuje rezervacije
 
 **Kontekst:** Rezervacija na čekanju kojoj je istekao rok je i dalje držala termin, a potvrđene rezervacije nisu prelazile u završene ni kad termin prođe. Upute ne priznaju pozadinski posao u API-ju, pa je to trebalo uraditi u Workeru.
