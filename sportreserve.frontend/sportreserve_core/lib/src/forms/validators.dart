@@ -170,6 +170,39 @@ abstract final class Validators {
         : null;
   }
 
+  // CourtScheduleRequest / CourtBlockRequest (TimeRangeRules)
+  static String? startTime(TimeOfDay? value) =>
+      value == null ? 'Vrijeme početka je obavezno.' : null;
+
+  /// Kraj se poredi s početkom u trenutku validacije.
+  static FormFieldValidator<TimeOfDay> endTime(TimeOfDay? Function() start) =>
+      (value) {
+        if (value == null) return 'Vrijeme kraja je obavezno.';
+        final from = start();
+        return from != null &&
+                from.hour * 60 + from.minute >= value.hour * 60 + value.minute
+            ? 'Vrijeme početka mora biti prije vremena kraja.'
+            : null;
+      };
+
+  // CourtBlockRequest.Date / Note
+  static String? blockDate(DateTime? value) =>
+      value == null ? 'Datum je obavezan.' : null;
+
+  /// Napomena nije obavezna, pa se provjerava samo dužina.
+  static String? blockNote(String? value) => value != null && value.length > 500
+      ? 'Napomena može imati najviše 500 znakova.'
+      : null;
+
+  /// Kraj perioda filtera ne smije biti prije početka.
+  static FormFieldValidator<DateTime> periodEnd(DateTime? Function() from) =>
+      (value) {
+        final start = from();
+        return value != null && start != null && value.isBefore(start)
+            ? 'Datum "do" ne može biti prije datuma "od".'
+            : null;
+      };
+
   /// Cijena iz polja: decimalni separator može biti zarez ili tačka ("45,50" i "45.50").
   static num? parsePrice(String value) =>
       num.tryParse(value.trim().replaceAll(',', '.'));

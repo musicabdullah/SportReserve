@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
 // Poruke su doslovno iz SportReserve.Model (RegisterRequest, LoginRequest,
@@ -224,6 +225,51 @@ void main() {
       expect(Validators.parsePrice('45,50'), 45.5);
       expect(Validators.parsePrice(' 45.50 '), 45.5);
       expect(Validators.parsePrice('x'), isNull);
+    });
+  });
+
+  // Poruke iz CourtScheduleRequest, CourtBlockRequest i TimeRangeRules.
+  group('raspored i blokada', () {
+    const eight = TimeOfDay(hour: 8, minute: 0);
+    const ten = TimeOfDay(hour: 10, minute: 0);
+
+    test('početak i kraj su obavezni', () {
+      expect(Validators.startTime(null), 'Vrijeme početka je obavezno.');
+      expect(Validators.startTime(eight), isNull);
+      expect(
+        Validators.endTime(() => eight)(null),
+        'Vrijeme kraja je obavezno.',
+      );
+    });
+
+    test('kraj mora biti poslije početka', () {
+      const message = 'Vrijeme početka mora biti prije vremena kraja.';
+      expect(Validators.endTime(() => ten)(eight), message);
+      expect(Validators.endTime(() => eight)(eight), message);
+      expect(Validators.endTime(() => eight)(ten), isNull);
+      expect(Validators.endTime(() => null)(ten), isNull);
+    });
+
+    test('datum blokade je obavezan, napomena najviše 500 znakova', () {
+      expect(Validators.blockDate(null), 'Datum je obavezan.');
+      expect(Validators.blockDate(DateTime(2026, 12, 28)), isNull);
+      expect(Validators.blockNote(null), isNull);
+      expect(Validators.blockNote('a' * 500), isNull);
+      expect(
+        Validators.blockNote('a' * 501),
+        'Napomena može imati najviše 500 znakova.',
+      );
+    });
+
+    test('kraj perioda ne smije biti prije početka', () {
+      final from = DateTime(2026, 12, 28);
+      expect(
+        Validators.periodEnd(() => from)(DateTime(2026, 12, 27)),
+        'Datum "do" ne može biti prije datuma "od".',
+      );
+      expect(Validators.periodEnd(() => from)(from), isNull);
+      expect(Validators.periodEnd(() => null)(DateTime(2026, 12, 27)), isNull);
+      expect(Validators.periodEnd(() => from)(null), isNull);
     });
   });
 }
