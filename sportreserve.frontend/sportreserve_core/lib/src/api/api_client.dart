@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../models/affected_reservation.dart';
 import 'api_exception.dart';
 
 /// Jedini HTTP klijent prema SportReserve API-ju.
@@ -104,7 +105,8 @@ class ApiClient {
     throw _errorFrom(response, fallbackMessage: unexpectedErrorMessage);
   }
 
-  // Backend vraća ErrorResponse: {"message": "...", "errors": {"polje": ["..."]}}.
+  // Backend vraća ErrorResponse: {"message": "...", "errors": {"polje": ["..."]}}, a uz 409 blokade i
+  // "reservations": [{"reservationNumber", "userFullName", "startUtc", "endUtc"}].
   // Bez takvog tijela korisnik dobija fallbackMessage.
   static ApiException _errorFrom(
     http.Response response, {
@@ -136,6 +138,24 @@ class ApiClient {
       response.statusCode,
       decoded['message'] as String,
       fieldErrors: fieldErrors,
+      reservations: _reservationsFrom(decoded['reservations']),
     );
+  }
+
+  // Neispravna stavka se preskače: poruka greške je važnija od liste.
+  static List<AffectedReservation> _reservationsFrom(Object? value) {
+    if (value is! List) return const [];
+    final reservations = <AffectedReservation>[];
+    for (final item in value) {
+      if (item is! Map<String, dynamic>) continue;
+      try {
+        reservations.add(AffectedReservation.fromJson(item));
+      } on TypeError {
+        continue;
+      } on FormatException {
+        continue;
+      }
+    }
+    return reservations;
   }
 }

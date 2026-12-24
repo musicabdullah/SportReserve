@@ -104,6 +104,70 @@ void main() {
     expect(error.statusCode, 409);
     expect(error.message, 'Termin je upravo zauzet.');
     expect(error.fieldErrors, isEmpty);
+    expect(error.reservations, isEmpty);
+  });
+
+  test('409 blokade prenosi listu pogođenih rezervacija', () async {
+    final client = _client(
+      (_) async => _json({
+        'message': 'Blokada se preklapa s aktivnim rezervacijama (2).',
+        'reservations': [
+          {
+            'reservationNumber': 'R-2026-00001',
+            'userFullName': 'Amar Hodžić',
+            'startUtc': '2026-12-28T17:00:00Z',
+            'endUtc': '2026-12-28T18:00:00Z',
+          },
+          {
+            'reservationNumber': 'R-2026-00002',
+            'userFullName': 'Lejla Begić',
+            'startUtc': '2026-12-28T18:00:00Z',
+            'endUtc': '2026-12-28T19:00:00Z',
+          },
+        ],
+      }, 409),
+    );
+
+    final error = await _capture(client.post('/api/court-blocks'));
+
+    expect(error.reservations, hasLength(2));
+    final first = error.reservations.first;
+    expect(first.reservationNumber, 'R-2026-00001');
+    expect(first.userFullName, 'Amar Hodžić');
+    expect(first.startUtc, DateTime.utc(2026, 12, 28, 17));
+    expect(first.endUtc, DateTime.utc(2026, 12, 28, 18));
+  });
+
+  test('neispravna stavka liste rezervacija se preskače', () async {
+    final client = _client(
+      (_) async => _json({
+        'message': 'Blokada se preklapa s aktivnim rezervacijama (1).',
+        'reservations': [
+          {'reservationNumber': 'R-2026-00003'},
+          'tekst',
+          {
+            'reservationNumber': 'R-2026-00004',
+            'userFullName': 'Amar Hodžić',
+            'startUtc': 'nije datum',
+            'endUtc': '2026-12-28T18:00:00Z',
+          },
+          {
+            'reservationNumber': 'R-2026-00005',
+            'userFullName': 'Lejla Begić',
+            'startUtc': '2026-12-28T18:00:00Z',
+            'endUtc': '2026-12-28T19:00:00Z',
+          },
+        ],
+      }, 409),
+    );
+
+    final error = await _capture(client.post('/api/court-blocks'));
+
+    expect(error.message, 'Blokada se preklapa s aktivnim rezervacijama (1).');
+    expect(
+      error.reservations.map((r) => r.reservationNumber),
+      ['R-2026-00005'],
+    );
   });
 
   test(

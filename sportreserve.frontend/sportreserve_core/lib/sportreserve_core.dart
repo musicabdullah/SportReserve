@@ -22,6 +22,7 @@ export 'src/forms/sr_dropdown_field.dart';
 export 'src/forms/sr_text_field.dart';
 export 'src/forms/validators.dart';
 export 'src/localization/app_localization.dart';
+export 'src/models/affected_reservation.dart';
 export 'src/models/paged_result.dart';
 export 'src/models/reference_models.dart';
 export 'src/theme/app_spacing.dart';
