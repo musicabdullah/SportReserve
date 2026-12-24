@@ -9,6 +9,7 @@ import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/reference_data/presentation/reference_data_page.dart';
 import 'features/reference_data/presentation/reference_definitions.dart';
 import 'features/reference_data/presentation/reference_list_page.dart';
+import 'features/schedule/presentation/schedule_blocks_page.dart';
 import 'shell/admin_shell.dart';
 import 'shell/navigation_items.dart';
 import 'shell/placeholder_page.dart';
@@ -66,6 +67,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 Widget _pageFor(NavigationItem item) => switch (item.path) {
   facilitiesPath => const FacilityListPage(),
   courtsPath => const CourtListView(),
+  schedulePath => const ScheduleBlocksPage(),
   citiesPath => ReferenceListPage(definition: citiesDefinition),
   sportsPath => ReferenceListPage(definition: sportsDefinition),
   referenceDataPath => const ReferenceDataPage(),

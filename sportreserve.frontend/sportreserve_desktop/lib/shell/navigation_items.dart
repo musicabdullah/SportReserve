@@ -12,6 +12,8 @@ class NavigationItem {
 // Putanje koje i ruter koristi za izbor ekrana.
 const String facilitiesPath = '/facilities';
 const String courtsPath = '/courts';
+const String schedulePath = '/schedule';
+const String reservationsPath = '/reservations';
 const String citiesPath = '/cities';
 const String sportsPath = '/sports';
 const String referenceDataPath = '/reference-data';
@@ -34,13 +36,13 @@ const List<NavigationItem> navigationItems = [
   NavigationItem(
     'Poslovanje',
     'Raspored i blokade',
-    '/schedule',
+    schedulePath,
     Icons.calendar_month_outlined,
   ),
   NavigationItem(
     'Poslovanje',
     'Rezervacije',
-    '/reservations',
+    reservationsPath,
     Icons.event_note_outlined,
   ),
   NavigationItem('Poslovanje', 'Korisnici', '/users', Icons.people_outline),
