@@ -115,6 +115,8 @@ void main() {
       await tester.pumpAndSettle();
       await acceptTimePicker(tester, 0);
       await acceptTimePicker(tester, 1);
+      expect(find.text('08:00'), findsOneWidget);
+      expect(find.text('09:00'), findsOneWidget);
       await tester.tap(find.text('Sačuvaj'));
       await tester.pumpAndSettle();
 

@@ -170,6 +170,11 @@ abstract final class Validators {
         : null;
   }
 
+  /// Obavezan izbor iz padajuće liste; [message] je poruka backenda za to polje
+  /// (npr. "Teren je obavezan.").
+  static FormFieldValidator<T> requiredSelection<T>(String message) =>
+      (value) => value == null ? message : null;
+
   // CourtScheduleRequest / CourtBlockRequest (TimeRangeRules)
   static String? startTime(TimeOfDay? value) =>
       value == null ? 'Vrijeme početka je obavezno.' : null;

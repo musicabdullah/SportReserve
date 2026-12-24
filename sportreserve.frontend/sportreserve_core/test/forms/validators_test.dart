@@ -233,6 +233,12 @@ void main() {
     const eight = TimeOfDay(hour: 8, minute: 0);
     const ten = TimeOfDay(hour: 10, minute: 0);
 
+    test('izbor iz padajuće liste je obavezan', () {
+      final court = Validators.requiredSelection<int>('Teren je obavezan.');
+      expect(court(null), 'Teren je obavezan.');
+      expect(court(5), isNull);
+    });
+
     test('početak i kraj su obavezni', () {
       expect(Validators.startTime(null), 'Vrijeme početka je obavezno.');
       expect(Validators.startTime(eight), isNull);

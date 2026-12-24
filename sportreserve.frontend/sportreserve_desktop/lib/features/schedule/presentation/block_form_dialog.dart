@@ -171,7 +171,7 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
           DropdownMenuItem(value: facility.id, child: Text(facility.name)),
       ],
       onChanged: _selectFacility,
-      validator: (id) => id == null ? 'Objekat je obavezan.' : null,
+      validator: Validators.requiredSelection('Objekat je obavezan.'),
     );
   }
 
@@ -205,7 +205,7 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
                 clearServerError();
                 setState(() => _courtId = id);
               },
-              validator: (id) => id == null ? 'Teren je obavezan.' : null,
+              validator: Validators.requiredSelection('Teren je obavezan.'),
               errorText: serverError('courtId'),
             ),
             gap,

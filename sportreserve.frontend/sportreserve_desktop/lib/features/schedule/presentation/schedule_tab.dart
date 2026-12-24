@@ -97,7 +97,7 @@ class _ScheduleTabState extends ConsumerState<ScheduleTab> {
         'court-schedules',
         CourtSchedule.fromJson,
         page: 1,
-        pageSize: 100,
+        pageSize: lookupPageSize,
         filters: {'courtId': '${court.id}'},
       );
       if (!mounted || _court?.id != court.id) return;

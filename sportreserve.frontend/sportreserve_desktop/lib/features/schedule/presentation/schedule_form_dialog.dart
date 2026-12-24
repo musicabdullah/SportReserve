@@ -90,8 +90,9 @@ class _ScheduleFormDialogState extends ConsumerState<ScheduleFormDialog>
                 clearServerError();
                 setState(() => _day = day);
               },
-              validator: (day) =>
-                  day == null ? 'Dan u sedmici je obavezan.' : null,
+              validator: Validators.requiredSelection(
+                'Dan u sedmici je obavezan.',
+              ),
               errorText: serverError('dayOfWeek'),
             ),
             gap,

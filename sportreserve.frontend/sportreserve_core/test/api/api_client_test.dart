@@ -164,10 +164,9 @@ void main() {
     final error = await _capture(client.post('/api/court-blocks'));
 
     expect(error.message, 'Blokada se preklapa s aktivnim rezervacijama (1).');
-    expect(
-      error.reservations.map((r) => r.reservationNumber),
-      ['R-2026-00005'],
-    );
+    expect(error.reservations.map((r) => r.reservationNumber), [
+      'R-2026-00005',
+    ]);
   });
 
   test(

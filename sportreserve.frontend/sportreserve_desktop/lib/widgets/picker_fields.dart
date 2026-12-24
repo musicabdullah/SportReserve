@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
-import '../features/schedule/data/local_time.dart';
-
 /// Datum iz `showDatePicker` (upute §6: datum se bira pickerom), u obliku `SrTextField`.
 ///
 /// Sa [onCleared] polje ima dugme za brisanje izbora (filter bez datuma).
@@ -32,7 +30,7 @@ class DatePickerField extends StatelessWidget {
 
   Future<DateTime?> _pick(BuildContext context) {
     // Bez izabranog datuma picker se otvara na današnjem, unutar dozvoljenog raspona.
-    final current = value ?? today();
+    final current = value ?? DateUtils.dateOnly(DateTime.now());
     final initial = current.isBefore(firstDate)
         ? firstDate
         : current.isAfter(lastDate)
@@ -52,7 +50,7 @@ class DatePickerField extends StatelessWidget {
     value: value,
     hint: hint,
     icon: Icons.calendar_today_outlined,
-    format: DateFormatter.date,
+    format: (_, date) => DateFormatter.date(date),
     pick: _pick,
     onChanged: onChanged,
     validator: validator,
@@ -99,7 +97,9 @@ class TimePickerField extends StatelessWidget {
     value: value,
     hint: hint,
     icon: Icons.schedule_outlined,
-    format: formatTime,
+    format: (context, time) =>
+        MaterialLocalizations.of(context)
+            .formatTimeOfDay(time, alwaysUse24HourFormat: true),
     pick: _pick,
     onChanged: onChanged,
     validator: validator,
@@ -125,7 +125,7 @@ class _PickerField<T> extends StatelessWidget {
   final T? value;
   final String hint;
   final IconData icon;
-  final String Function(T value) format;
+  final String Function(BuildContext context, T value) format;
   final Future<T?> Function(BuildContext context) pick;
   final ValueChanged<T> onChanged;
   final FormFieldValidator<T>? validator;
@@ -169,7 +169,7 @@ class _PickerField<T> extends StatelessWidget {
                         )
                       : Icon(icon),
                 ),
-                child: Text(current == null ? '' : format(current)),
+                child: Text(current == null ? '' : format(context, current)),
               ),
             ),
           ),

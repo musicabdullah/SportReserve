@@ -32,6 +32,12 @@ class _BlockListViewState extends ConsumerState<BlockListView>
   static const String _startedRemove =
       'Blokada koja je već počela se ne može ukloniti.';
 
+  // Period filtera: pet godina unazad i unaprijed pokriva i stare zapise i planirane blokade.
+  static const int _filterYears = 5;
+
+  // Uska kolona napomene, da akcije stanu u prozor; cijela napomena je u tooltipu.
+  static const double _noteMaxWidth = 160;
+
   List<LookupOption> _facilities = const [];
   int? _facilityId;
   List<Court> _courts = const [];
@@ -262,8 +268,8 @@ class _BlockListViewState extends ConsumerState<BlockListView>
                 label: 'Od datuma',
                 hint: 'Bez početka',
                 value: _from,
-                firstDate: DateTime(now.year - 5),
-                lastDate: DateTime(now.year + 5),
+                firstDate: DateTime(now.year - _filterYears),
+                lastDate: DateTime(now.year + _filterYears),
                 onChanged: (date) {
                   setState(() => _from = date);
                   _search();
@@ -280,8 +286,8 @@ class _BlockListViewState extends ConsumerState<BlockListView>
                 label: 'Do datuma',
                 hint: 'Bez kraja',
                 value: _to,
-                firstDate: DateTime(now.year - 5),
-                lastDate: DateTime(now.year + 5),
+                firstDate: DateTime(now.year - _filterYears),
+                lastDate: DateTime(now.year + _filterYears),
                 errorText: _periodError,
                 onChanged: (date) {
                   setState(() => _to = date);
@@ -324,8 +330,7 @@ class _BlockListViewState extends ConsumerState<BlockListView>
     return Tooltip(
       message: note,
       child: ConstrainedBox(
-        // Uska kolona, da akcije stanu u prozor; cijela napomena je u tooltipu.
-        constraints: const BoxConstraints(maxWidth: 160),
+        constraints: const BoxConstraints(maxWidth: _noteMaxWidth),
         child: Text(note, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
