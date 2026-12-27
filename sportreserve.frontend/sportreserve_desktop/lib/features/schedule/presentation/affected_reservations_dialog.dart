@@ -37,6 +37,13 @@ Future<bool> showAffectedReservationsDialog(
                 const SizedBox(height: AppSpacing.lg),
                 for (final reservation in reservations)
                   _ReservationRow(reservation),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Rezervacija na čekanju se ne otkazuje ručno: korisnik je '
+                  'potvrdi ili joj rok sam istekne. U listi rezervacija je '
+                  'prikazuje filter statusa.',
+                  style: TextStyle(color: colors.textSecondary),
+                ),
               ],
             ),
           ),

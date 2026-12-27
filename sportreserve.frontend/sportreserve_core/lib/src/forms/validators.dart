@@ -199,6 +199,9 @@ abstract final class Validators {
       ? 'Napomena može imati najviše 500 znakova.'
       : null;
 
+  // ReservationStatusChangeRequest.Note: ista granica i poruka kao napomena blokade.
+  static String? statusNote(String? value) => blockNote(value);
+
   /// Kraj perioda filtera ne smije biti prije početka.
   static FormFieldValidator<DateTime> periodEnd(DateTime? Function() from) =>
       (value) {

@@ -109,7 +109,9 @@ class ReservationStatus extends ReferenceRecord {
         isActive: json['isActive'] as bool,
       );
 
-  /// Odgovara backend `ReservationStatusCodes.Cancelled`.
+  // Odgovaraju backend `ReservationStatusCodes`.
+  static const String confirmedCode = 'Confirmed';
+  static const String completedCode = 'Completed';
   static const String cancelledCode = 'Cancelled';
 
   /// Kod sistemskog statusa; `null` za status koji je dodao administrator.

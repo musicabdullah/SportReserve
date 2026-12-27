@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_desktop/features/schedule/data/local_time.dart';
@@ -270,6 +272,10 @@ void main() {
       expect(find.text('Blokada nije sačuvana'), findsOneWidget);
       expect(find.text('R-2026-00042'), findsOneWidget);
       expect(find.textContaining('Amar Hodžić'), findsOneWidget);
+      expect(
+        find.textContaining('Rezervacija na čekanju se ne otkazuje ručno'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.widgetWithText(OutlinedButton, 'Zatvori'));
       await tester.pumpAndSettle();
@@ -278,6 +284,76 @@ void main() {
         find.descendant(
           of: find.byType(Dialog),
           matching: find.text('Nova blokada'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('"Otvori rezervacije" vodi na rezervacije objekta, terena i '
+        'dana blokade', (tester) async {
+      backend.responses['POST /court-blocks'] = (_) => jsonResponse({
+        'message': 'Blokada se preklapa s aktivnim rezervacijama (1).',
+        'reservations': [
+          {
+            'reservationNumber': 'R-2026-00042',
+            'userFullName': 'Amar Hodžić',
+            'startUtc': '2026-12-28T07:00:00Z',
+            'endUtc': '2026-12-28T08:00:00Z',
+          },
+        ],
+      }, 409);
+      final router = GoRouter(
+        initialLocation: '/schedule',
+        routes: [
+          GoRoute(
+            path: '/schedule',
+            builder: (_, _) => const Scaffold(body: ScheduleBlocksPage()),
+          ),
+          GoRoute(
+            path: '/reservations',
+            builder: (_, state) => Text('Ruta: ${state.uri}'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      tester.view.physicalSize = const Size(2400, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: authOverrides(
+            storage: MemorySessionStorage(),
+            handler: backend.handle,
+          ),
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            locale: appLocale,
+            supportedLocales: const [appLocale],
+            localizationsDelegates: appLocalizationsDelegates,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Blokade'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Nova blokada'));
+      await tester.pumpAndSettle();
+      await selectInDialog(tester, 0, 'SC Neretva');
+      await selectInDialog(tester, 1, 'Teren A');
+      await acceptDatePicker(tester, 0);
+      await acceptTimePicker(tester, 0);
+      await acceptTimePicker(tester, 1);
+      await selectInDialog(tester, 2, 'Održavanje');
+      await tester.tap(find.text('Sačuvaj'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Otvori rezervacije'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Ruta: /reservations?facilityId=1&courtId=5&date=${dateJson(today())}',
         ),
         findsOneWidget,
       );

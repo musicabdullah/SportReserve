@@ -29,6 +29,7 @@ class PagedDataTable<T> extends StatelessWidget {
     this.onRetry,
     this.onRowTap,
     this.isSelected,
+    this.columnSpacing,
   });
 
   // Najviše ovoliko brojeva stranica je vidljivo oko trenutne.
@@ -50,6 +51,9 @@ class PagedDataTable<T> extends StatelessWidget {
 
   /// Označen red, npr. odabrani objekat.
   final bool Function(T row)? isSelected;
+
+  /// Razmak kolona kad tabela dijeli širinu s panelom; bez njega važi razmak teme.
+  final double? columnSpacing;
 
   int get _pageCount => max(1, (totalCount / pageSize).ceil());
 
@@ -92,6 +96,7 @@ class PagedDataTable<T> extends StatelessWidget {
             headingRowColor: WidgetStatePropertyAll(colors.background),
             dividerThickness: 1,
             showCheckboxColumn: false,
+            columnSpacing: columnSpacing,
             // Pune boje teme umjesto providnog Material sloja: odabran red kao indikator menija mobilne.
             dataRowColor: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.selected)

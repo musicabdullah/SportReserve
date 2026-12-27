@@ -9,6 +9,7 @@ import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/reference_data/presentation/reference_data_page.dart';
 import 'features/reference_data/presentation/reference_definitions.dart';
 import 'features/reference_data/presentation/reference_list_page.dart';
+import 'features/reservations/presentation/reservation_list_page.dart';
 import 'features/schedule/presentation/schedule_blocks_page.dart';
 import 'shell/admin_shell.dart';
 import 'shell/navigation_items.dart';
@@ -49,8 +50,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final item in navigationItems)
             GoRoute(
               path: item.path,
-              pageBuilder: (context, state) =>
-                  NoTransitionPage(child: _pageFor(item)),
+              pageBuilder: (context, state) => NoTransitionPage(
+                child: _pageFor(item, state.uri.queryParameters),
+              ),
             ),
         ],
       ),
@@ -64,12 +66,15 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 /// Ekran stavke menija; stavke bez urađenog ekrana još vode na `PlaceholderPage`.
-Widget _pageFor(NavigationItem item) => switch (item.path) {
-  facilitiesPath => const FacilityListPage(),
-  courtsPath => const CourtListView(),
-  schedulePath => const ScheduleBlocksPage(),
-  citiesPath => ReferenceListPage(definition: citiesDefinition),
-  sportsPath => ReferenceListPage(definition: sportsDefinition),
-  referenceDataPath => const ReferenceDataPage(),
-  _ => PlaceholderPage(title: item.title),
-};
+/// [query] nosi predfiltriranje iz linka (rezervacije iz dijaloga blokade).
+Widget _pageFor(NavigationItem item, Map<String, String> query) =>
+    switch (item.path) {
+      facilitiesPath => const FacilityListPage(),
+      courtsPath => const CourtListView(),
+      schedulePath => const ScheduleBlocksPage(),
+      reservationsPath => ReservationListPage.fromQuery(query),
+      citiesPath => ReferenceListPage(definition: citiesDefinition),
+      sportsPath => ReferenceListPage(definition: sportsDefinition),
+      referenceDataPath => const ReferenceDataPage(),
+      _ => PlaceholderPage(title: item.title),
+    };

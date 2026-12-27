@@ -50,15 +50,15 @@ void main() {
   ) async {
     await _pumpApp(tester);
 
-    await tester.tap(find.text('Rezervacije'));
+    await tester.tap(find.text('Korisnici'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rezervacije'), findsNWidgets(2));
-    expect(find.text('Rezervacije: ekran je u izradi.'), findsOneWidget);
+    expect(find.text('Korisnici'), findsNWidgets(2));
+    expect(find.text('Korisnici: ekran je u izradi.'), findsOneWidget);
     final selected = tester.widget<Material>(
       find
           .ancestor(
-            of: find.byIcon(Icons.event_note_outlined),
+            of: find.byIcon(Icons.people_outline),
             matching: find.byType(Material),
           )
           .first,
