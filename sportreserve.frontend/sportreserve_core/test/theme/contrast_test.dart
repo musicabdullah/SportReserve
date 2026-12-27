@@ -61,6 +61,11 @@ void main() {
   }
 
   for (final color in StatusColors.palette) {
+    test('inicijali objekta na ${StatusColors.toHex(color)} imaju kontrast '
+        'najmanje 4,5:1', () {
+      expect(contrastRatio(c.onPrimary, color), greaterThanOrEqualTo(4.5));
+    });
+
     test('pilula statusa ${StatusColors.toHex(color)} ima kontrast najmanje '
         '4,5:1', () {
       expect(
