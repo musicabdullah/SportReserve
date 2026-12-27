@@ -31,6 +31,31 @@ void main() {
     );
   });
 
+  testWidgets('StatusChip.colored prikazuje riječ u boji statusa na njenoj '
+      'punoj nijansi', (tester) async {
+    const color = Color(0xFF1D4ED8);
+    await tester.pumpWidget(
+      _host(const StatusChip.colored(label: 'Potvrđena', color: color)),
+    );
+
+    final text = tester.widget<Text>(find.text('Potvrđena'));
+    expect(
+      text.style?.color,
+      StatusChip.shadeOf(color, SrColors.light.textPrimary),
+    );
+    final box = tester.widget<DecoratedBox>(
+      find
+          .ancestor(
+            of: find.text('Potvrđena'),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final background = (box.decoration as BoxDecoration).color!;
+    expect(background, StatusChip.tintOf(color, SrColors.light.surface));
+    expect(background.a, 1.0);
+  });
+
   testWidgets('PriceText prikazuje formatiranu cijenu', (tester) async {
     await tester.pumpWidget(_host(const PriceText(60)));
     expect(find.text('60,00 KM'), findsOneWidget);

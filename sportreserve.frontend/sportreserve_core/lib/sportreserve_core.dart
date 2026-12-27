@@ -25,6 +25,7 @@ export 'src/localization/app_localization.dart';
 export 'src/models/affected_reservation.dart';
 export 'src/models/paged_result.dart';
 export 'src/models/reference_models.dart';
+export 'src/models/reservation.dart';
 export 'src/theme/app_spacing.dart';
 export 'src/theme/app_theme.dart';
 export 'src/theme/sr_colors.dart';

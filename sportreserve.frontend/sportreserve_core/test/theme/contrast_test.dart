@@ -60,6 +60,19 @@ void main() {
     });
   }
 
+  for (final color in StatusColors.palette) {
+    test('pilula statusa ${StatusColors.toHex(color)} ima kontrast najmanje '
+        '4,5:1', () {
+      expect(
+        contrastRatio(
+          StatusChip.shadeOf(color, c.textPrimary),
+          StatusChip.tintOf(color, c.surface),
+        ),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+  }
+
   test('tema nosi SrColors i boje ColorScheme-a iz tokena', () {
     final theme = AppTheme.light();
     expect(theme.extension<SrColors>(), same(c));
