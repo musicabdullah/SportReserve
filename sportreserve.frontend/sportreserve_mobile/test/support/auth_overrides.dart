@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
+import 'facility_fixtures.dart';
+
 class MemorySessionStorage implements SessionStorage {
   MemorySessionStorage([this.token]);
 
@@ -57,5 +59,5 @@ List<Override> loggedInOverrides() => authOverrides(
   storage: MemorySessionStorage(validToken()),
   handler: (request) async => request.url.path == '/users/me'
       ? jsonResponse(userJson, 200)
-      : http.Response('', 204),
+      : homeResponse(request) ?? http.Response('', 204),
 );

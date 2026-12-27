@@ -16,6 +16,8 @@ Future<void> _pumpApp(WidgetTester tester) async {
 Finder _header(String title) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
+final Finder _homeTitle = find.text('Pronađi i rezerviši termin');
+
 void main() {
   setUpAll(initializeAppFormatting);
 
@@ -31,16 +33,14 @@ void main() {
     }
   });
 
-  testWidgets('početni tab je Objekti s teal zaglavljem', (tester) async {
+  testWidgets('početni tab su objekti s teal zaglavljem', (tester) async {
     await _pumpApp(tester);
 
-    expect(_header('Objekti'), findsOneWidget);
-    final appBar = tester.widget<Material>(
-      find
-          .descendant(of: find.byType(AppBar), matching: find.byType(Material))
-          .first,
+    expect(find.text('Dobro došli, Amra'), findsOneWidget);
+    final header = tester.widget<ColoredBox>(
+      find.ancestor(of: _homeTitle, matching: find.byType(ColoredBox)).first,
     );
-    expect(appBar.color, SrColors.light.primary);
+    expect(header.color, SrColors.light.primary);
   });
 
   testWidgets('tap na tab mijenja zaglavlje i povratak radi', (tester) async {
@@ -52,6 +52,6 @@ void main() {
 
     await tester.tap(find.text('Objekti'));
     await tester.pumpAndSettle();
-    expect(_header('Objekti'), findsOneWidget);
+    expect(_homeTitle, findsOneWidget);
   });
 }
