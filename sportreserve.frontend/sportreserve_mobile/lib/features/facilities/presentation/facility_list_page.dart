@@ -170,10 +170,12 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
             cityId: _cityId,
             maxPrice: _maxPrice,
             onCityChanged: (id) {
+              if (id == _cityId) return;
               _cityId = id;
               _reload();
             },
             onMaxPriceChanged: (price) {
+              if (price == _maxPrice) return;
               _maxPrice = price;
               _reload();
             },
@@ -183,6 +185,7 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
           sports: _sports,
           sportId: _sportId,
           onChanged: (id) {
+            if (id == _sportId) return;
             _sportId = id;
             _reload();
           },
@@ -208,6 +211,7 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
               FacilitySortMenu(
                 sort: _sort,
                 onChanged: (sort) {
+                  if (sort == _sort) return;
                   _sort = sort;
                   _reload();
                 },

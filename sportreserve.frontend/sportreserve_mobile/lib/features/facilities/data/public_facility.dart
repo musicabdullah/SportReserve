@@ -34,7 +34,6 @@ class PublicFacility {
 /// Detalji objekta s aktivnim terenima (`PublicFacilityDetailsResponse`).
 class PublicFacilityDetails {
   const PublicFacilityDetails({
-    required this.id,
     required this.name,
     required this.cityName,
     required this.address,
@@ -46,7 +45,6 @@ class PublicFacilityDetails {
 
   factory PublicFacilityDetails.fromJson(Map<String, dynamic> json) =>
       PublicFacilityDetails(
-        id: json['id'] as int,
         name: json['name'] as String,
         cityName: json['cityName'] as String,
         address: json['address'] as String,
@@ -59,7 +57,6 @@ class PublicFacilityDetails {
         ],
       );
 
-  final int id;
   final String name;
   final String cityName;
   final String address;

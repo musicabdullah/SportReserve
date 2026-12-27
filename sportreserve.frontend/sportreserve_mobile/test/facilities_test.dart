@@ -160,6 +160,24 @@ void main() {
       expect(_listQueries(backend).last, isNot(contains('sportId')));
     });
 
+    testWidgets('izbor iste vrijednosti filtera ne ponavlja zahtjev', (
+      tester,
+    ) async {
+      final backend = homeBackend();
+      await _pumpHome(tester, backend);
+
+      await _selectFilter(tester, 0, 'Svi gradovi');
+      await _selectFilter(tester, 1, 'Sve cijene');
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Svi sportovi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sortiraj: naziv'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('naziv'));
+      await tester.pumpAndSettle();
+
+      expect(_listQueries(backend), hasLength(1));
+    });
+
     testWidgets('kucanje šalje jedan zahtjev s cijelim tekstom', (
       tester,
     ) async {
@@ -189,6 +207,36 @@ void main() {
       expect(_listQueries(backend), hasLength(1));
 
       await _scrollToEnd(tester);
+      await _scrollToEnd(tester);
+
+      expect(find.text('Objekat 13'), findsOneWidget);
+      expect(_listQueries(backend).map((query) => query['page']), ['1', '2']);
+    });
+
+    testWidgets('skrolanje gore-dolje ne traži ponovo stranicu koja stiže', (
+      tester,
+    ) async {
+      final backend = _pagedBackend(13);
+      final respond = backend.responses['GET $_listPath']!;
+      final arrived = Completer<void>();
+      backend.responses['GET $_listPath'] = (request) async {
+        if (request.url.queryParameters['page'] == '2') await arrived.future;
+        return respond(request);
+      };
+      await _pumpHome(tester, backend);
+
+      // Indikator se vrti dok stranica stiže, pa pumpAndSettle ovdje ne bi završio.
+      for (final offset in [-4000.0, 4000.0, -4000.0]) {
+        await tester.drag(find.byType(CustomScrollView), Offset(0, offset));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          find.byType(CircularProgressIndicator),
+          offset < 0 ? findsOneWidget : findsNothing,
+        );
+      }
+      arrived.complete();
+      await tester.pumpAndSettle();
       await _scrollToEnd(tester);
 
       expect(find.text('Objekat 13'), findsOneWidget);
