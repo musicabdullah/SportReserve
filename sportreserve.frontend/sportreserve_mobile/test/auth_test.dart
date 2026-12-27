@@ -9,6 +9,7 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_mobile/app.dart';
 
 import 'support/auth_overrides.dart';
+import 'support/facility_fixtures.dart';
 
 Future<void> _pumpApp(
   WidgetTester tester, {
@@ -112,6 +113,8 @@ void main() {
       tester,
       storage: storage,
       handler: (request) async {
+        final home = homeResponse(request);
+        if (home != null) return home;
         body = jsonDecode(request.body) as Map<String, dynamic>;
         return jsonResponse(_authResponse(), 201);
       },
@@ -235,6 +238,8 @@ void main() {
       tester,
       storage: storage,
       handler: (request) async {
+        final home = homeResponse(request);
+        if (home != null) return home;
         paths.add(request.url.path);
         return request.url.path == '/users/me'
             ? jsonResponse(userJson, 200)

@@ -6,6 +6,8 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 import 'features/auth/presentation/forgot_password_page.dart';
 import 'features/auth/presentation/login_page.dart';
 import 'features/auth/presentation/register_page.dart';
+import 'features/facilities/presentation/facility_details_page.dart';
+import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/profile/presentation/profile_page.dart';
 import 'route_paths.dart';
 import 'shell/mobile_shell.dart';
@@ -45,6 +47,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: forgotPasswordPath,
         builder: (context, state) => const ForgotPasswordPage(),
       ),
+      // Van donje navigacije, kao na mockupima: otvaraju se preko taba, a Back vraća na njega.
+      GoRoute(
+        path: '$facilitiesPath/:id',
+        builder: (context, state) => FacilityDetailsPage(
+          facilityId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '$facilitiesPath/:id/slots',
+        builder: (context, state) => const TabPage(title: 'Slobodni termini'),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MobileShell(navigationShell: navigationShell),
@@ -54,9 +67,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(
                   path: tab.path,
-                  builder: (context, state) => tab.path == profilePath
-                      ? const ProfilePage()
-                      : TabPage(title: tab.title),
+                  builder: (context, state) => switch (tab.path) {
+                    facilitiesPath => const FacilityListPage(),
+                    profilePath => const ProfilePage(),
+                    _ => TabPage(title: tab.title),
+                  },
                 ),
               ],
             ),

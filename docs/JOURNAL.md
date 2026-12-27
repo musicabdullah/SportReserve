@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-27: Početni ekran mobilne i detalji objekta
+
+**Kontekst:** Poslije prijave je mobilna aplikacija otvarala praznu stranicu, iako je backend već imao pretragu objekata za korisnika. Bez ovih ekrana korisnik nema odakle doći do slobodnih termina.
+**Danas urađeno:** Početni ekran je urađen po mockupu: pozdrav i pretraga po nazivu u zaglavlju, filteri po gradu i najvišoj cijeni, izbor sporta, sortiranje po nazivu ili cijeni i kartice objekata. Lista se dopunjuje skrolanjem, po deset objekata. Tap na karticu otvara detalje: radno vrijeme, kontakt, opis, sportove i terene s podlogom, brojem igrača, trajanjem i cijenom. Teren i dugme "Pogledaj slobodne termine" vode na termine, a taj ekran je sljedeći na redu.
+**Problemi:** Sljedeća stranica se traži kad se na dnu liste nacrta indikator učitavanja. Taj indikator se ponovo nacrta i kad korisnik skrola gore-dolje dok zahtjev još traje, pa bi se ista stranica tražila dvaput. Bijeli tekst na svijetlom kraju gradijenta iz mockupa detalja ima kontrast od samo 2,49:1. Početni ekran sada šalje zahtjeve odmah poslije prijave, pa su stari testovi prijave i odjave morali dobiti odgovore i na te zahtjeve.
+**Rješenje/odluke:** Dok jedan zahtjev traje, indikator ne pokreće novi. Promjena filtera kreće od prve stranice, a odgovor koji je zakasnio se odbacuje. Pretraga čeka kratku pauzu u kucanju, da svako slovo ne bude zahtjev. Gradijent ide između dvije tamnije nijanse iz teme. Boje kvadrata s inicijalima su iz postojeće palete, a novi test provjerava njihov kontrast s bijelim tekstom. Detalji i termini se otvaraju preko donje navigacije, kao na mockupima, pa Back vraća na listu s istim filterima.
+**Sljedeće:** Ekran slobodnih termina i potvrda rezervacije.
+
 ## 2026-12-27: Desktop ekran rezervacija
 
 **Kontekst:** Backend je već imao sve administratorske rute za rezervacije, ali na desktopu je stavka "Rezervacije" vodila na praznu stranicu. Dugme "Otvori rezervacije" iz dijaloga blokade također nije imalo gdje voditi. Administrator nije mogao vidjeti ni otkazati rezervaciju, niti završenoj dodijeliti status poput "Nije se pojavio".
