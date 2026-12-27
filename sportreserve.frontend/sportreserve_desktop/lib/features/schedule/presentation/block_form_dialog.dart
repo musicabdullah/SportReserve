@@ -147,6 +147,7 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
       Uri(
         path: reservationsPath,
         queryParameters: {
+          'facilityId': '$_facilityId',
           'courtId': '${body['courtId']}',
           'date': body['date']! as String,
         },
