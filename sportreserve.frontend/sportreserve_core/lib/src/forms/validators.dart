@@ -91,6 +91,14 @@ abstract final class Validators {
     invalid: passwordFormatMessage,
   );
 
+  // ChangePasswordRequest.CurrentPassword: format se ne provjerava, kao ni pri prijavi.
+  static String? currentPassword(String? value) => _check(
+    value,
+    required: 'Trenutna lozinka je obavezna.',
+    maxLength: 100,
+    tooLong: 'Trenutna lozinka može imati najviše 100 znakova.',
+  );
+
   static String? code(String? value) => _check(
     value,
     required: 'Kod je obavezan.',

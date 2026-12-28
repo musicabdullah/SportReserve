@@ -70,4 +70,17 @@ public class ControllerAuthorizationTests
             AppRoles.User,
             typeof(UsersController).GetMethod(nameof(UsersController.GetMyActivity))!.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
     }
+
+    [Theory]
+    [InlineData(nameof(UsersController.UpdateMe), AppRoles.User)]
+    [InlineData(nameof(UsersController.ChangeMyPassword), AppRoles.User)]
+    [InlineData(nameof(UsersController.UpdateMyImage), AppRoles.User)]
+    [InlineData(nameof(UsersController.GetMyImage), AppRoles.User)]
+    [InlineData(nameof(UsersController.GetImage), AppRoles.Admin)]
+    public void ProfileEndpoints_RequireRole(string action, string role)
+    {
+        var authorize = typeof(UsersController).GetMethod(action)!.GetCustomAttribute<AuthorizeAttribute>();
+
+        Assert.Equal(role, authorize?.Roles);
+    }
 }

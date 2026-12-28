@@ -5,6 +5,9 @@ const String forgotPasswordPath = '/forgot-password';
 const String facilitiesPath = '/facilities';
 const String reservationsPath = '/reservations';
 const String profilePath = '/profile';
+const String editProfilePath = '$profilePath/edit';
+const String changePasswordPath = '$profilePath/password';
+const String activityPath = '$profilePath/activity';
 
 String facilityDetailsPath(int id) => '$facilitiesPath/$id';
 

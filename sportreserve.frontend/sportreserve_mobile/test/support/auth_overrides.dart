@@ -30,6 +30,10 @@ const Map<String, Object?> userJson = {
   'phone': '061 123 456',
   'cityName': 'Mostar',
   'role': 'Korisnik',
+  'cityId': 1,
+  'registeredAt': '2026-06-01T10:00:00Z',
+  'reservationCount': 24,
+  'hasImage': false,
 };
 
 StoredToken validToken() => StoredToken(

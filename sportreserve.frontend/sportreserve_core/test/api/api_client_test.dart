@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -237,6 +238,49 @@ void main() {
 
     expect(error.statusCode, 0);
     expect(error.message, ApiClient.unavailableMessage);
+  });
+
+  test('putFile šalje token, polje, tip i sadržaj fajla', () async {
+    late http.Request sent;
+    final client = _client((request) async {
+      sent = request;
+      return http.Response('', 204);
+    }, token: 'abc');
+
+    final result = await client.putFile(
+      '/users/me/image',
+      field: 'image',
+      bytes: Uint8List.fromList(utf8.encode('sadrzaj')),
+      filename: 'profil.png',
+      contentType: 'image/png',
+    );
+
+    expect(result, isNull);
+    expect(sent.method, 'PUT');
+    expect(sent.headers['Authorization'], 'Bearer abc');
+    expect(sent.body, contains('name="image"; filename="profil.png"'));
+    expect(sent.body.toLowerCase(), contains('content-type: image/png'));
+    expect(sent.body, contains('sadrzaj'));
+  });
+
+  test('getBytes vraća bajtove bez čitanja kao JSON', () async {
+    final client = _client((_) async => http.Response.bytes([1, 2, 255], 200));
+
+    expect(await client.getBytes('/users/me/image'), [1, 2, 255]);
+  });
+
+  test('getBytes na 401 odjavljuje i vraća poruku', () async {
+    var unauthorized = 0;
+    final client = _client(
+      (_) async => http.Response('', 401),
+      token: 'abc',
+      onUnauthorized: () => unauthorized++,
+    );
+
+    final error = await _capture(client.getBytes('/users/me/image'));
+
+    expect(error.message, ApiClient.unauthorizedMessage);
+    expect(unauthorized, 1);
   });
 }
 

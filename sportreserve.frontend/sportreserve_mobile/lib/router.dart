@@ -8,6 +8,9 @@ import 'features/auth/presentation/login_page.dart';
 import 'features/auth/presentation/register_page.dart';
 import 'features/facilities/presentation/facility_details_page.dart';
 import 'features/facilities/presentation/facility_list_page.dart';
+import 'features/profile/presentation/activity_page.dart';
+import 'features/profile/presentation/change_password_page.dart';
+import 'features/profile/presentation/edit_profile_page.dart';
 import 'features/profile/presentation/profile_page.dart';
 import 'features/reservations/presentation/my_reservations_page.dart';
 import 'features/reservations/presentation/reservation_details_page.dart';
@@ -68,6 +71,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ReservationDetailsPage(
           reservationId: int.parse(state.pathParameters['id']!),
         ),
+      ),
+      GoRoute(
+        path: editProfilePath,
+        builder: (context, state) => const EditProfilePage(),
+      ),
+      GoRoute(
+        path: changePasswordPath,
+        builder: (context, state) => const ChangePasswordPage(),
+      ),
+      GoRoute(
+        path: activityPath,
+        builder: (context, state) => const ActivityPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
