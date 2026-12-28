@@ -403,7 +403,12 @@ void main() {
     });
 
     testWidgets('teren i dugme vode na termine', (tester) async {
-      await _openDetails(tester, detailsBackend());
+      final backend = detailsBackend();
+      for (final courtId in [101, 102]) {
+        backend.responses['GET /courts/$courtId/slots'] = (_) =>
+            jsonResponse(<Object?>[], 200);
+      }
+      await _openDetails(tester, backend);
 
       await tester.tap(find.text('Teren B · Košarka'));
       await tester.pumpAndSettle();

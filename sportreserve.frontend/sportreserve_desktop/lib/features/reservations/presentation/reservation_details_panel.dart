@@ -7,7 +7,6 @@ import '../../../widgets/reference_dropdown.dart';
 import '../../reference_data/data/reference_api.dart';
 import '../../reference_data/presentation/reference_definitions.dart';
 import '../data/admin_reservation_api.dart';
-import 'reservation_term.dart';
 
 /// Desni panel ekrana rezervacija: detalj, historija statusa, obavještenja i akcije.
 ///

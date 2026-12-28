@@ -13,7 +13,6 @@ import '../../schedule/data/facility_courts.dart';
 import '../../schedule/data/local_time.dart';
 import '../data/admin_reservation_api.dart';
 import 'reservation_details_panel.dart';
-import 'reservation_term.dart';
 
 /// Ekran "Rezervacije" (mockup 03): filteri, tabela s paginacijom i desni panel odabrane rezervacije.
 ///

@@ -33,5 +33,15 @@ void main() {
     test('datum i vrijeme zajedno', () {
       expect(DateFormatter.dateTime(utc), '$expectedDate $expectedTime');
     });
+
+    test('dan u sedmici počinje velikim slovom', () {
+      final thursday = DateTime(2026, 10, 15);
+      expect(DateFormatter.weekday(thursday), 'Četvrtak');
+      expect(DateFormatter.weekdayShort(thursday), 'Čet');
+    });
+
+    test('mjesec i godina su na bosanskom', () {
+      expect(DateFormatter.monthYear(DateTime(2026, 10, 15)), 'oktobar 2026');
+    });
   });
 }

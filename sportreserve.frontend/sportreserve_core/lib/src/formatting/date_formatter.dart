@@ -14,4 +14,20 @@ class DateFormatter {
 
   static String dateTime(DateTime value) =>
       DateFormat('dd.MM.yyyy. HH:mm', appLocaleName).format(value.toLocal());
+
+  /// Dan u sedmici: `Četvrtak`.
+  static String weekday(DateTime value) => _capitalized('EEEE', value);
+
+  /// Skraćen dan u sedmici: `Čet`.
+  static String weekdayShort(DateTime value) => _capitalized('EEE', value);
+
+  /// Mjesec i godina: `oktobar 2026`.
+  static String monthYear(DateTime value) =>
+      DateFormat('LLLL yyyy', appLocaleName).format(value.toLocal());
+
+  // Bosanski nazivi dana u paketu intl počinju malim slovom.
+  static String _capitalized(String pattern, DateTime value) {
+    final text = DateFormat(pattern, appLocaleName).format(value.toLocal());
+    return text[0].toUpperCase() + text.substring(1);
+  }
 }

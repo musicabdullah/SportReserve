@@ -110,6 +110,7 @@ class ReservationStatus extends ReferenceRecord {
       );
 
   // Odgovaraju backend `ReservationStatusCodes`.
+  static const String pendingCode = 'Pending';
   static const String confirmedCode = 'Confirmed';
   static const String completedCode = 'Completed';
   static const String cancelledCode = 'Cancelled';
