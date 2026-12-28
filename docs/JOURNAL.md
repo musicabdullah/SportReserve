@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-28: Profil i historija aktivnosti
+
+**Kontekst:** Profil je do sada samo prikazivao osnovne podatke i odjavu. Korisnik nije mogao ispraviti telefon, promijeniti lozinku ni dodati sliku, a historija aktivnosti je postojala samo na backendu.
+**Danas urađeno:** Profil prikazuje sliku ili inicijale, podatke, datum registracije i broj rezervacija. Ime, prezime, telefon i grad se mijenjaju u jednoj formi, a lozinka u posebnoj, uz trenutnu lozinku. Slika se bira iz galerije. Historija aktivnosti prikazuje kreirane, otkazane i završene termine, s filterom po periodu i sažetkom, a tap otvara detalje rezervacije. Na backendu su nove rute za izmjenu profila, lozinku i sliku.
+**Problemi:** Ekstenziju i tip fajla klijent može poslati kakve hoće, pa tekstualni fajl može stići kao `slika.jpg`. Uobičajena izmjena korisnika kroz EF bi svaki put učitala i njegovu sliku iz baze. Pogrešna trenutna lozinka ne smije vratiti 401, jer aplikacija na 401 odjavljuje korisnika. Naš API klijent je znao raditi samo s JSON-om.
+**Rješenje/odluke:** Backend prepoznaje JPEG i PNG po prvim bajtovima i odbija sliku ako se ne slaže s prijavljenim tipom ili je veća od 2 MB. Izmjene idu direktnim UPDATE-om, bez čitanja slike. Pogrešna lozinka je greška ispod polja. Tuđu sliku može pročitati samo administrator, a korisnik svoju čita rutom u kojoj nema ID-a. Telefon sliku smanji prije slanja. Grad nije obavezan, jer ga ni registracija ne traži, a grad koji je kasnije deaktiviran ostaje dok ga korisnik ne promijeni.
+**Sljedeće:** Ručni pregled na uređaju sa screenshotovima, pa upravljanje korisnicima na desktopu.
+
 ## 2026-12-28: Moje rezervacije i otkazivanje
 
 **Kontekst:** Korisnik je mogao rezervisati termin, ali ga poslije nije imao gdje vidjeti ni otkazati. Tab "Rezervacije" je bio prazna stranica, iako je backend već imao listu, detalj i otkazivanje.
