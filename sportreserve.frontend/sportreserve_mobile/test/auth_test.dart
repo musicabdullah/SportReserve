@@ -251,10 +251,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Amra Hodžić'), findsOneWidget);
 
+    // Profil je duži od ekrana, a pri otvaranju se čita ponovo.
+    await tester.scrollUntilVisible(find.text('Odjava'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Odjava'));
     await tester.pumpAndSettle();
 
-    expect(paths, ['/users/me', '/auth/logout']);
+    expect(paths, ['/users/me', '/users/me', '/auth/logout']);
     expect(storage.token, isNull);
     expect(find.widgetWithText(FilledButton, 'Prijava'), findsOneWidget);
   });
