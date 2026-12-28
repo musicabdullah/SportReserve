@@ -114,7 +114,7 @@ public class AuthService(
     private async Task<AuthResponse> CreateResponseAsync(int userId, string role, CancellationToken cancellationToken)
     {
         var token = tokenService.Create(userId, role);
-        var profile = await context.Users.Where(user => user.Id == userId).SelectProfile().SingleAsync(cancellationToken);
+        var profile = await context.Users.Where(user => user.Id == userId).SelectProfile(context).SingleAsync(cancellationToken);
         return new AuthResponse(token.Value, token.ExpiresUtc, profile);
     }
 }

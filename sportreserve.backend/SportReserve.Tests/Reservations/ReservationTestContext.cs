@@ -67,7 +67,7 @@ internal sealed class ReservationTestContext : IAsyncDisposable
     public AdminReservationService AdminService() =>
         new(Context, CurrentUser, Publisher, Options, NullLogger<AdminReservationService>.Instance);
 
-    public UserService UserService() => new(Context, CurrentUser, Options);
+    public UserService UserService() => new(Context, CurrentUser, Options, NullLogger<UserService>.Instance);
 
     public ReservationLifecycleService LifecycleService() => new(Context);
 
