@@ -49,7 +49,10 @@ class _ReservationDetailsPageState extends ConsumerState<ReservationDetailsPage>
   void _show(ReservationDetails reservation) {
     if (!mounted) return;
     _requestId++;
-    setState(() => _reservation = reservation);
+    setState(() {
+      _reservation = reservation;
+      _loadError = null;
+    });
   }
 
   // Rok računa backend, a konačno i odlučuje; sat telefona samo unaprijed onemogući dugme.
@@ -110,7 +113,11 @@ class _ReservationDetailsPageState extends ConsumerState<ReservationDetailsPage>
         if (e.statusCode == 401) rethrow;
         // Otkazivanje je moglo proći iako odgovor nije stigao, pa odlučuje stvarni status.
         final current = await _readCurrent(api);
-        if (current?.statusCode != ReservationStatus.cancelledCode) rethrow;
+        if (current?.statusCode != ReservationStatus.cancelledCode) {
+          // Status je možda drugačiji nego u listi, ili se ne zna da li je otkazivanje prošlo.
+          changes.notify();
+          rethrow;
+        }
         cancelled = current!;
       }
       // Lista i poruka se osvježe i kad je korisnik u međuvremenu napustio ekran.

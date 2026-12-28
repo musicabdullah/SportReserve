@@ -121,24 +121,33 @@ class _MyReservationsPageState extends ConsumerState<MyReservationsPage>
     _refresh();
   }
 
-  // Isti uslov kao kartica "Predstojeće" na backendu.
-  static bool _isUpcoming(Reservation reservation) =>
-      reservation.statusCode == ReservationStatus.confirmedCode &&
-      reservation.startUtc.isAfter(DateTime.now());
-
-  /// Učitane rezervacije, s novom na početku. Predstojećih je najviše tri i idu prve, pa je nova
-  /// uvijek na prvoj stranici.
-  List<Reservation> get _ordered => [
-    ...items.where((reservation) => reservation.id == _createdId),
-    ...items.where((reservation) => reservation.id != _createdId),
-  ];
+  /// Učitane rezervacije podijeljene na predstojeće i ostale, istim uslovom kao na backendu.
+  ///
+  /// Dijele se pri svakom crtanju, jer termin može početi dok je lista otvorena. Nova je prva među
+  /// predstojećim: njih je najviše tri i backend ih šalje prve, pa je uvijek na prvoj stranici.
+  ({List<Reservation> upcoming, List<Reservation> earlier}) _split() {
+    final now = DateTime.now();
+    final upcoming = <Reservation>[];
+    final earlier = <Reservation>[];
+    for (final reservation in items) {
+      if (reservation.statusCode != ReservationStatus.confirmedCode ||
+          !reservation.startUtc.isAfter(now)) {
+        earlier.add(reservation);
+      } else if (reservation.id == _createdId) {
+        upcoming.insert(0, reservation);
+      } else {
+        upcoming.add(reservation);
+      }
+    }
+    return (upcoming: upcoming, earlier: earlier);
+  }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(
-      myReservationsChangesProvider,
-      (_, change) => _onChanged(change.createdId),
-    );
+    ref.listen(myReservationsChangesProvider, (_, change) {
+      // Pri odjavi se stanje vraća na 0, a tada nema šta učitati.
+      if (change.version > 0) _onChanged(change.createdId);
+    });
     final lookupError = _lookupError;
     return Scaffold(
       appBar: AppBar(title: const Text('Moje rezervacije')),
@@ -231,9 +240,8 @@ class _MyReservationsPageState extends ConsumerState<MyReservationsPage>
       );
     }
 
-    final reservations = _ordered;
-    // Backend predstojeće šalje prve, pa je granica sekcija prva stavka koja to nije.
-    final upcomingCount = reservations.takeWhile(_isUpcoming).length;
+    final (:upcoming, :earlier) = _split();
+    final reservations = [...upcoming, ...earlier];
     final showSections = _tab == MyReservationTab.all;
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(
@@ -252,19 +260,19 @@ class _MyReservationsPageState extends ConsumerState<MyReservationsPage>
                 : NextPageLoader(key: ValueKey(page), onShown: onListEnd);
           }
           final reservation = reservations[index];
-          final upcoming = index < upcomingCount;
+          final isUpcoming = index < upcoming.length;
           final card = MyReservationCard(
             reservation: reservation,
-            upcoming: upcoming,
+            upcoming: isUpcoming,
             onTap: () => context.push(reservationDetailsPath(reservation.id)),
           );
-          if (!showSections || (index != 0 && index != upcomingCount)) {
+          if (!showSections || (index != 0 && index != upcoming.length)) {
             return card;
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.sm,
-            children: [FieldLabel(upcoming ? 'Predstojeće' : 'Ranije'), card],
+            children: [FieldLabel(isUpcoming ? 'Predstojeće' : 'Ranije'), card],
           );
         },
       ),

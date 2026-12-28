@@ -232,6 +232,29 @@ void main() {
       expect(find.text('RANIJE'), findsNothing);
     });
 
+    testWidgets('termin koji je počeo ne povlači budući među ranije', (
+      tester,
+    ) async {
+      // Tako izgleda lista učitana prije početka prvog termina.
+      final started = DateTime.now().subtract(const Duration(minutes: 5));
+      await _openList(
+        tester,
+        _listBackend([
+          reservationItemJson(1, start: started),
+          reservationItemJson(2, start: _day(3)),
+          reservationItemJson(3, status: 'Completed', start: _day(-2)),
+        ]),
+      );
+
+      expect(_shownIds(tester), [2, 1, 3]);
+      expect(
+        tester
+            .widgetList<MyReservationCard>(find.byType(MyReservationCard))
+            .map((card) => card.upcoming),
+        [true, false, false],
+      );
+    });
+
     testWidgets('prazna sekcija nema naslov', (tester) async {
       await _openList(
         tester,
@@ -393,6 +416,36 @@ void main() {
 
       // Promjena filtera vraća redoslijed s backenda.
       await _select(tester, 'Svi sportovi', 'Tenis');
+      expect(_shownIds(tester), [5, 7, 4]);
+    });
+
+    testWidgets('poslije ponovne prijave se više ne ističe', (tester) async {
+      final backend = backendWithEarlier()
+        ..responses['POST /auth/logout'] = ((_) => http.Response('', 204))
+        ..responses['POST /auth/login'] = (_) => jsonResponse({
+          'token': 'novi',
+          'expiresUtc': DateTime.now()
+              .toUtc()
+              .add(const Duration(hours: 1))
+              .toIso8601String(),
+          'user': userJson,
+        }, 200);
+      await _pumpHome(tester, backend);
+      await _book(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Moje rezervacije'));
+      await tester.pumpAndSettle();
+      expect(_shownIds(tester), [7, 5, 4]);
+
+      await _openTab(tester, 'Profil');
+      await tester.tap(find.text('Odjava'));
+      await tester.pumpAndSettle();
+      expect(_queries(backend), hasLength(1));
+
+      await tester.enterText(find.byType(TextFormField).first, 'mobile');
+      await tester.enterText(find.byType(TextFormField).last, 'test');
+      await tester.tap(find.byType(SubmitButton));
+      await tester.pumpAndSettle();
+      await _openTab(tester, 'Rezervacije');
       expect(_shownIds(tester), [5, 7, 4]);
     });
 
@@ -596,6 +649,46 @@ void main() {
       expect(find.text(message), findsOneWidget);
       expect(find.text(_cancelledMessage), findsNothing);
       expect(backend.sent('GET', _detailsPath), hasLength(2));
+      expect(_queries(backend), hasLength(2));
+    });
+
+    testWidgets('nepoznat ishod: lista se ipak ponovo učita', (tester) async {
+      final backend = myReservationsBackend();
+      final respond = backend.responses['POST $_cancelPath']!;
+      backend.responses['POST $_cancelPath'] = (request) async {
+        await respond(request);
+        // Otkazivanje je prošlo, ali ni odgovor ni novo čitanje detalja ne stignu.
+        backend.responses['GET $_detailsPath'] = (_) =>
+            throw http.ClientException('prekid');
+        throw http.ClientException('prekid');
+      };
+      await _openDetails(tester, backend);
+      await _openDialog(tester);
+      await tester.tap(_dialogButton);
+      await tester.pumpAndSettle();
+      expect(find.text(_cancelledMessage), findsNothing);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(StatusChip, 'Otkazana'), findsOneWidget);
+    });
+
+    testWidgets('uspjeh briše grešku ranijeg osvježavanja', (tester) async {
+      const message = 'Greška na serveru.';
+      final backend = myReservationsBackend();
+      await _openDetails(tester, backend);
+      final respond = backend.responses['GET $_detailsPath']!;
+      backend.responses['GET $_detailsPath'] = (_) => _error(500, message);
+      await tester.fling(find.byType(ListView), const Offset(0, 600), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+
+      backend.responses['GET $_detailsPath'] = respond;
+      await _openDialog(tester);
+      await tester.tap(_dialogButton);
+      await tester.pumpAndSettle();
+      expect(find.text(_cancelledMessage), findsOneWidget);
+      expect(find.text(message), findsNothing);
     });
 
     testWidgets('neaktivan razlog: poruka o razlogu', (tester) async {
