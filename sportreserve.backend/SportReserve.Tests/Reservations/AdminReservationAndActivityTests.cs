@@ -232,6 +232,20 @@ public sealed class AdminReservationAndActivityTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Profile_CountsOnlyOwnReservationsThatWereConfirmed()
+    {
+        var start = DateTime.UtcNow.AddDays(3);
+        await _test.AddReservationAsync(_test.UserId, ReservationStatusCodes.Confirmed, start);
+        await _test.AddReservationAsync(_test.UserId, ReservationStatusCodes.Cancelled, start.AddHours(2));
+        await _test.AddReservationAsync(_test.UserId, ReservationStatusCodes.Cancelled, start.AddHours(4), confirmed: false);
+        await _test.AddReservationAsync(_test.OtherUserId, ReservationStatusCodes.Confirmed, start.AddHours(6));
+
+        var profile = await _test.UserService().GetProfileAsync(CancellationToken.None);
+
+        Assert.Equal(2, profile.ReservationCount);
+    }
+
+    [Fact]
     public async Task Activity_PeriodOutsideEvents_IsEmptyWithEmptySummary()
     {
         var service = _test.ReservationService();
