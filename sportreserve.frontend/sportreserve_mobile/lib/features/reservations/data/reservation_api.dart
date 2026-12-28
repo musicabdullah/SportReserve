@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
+import '../../../api_date.dart';
 import 'court_slot.dart';
 
 /// Kartice ekrana "Moje rezervacije"; [apiValue] je `MyReservationTab` na backendu.
@@ -29,7 +30,7 @@ class ReservationApi {
   Future<List<CourtSlot>> getSlots(int courtId, DateTime date) async {
     final json = await _api.get(
       '/courts/$courtId/slots',
-      query: {'date': _dateJson(date)},
+      query: {'date': apiDate(date)},
     );
     return [
       for (final slot in json as List)
@@ -107,10 +108,6 @@ class ReservationApi {
 
   static ReservationDetails _details(Object? json) =>
       ReservationDetails.fromJson(json as Map<String, dynamic>);
-
-  // Backend `DateOnly`: "yyyy-MM-dd".
-  static String _dateJson(DateTime date) =>
-      date.toIso8601String().substring(0, 10);
 }
 
 final reservationApiProvider = Provider<ReservationApi>(
