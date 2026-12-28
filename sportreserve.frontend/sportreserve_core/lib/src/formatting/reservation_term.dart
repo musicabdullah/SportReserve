@@ -1,4 +1,4 @@
-import 'package:sportreserve_core/sportreserve_core.dart';
+import 'date_formatter.dart';
 
 /// Vrijeme termina u lokalnom vremenu: `19:00–20:00`.
 String reservationTime(DateTime startUtc, DateTime endUtc) =>

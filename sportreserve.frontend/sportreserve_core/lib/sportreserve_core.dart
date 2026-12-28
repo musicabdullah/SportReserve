@@ -15,6 +15,7 @@ export 'src/auth/user_profile.dart';
 export 'src/config/app_config.dart';
 export 'src/config/config_error_app.dart';
 export 'src/formatting/date_formatter.dart';
+export 'src/formatting/reservation_term.dart';
 export 'src/forms/api_form_state.dart';
 export 'src/forms/field_label.dart';
 export 'src/forms/form_widgets.dart';
