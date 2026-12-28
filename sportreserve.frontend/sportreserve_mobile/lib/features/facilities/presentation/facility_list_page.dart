@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
 import '../../../route_paths.dart';
+import '../../../widgets/paged_scroll_state.dart';
 import '../data/facility_api.dart';
 import '../data/public_facility.dart';
 import 'facility_card.dart';
@@ -20,9 +21,8 @@ class FacilityListPage extends ConsumerStatefulWidget {
   ConsumerState<FacilityListPage> createState() => _FacilityListPageState();
 }
 
-class _FacilityListPageState extends ConsumerState<FacilityListPage> {
-  static const int _pageSize = 10;
-
+class _FacilityListPageState extends ConsumerState<FacilityListPage>
+    with PagedScrollState<FacilityListPage, PublicFacility> {
   // Pretraga kreće tek kad korisnik zastane s kucanjem, da svako slovo ne bude zahtjev.
   static const Duration _searchDelay = Duration(milliseconds: 400);
 
@@ -37,15 +37,6 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
   int? _maxPrice;
   FacilitySort _sort = FacilitySort.name;
 
-  final List<PublicFacility> _facilities = [];
-  int _page = 0;
-  int _totalCount = 0;
-  bool _loading = false;
-  String? _error;
-
-  // Odgovor starijeg zahtjeva se odbacuje, da ne prepiše rezultat novijeg filtera.
-  int _requestId = 0;
-
   @override
   void initState() {
     super.initState();
@@ -58,9 +49,7 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
     super.dispose();
   }
 
-  bool get _hasMore => _page * _pageSize < _totalCount;
-
-  Future<void> _loadAll() => Future.wait([_loadLookups(), _reload()]);
+  Future<void> _loadAll() => Future.wait([_loadLookups(), reload()]);
 
   Future<void> _loadLookups() async {
     final api = ref.read(facilityApiProvider);
@@ -76,53 +65,18 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
     }
   }
 
-  /// Nova pretraga, filter ili sortiranje: lista kreće od prve stranice.
-  Future<void> _reload() {
-    _facilities.clear();
-    _page = 0;
-    _totalCount = 0;
-    return _loadNextPage();
-  }
-
-  Future<void> _loadNextPage() async {
-    final requestId = ++_requestId;
-    final page = _page + 1;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final result = await ref
-          .read(facilityApiProvider)
-          .search(
-            page: page,
-            pageSize: _pageSize,
-            sort: _sort,
-            fts: _fts,
-            cityId: _cityId,
-            sportId: _sportId,
-            maxPrice: _maxPrice,
-          );
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _facilities.addAll(result.items);
-        _page = page;
-        _totalCount = result.totalCount;
-        _loading = false;
-      });
-    } on ApiException catch (e) {
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
-  }
-
-  // Indikator se ponovo nacrta i kad korisnik skrola gore-dolje dok ista stranica još stiže.
-  void _onListEnd() {
-    if (!_loading) _loadNextPage();
-  }
+  @override
+  Future<PagedResult<PublicFacility>> fetchPage(int page, int pageSize) => ref
+      .read(facilityApiProvider)
+      .search(
+        page: page,
+        pageSize: pageSize,
+        sort: _sort,
+        fts: _fts,
+        cityId: _cityId,
+        sportId: _sportId,
+        maxPrice: _maxPrice,
+      );
 
   void _onSearchChanged(String text) {
     _searchTimer?.cancel();
@@ -134,7 +88,7 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
     final fts = text.trim();
     if (fts == _fts) return;
     _fts = fts;
-    _reload();
+    reload();
   }
 
   @override
@@ -172,12 +126,12 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
             onCityChanged: (id) {
               if (id == _cityId) return;
               _cityId = id;
-              _reload();
+              reload();
             },
             onMaxPriceChanged: (price) {
               if (price == _maxPrice) return;
               _maxPrice = price;
-              _reload();
+              reload();
             },
           ),
         ),
@@ -187,7 +141,7 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
           onChanged: (id) {
             if (id == _sportId) return;
             _sportId = id;
-            _reload();
+            reload();
           },
         ),
         Padding(
@@ -199,9 +153,9 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
             children: [
               Expanded(
                 child: Text(
-                  _page == 0
+                  page == 0
                       ? 'Sportski objekti'
-                      : 'Sportski objekti ($_totalCount)',
+                      : 'Sportski objekti ($totalCount)',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: context.srColors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -213,7 +167,7 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
                 onChanged: (sort) {
                   if (sort == _sort) return;
                   _sort = sort;
-                  _reload();
+                  reload();
                 },
               ),
             ],
@@ -224,13 +178,13 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
   }
 
   Widget _buildList() {
-    final error = _error;
-    if (_facilities.isEmpty) {
+    final error = loadError;
+    if (items.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: error != null
-            ? ErrorState(message: error, onRetry: _loadNextPage)
-            : _loading
+            ? ErrorState(message: error, onRetry: loadNextPage)
+            : loading
             ? const Center(child: CircularProgressIndicator())
             : const EmptyState(
                 icon: Icons.search_off,
@@ -247,15 +201,15 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
         AppSpacing.lg,
       ),
       sliver: SliverList.separated(
-        itemCount: _facilities.length + (_hasMore ? 1 : 0),
+        itemCount: items.length + (hasMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
-          if (index == _facilities.length) {
+          if (index == items.length) {
             return error != null
-                ? ErrorState(message: error, onRetry: _loadNextPage)
-                : _NextPageLoader(key: ValueKey(_page), onShown: _onListEnd);
+                ? ErrorState(message: error, onRetry: loadNextPage)
+                : NextPageLoader(key: ValueKey(page), onShown: onListEnd);
           }
-          final facility = _facilities[index];
+          final facility = items[index];
           return FacilityCard(
             facility: facility,
             onTap: () => context.push(facilityDetailsPath(facility.id)),
@@ -264,33 +218,6 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage> {
       ),
     );
   }
-}
-
-/// Zadnji element liste: kad se prvi put nacrta, traži sljedeću stranicu.
-class _NextPageLoader extends StatefulWidget {
-  const _NextPageLoader({super.key, required this.onShown});
-
-  final VoidCallback onShown;
-
-  @override
-  State<_NextPageLoader> createState() => _NextPageLoaderState();
-}
-
-class _NextPageLoaderState extends State<_NextPageLoader> {
-  @override
-  void initState() {
-    super.initState();
-    // Lista se upravo crta, pa se stanje ekrana smije promijeniti tek poslije tog kadra.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onShown();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(AppSpacing.lg),
-    child: Center(child: CircularProgressIndicator()),
-  );
 }
 
 /// Teal zaglavlje s pozdravom i pretragom po nazivu.

@@ -14,6 +14,9 @@ import 'slot_grid.dart';
 class SlotsPage extends ConsumerStatefulWidget {
   const SlotsPage({super.key, required this.facilityId, this.courtId});
 
+  // ReservationRules.MaxDaysAhead na backendu.
+  static const int maxDaysAhead = 30;
+
   final int facilityId;
 
   /// Teren izabran na detaljima objekta; bez njega je izabran prvi.
@@ -24,14 +27,11 @@ class SlotsPage extends ConsumerStatefulWidget {
 }
 
 class _SlotsPageState extends ConsumerState<SlotsPage> {
-  // ReservationRules.MaxDaysAhead na backendu.
-  static const int _maxDaysAhead = 30;
-
   // Dan se dodaje kroz konstruktor, a ne kao 24 sata, jer dan promjene sata nema 24 sata.
   late final List<DateTime> _dates = () {
     final now = DateTime.now();
     return [
-      for (var i = 0; i <= _maxDaysAhead; i++)
+      for (var i = 0; i <= SlotsPage.maxDaysAhead; i++)
         DateTime(now.year, now.month, now.day + i),
     ];
   }();

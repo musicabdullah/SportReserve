@@ -481,7 +481,7 @@ void main() {
         'bez mreže se ne tvrdi da je isteklo',
         () => throw http.ClientException('prekid'),
         'Nismo uspjeli provjeriti da li je rezervacija potvrđena. '
-            'Provjerite email prije nego što izaberete novi termin.',
+            'Pogledajte Moje rezervacije prije nego što izaberete novi termin.',
       ),
       (
         'istekla sesija vodi na prijavu',

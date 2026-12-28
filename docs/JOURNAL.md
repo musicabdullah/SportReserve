@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-28: Moje rezervacije i otkazivanje
+
+**Kontekst:** Korisnik je mogao rezervisati termin, ali ga poslije nije imao gdje vidjeti ni otkazati. Tab "Rezervacije" je bio prazna stranica, iako je backend već imao listu, detalj i otkazivanje.
+**Danas urađeno:** Lista po mockupu: kartice Sve, Predstojeće, Završene i Otkazane, filteri po mjesecu i sportu, i dopunjavanje skrolanjem. Tap otvara detalje s podacima o terminu, historijom statusa i rokom za otkazivanje. Potvrđena rezervacija se do roka otkazuje uz potvrdu i razlog koji nije obavezan. Poslije roka je dugme onemogućeno, a iznad piše kada je rok istekao. Ekran uspjeha sada vodi na "Moje rezervacije", gdje je nova rezervacija prva.
+**Problemi:** Backend je na kartici "Sve" slao termine od najdaljeg, a na mockupu su prvo predstojeći od najbližeg, pa raniji. Tab ostaje živ dok su otvoreni drugi ekrani, pa sam ne bi primijetio novu ili otkazanu rezervaciju. Tekući mjesec kao početni filter bi krajem mjeseca sakrio skoro sve nove rezervacije.
+**Rješenje/odluke:** Redoslijed je promijenjen na backendu, jer aplikacija dobija stranicu po stranicu i ne može ga sama ispraviti. Ekrani potvrde i detalja jave promjenu, a lista se tada ponovo učita. Poslije nove rezervacije se filteri vraćaju na početne, da bude vidljiva. Početni filter je "Svi mjeseci". Ako odgovor na otkazivanje ne stigne, aplikacija pročita stvarni status prije nego što javi grešku. Korisnik u historiji vidi ulogu onoga ko je promijenio status, ali ne i ime administratora. Učitavanje skrolanjem sada koriste dva ekrana, pa je izdvojeno na jedno mjesto.
+**Sljedeće:** Ručni pregled na uređaju sa screenshotovima, pa PR.
+
 ## 2026-12-28: Slobodni termini i potvrda rezervacije
 
 **Kontekst:** Korisnik je mogao pronaći objekat i teren, ali dugme za termine je vodilo na praznu stranicu. Backend je već znao zadržati i potvrditi termin, pa je nedostajao samo glavni tok u mobilnoj aplikaciji.

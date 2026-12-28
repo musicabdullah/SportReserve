@@ -430,7 +430,22 @@ public sealed class ReservationServiceTests : IAsyncLifetime
         Assert.Equal([upcoming.Id, later.Id], await MyIdsAsync(MyReservationTab.Upcoming));
         Assert.Equal([completed.Id, noShow.Id], await MyIdsAsync(MyReservationTab.Completed));
         Assert.Equal([cancelled.Id], await MyIdsAsync(MyReservationTab.Cancelled));
-        Assert.Equal([cancelled.Id, later.Id, upcoming.Id, completed.Id, noShow.Id], await MyIdsAsync(MyReservationTab.All));
+        Assert.Equal([upcoming.Id, later.Id, cancelled.Id, completed.Id, noShow.Id], await MyIdsAsync(MyReservationTab.All));
+    }
+
+    [Fact]
+    public async Task MyList_StartedReservationIsNotUpcomingAndPagesDoNotOverlap()
+    {
+        var started = await _test.AddReservationAsync(_test.UserId, ReservationStatusCodes.Confirmed, LocalToUtc(Today.AddDays(-1), 10));
+        var completed = await _test.AddReservationAsync(_test.UserId, ReservationStatusCodes.Completed, LocalToUtc(Today.AddDays(-2), 10));
+        var later = await _test.AddReservationAsync(_test.UserId, ReservationStatusCodes.Confirmed, LocalToUtc(Today.AddDays(3), 10));
+        var upcoming = await _test.AddReservationAsync(_test.UserId, ReservationStatusCodes.Confirmed, LocalToUtc(Today.AddDays(2), 10));
+
+        var first = await _service.GetPagedAsync(new MyReservationSearchObject { PageSize = 3 }, CancellationToken.None);
+        var second = await _service.GetPagedAsync(new MyReservationSearchObject { Page = 2, PageSize = 3 }, CancellationToken.None);
+
+        Assert.Equal([upcoming.Id, later.Id, started.Id], first.Items.Select(item => item.Id));
+        Assert.Equal([completed.Id], second.Items.Select(item => item.Id));
     }
 
     [Fact]

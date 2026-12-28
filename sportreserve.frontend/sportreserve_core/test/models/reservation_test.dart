@@ -41,7 +41,6 @@ void main() {
       'cityName': 'Mostar',
       'note': null,
       'holdExpiresUtc': '2026-12-20T10:10:00Z',
-      'confirmedAt': null,
       'createdAt': '2026-12-20T10:00:00Z',
       'cancellationDeadlineUtc': '2026-12-28T16:00:00Z',
       'history': [
@@ -69,7 +68,6 @@ void main() {
           'type': 'ReservationCancelled',
           'status': 'Pending',
           'recipientEmail': 'amra@example.com',
-          'attempts': 0,
           'createdAt': '2026-12-20T10:10:00Z',
           'sentAt': null,
         },
@@ -78,7 +76,6 @@ void main() {
 
     expect(details.statusCode, isNull);
     expect(details.note, isNull);
-    expect(details.confirmedAt, isNull);
     expect(details.cityName, 'Mostar');
     expect(details.history.map((h) => h.actorLabel), ['Korisnik', 'Sistem']);
     expect(details.history.first.oldStatusName, isNull);
@@ -108,7 +105,6 @@ void main() {
           type: type,
           status: status,
           recipientEmail: 'a@b.ba',
-          attempts: 1,
           createdAt: DateTime.utc(2026),
           sentAt: null,
         );
