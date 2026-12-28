@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-28: Slobodni termini i potvrda rezervacije
+
+**Kontekst:** Korisnik je mogao pronaći objekat i teren, ali dugme za termine je vodilo na praznu stranicu. Backend je već znao zadržati i potvrditi termin, pa je nedostajao samo glavni tok u mobilnoj aplikaciji.
+**Danas urađeno:** Ekran termina po mockupu: izbor terena, traka od danas do 30 dana unaprijed, legenda i mreža sa slobodnim, zauzetim, blokiranim i odabranim terminom. "Nastavi" zadrži termin i otvara sažetak s odbrojavanjem, napomenom i pravilom otkazivanja. Poslije potvrde se vide broj i status rezervacije. "Odustani" i Back oslobađaju termin.
+**Problemi:** Ako veza pukne baš pri potvrdi, aplikacija ne zna da li je rezervacija prošla, a ponovni pokušaj bi vratio grešku iako je sve u redu. Tajmer stoji dok je aplikacija u pozadini, a rok teče dalje. Kad rok istekne dok je otvoren dijalog, zatvaranje ekrana bi zatvorilo dijalog umjesto njega.
+**Rješenje/odluke:** Poslije neuspjele potvrde aplikacija pročita rezervaciju s backenda i postupi po stvarnom statusu. Preostalo vrijeme se računa iz trajanja roka koje pošalje backend, od trenutka prijema, pa ga pogrešan sat telefona ne kvari. Istek čeka da se dijalog zatvori. Isteklu rezervaciju ne otkazuje telefon nego Worker, da u historiji piše pravi razlog. Kad je termin zauzet, korisnik vidi poruku backenda, a mreža se sama osvježi. Ispis termina sam premjestio iz desktopa u zajednički paket, jer ga sada koriste obje aplikacije.
+**Sljedeće:** Moje rezervacije, detalji i otkazivanje na mobilnoj.
+
 ## 2026-12-27: Početni ekran mobilne i detalji objekta
 
 **Kontekst:** Poslije prijave je mobilna aplikacija otvarala praznu stranicu, iako je backend već imao pretragu objekata za korisnika. Bez ovih ekrana korisnik nema odakle doći do slobodnih termina.
