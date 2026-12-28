@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -46,6 +47,30 @@ class ApiClient {
 
   Future<Object?> delete(String path) => _send('DELETE', path);
 
+  /// Šalje jedan fajl kao `multipart/form-data`; [field] je naziv polja koje backend čita.
+  Future<Object?> putFile(
+    String path, {
+    required String field,
+    required Uint8List bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    final request = http.MultipartRequest('PUT', buildUri(path))
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          field,
+          bytes,
+          filename: filename,
+          contentType: http.MediaType.parse(contentType),
+        ),
+      );
+    return _decode(await _sendRequest(request));
+  }
+
+  /// Sadržaj fajla (npr. slika), bez čitanja kao JSON.
+  Future<Uint8List> getBytes(String path) async =>
+      (await _sendRequest(http.Request('GET', buildUri(path)))).bodyBytes;
+
   Uri buildUri(String path, {Map<String, String>? query}) {
     final base = baseUrl.endsWith('/')
         ? baseUrl.substring(0, baseUrl.length - 1)
@@ -63,16 +88,30 @@ class ApiClient {
     Map<String, String>? query,
     Object? body,
   }) async {
-    final request = http.Request(method, buildUri(path, query: query))
-      ..headers['Accept'] = 'application/json';
+    final request = http.Request(method, buildUri(path, query: query));
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
+    return _decode(await _sendRequest(request));
+  }
+
+  static Object? _decode(http.Response response) {
+    if (response.body.isEmpty) return null;
+    try {
+      return jsonDecode(response.body);
+    } on FormatException {
+      throw ApiException(response.statusCode, unexpectedErrorMessage);
+    }
+  }
+
+  /// Dodaje token, šalje zahtjev i svaki neuspjeh pretvara u [ApiException].
+  Future<http.Response> _sendRequest(http.BaseRequest request) async {
+    request.headers['Accept'] = 'application/json';
     final token = tokenProvider?.call();
     final sentToken = token != null && token.isNotEmpty;
     if (sentToken) {
       request.headers['Authorization'] = 'Bearer $token';
-    }
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json; charset=utf-8';
-      request.body = jsonEncode(body);
     }
 
     final http.Response response;
@@ -88,14 +127,7 @@ class ApiClient {
     }
 
     final status = response.statusCode;
-    if (status >= 200 && status < 300) {
-      if (response.body.isEmpty) return null;
-      try {
-        return jsonDecode(response.body);
-      } on FormatException {
-        throw ApiException(status, unexpectedErrorMessage);
-      }
-    }
+    if (status >= 200 && status < 300) return response;
 
     if (status == HttpStatus.unauthorized) {
       if (sentToken) onUnauthorized?.call();

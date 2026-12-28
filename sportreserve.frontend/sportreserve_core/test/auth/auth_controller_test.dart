@@ -33,6 +33,10 @@ const _user = {
   'phone': '061 123 456',
   'cityName': 'Mostar',
   'role': 'Korisnik',
+  'cityId': 3,
+  'registeredAt': '2026-06-01T10:00:00Z',
+  'reservationCount': 24,
+  'hasImage': true,
 };
 
 StoredToken _validToken([String token = 'sacuvan']) => StoredToken(
@@ -203,6 +207,46 @@ void main() {
       );
       expect(container.read(authControllerProvider).value, isNull);
     });
+  });
+
+  group('updateUser', () {
+    final updated = UserProfile.fromJson({..._user, 'firstName': 'Emina'});
+
+    test('mijenja profil i zadržava token', () async {
+      final container = _container(
+        _MemoryStorage(_validToken()),
+        (_) async => _json(_user, 200),
+      );
+      await container.read(authControllerProvider.future);
+
+      container.read(authControllerProvider.notifier).updateUser(updated);
+
+      final session = container.read(authControllerProvider).value;
+      expect(session?.user.firstName, 'Emina');
+      expect(session?.token.token, 'sacuvan');
+    });
+
+    test(
+      'odbacuje kasni odgovor poslije odjave i za drugog korisnika',
+      () async {
+        final container = _container(
+          _MemoryStorage(_validToken()),
+          (_) async => _json({..._user, 'username': 'drugi'}, 200),
+        );
+        await container.read(authControllerProvider.future);
+        final controller = container.read(authControllerProvider.notifier);
+
+        controller.updateUser(updated);
+        expect(
+          container.read(authControllerProvider).value?.user.username,
+          'drugi',
+        );
+
+        await controller.expire();
+        controller.updateUser(updated);
+        expect(container.read(authControllerProvider).value, isNull);
+      },
+    );
   });
 
   group('odjava', () {

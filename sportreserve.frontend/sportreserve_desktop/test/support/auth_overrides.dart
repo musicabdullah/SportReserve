@@ -28,6 +28,10 @@ const Map<String, Object?> adminJson = {
   'phone': '061 000 000',
   'cityName': null,
   'role': 'Administrator',
+  'cityId': null,
+  'registeredAt': '2026-06-01T10:00:00Z',
+  'reservationCount': 0,
+  'hasImage': false,
 };
 
 StoredToken validToken() => StoredToken(

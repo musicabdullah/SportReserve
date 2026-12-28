@@ -126,6 +126,15 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     await _start(AuthSession.fromJson(json as Map<String, dynamic>));
   }
 
+  /// Svjež profil prijavljenog korisnika, poslije izmjene ili ponovnog čitanja.
+  ///
+  /// Odgovor koji stigne poslije odjave ili prijave drugog korisnika se odbacuje.
+  void updateUser(UserProfile user) {
+    final session = state.value;
+    if (session == null || session.user.username != user.username) return;
+    state = AsyncData(AuthSession(token: session.token, user: user));
+  }
+
   /// Opoziva token na serveru, pa briše lokalnu sesiju i kad server ne odgovori.
   Future<void> logout() async {
     if (state.value == null) return;
