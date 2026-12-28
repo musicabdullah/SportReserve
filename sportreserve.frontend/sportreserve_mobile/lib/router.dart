@@ -9,10 +9,11 @@ import 'features/auth/presentation/register_page.dart';
 import 'features/facilities/presentation/facility_details_page.dart';
 import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/profile/presentation/profile_page.dart';
+import 'features/reservations/presentation/my_reservations_page.dart';
+import 'features/reservations/presentation/reservation_details_page.dart';
 import 'features/reservations/presentation/slots_page.dart';
 import 'route_paths.dart';
 import 'shell/mobile_shell.dart';
-import 'shell/tab_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   bool isLoggedIn() => ref.read(authControllerProvider).value != null;
@@ -62,6 +63,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           courtId: int.tryParse(state.uri.queryParameters['courtId'] ?? ''),
         ),
       ),
+      GoRoute(
+        path: '$reservationsPath/:id',
+        builder: (context, state) => ReservationDetailsPage(
+          reservationId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MobileShell(navigationShell: navigationShell),
@@ -73,8 +80,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                   path: tab.path,
                   builder: (context, state) => switch (tab.path) {
                     facilitiesPath => const FacilityListPage(),
-                    profilePath => const ProfilePage(),
-                    _ => TabPage(title: tab.title),
+                    reservationsPath => const MyReservationsPage(),
+                    _ => const ProfilePage(),
                   },
                 ),
               ],

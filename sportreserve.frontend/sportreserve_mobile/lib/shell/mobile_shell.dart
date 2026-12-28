@@ -14,7 +14,7 @@ class MobileTab {
 /// Donja navigacija. Iz ove liste se grade i tabovi i rute.
 const List<MobileTab> mobileTabs = [
   MobileTab('Objekti', facilitiesPath, Icons.sports_soccer),
-  MobileTab('Rezervacije', '/reservations', Icons.event_note),
+  MobileTab('Rezervacije', reservationsPath, Icons.event_note),
   MobileTab('Profil', profilePath, Icons.person),
 ];
 

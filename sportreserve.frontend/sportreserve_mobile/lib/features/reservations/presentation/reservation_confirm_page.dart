@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
 import '../../../route_paths.dart';
+import '../data/my_reservations_changes.dart';
 import '../data/reservation_api.dart';
+import 'reservation_cards.dart';
 
 /// Potvrda zadržanog termina (mockup 08) i prikaz uspjeha.
 ///
@@ -31,7 +33,7 @@ class _ReservationConfirmPageState extends ConsumerState<ReservationConfirmPage>
 
   static const String _unknownMessage =
       'Nismo uspjeli provjeriti da li je rezervacija potvrđena. '
-      'Provjerite email prije nego što izaberete novi termin.';
+      'Pogledajte Moje rezervacije prije nego što izaberete novi termin.';
 
   final _note = TextEditingController();
 
@@ -97,7 +99,12 @@ class _ReservationConfirmPageState extends ConsumerState<ReservationConfirmPage>
     if (!mounted) return;
     _timer?.cancel();
     setState(() => _confirmed = confirmed);
+    _notifyList();
   }
+
+  void _notifyList() => ref
+      .read(myReservationsChangesProvider.notifier)
+      .notify(createdId: _reservation.id);
 
   Future<void> _confirm() async {
     if (busy || !formKey.currentState!.validate()) return;
@@ -126,6 +133,8 @@ class _ReservationConfirmPageState extends ConsumerState<ReservationConfirmPage>
         final status = await _readStatus(api);
         if (_confirmed != null) return;
         _outcomeUnknown = status == null;
+        // Ako je potvrda ipak prošla, lista je pokaže.
+        if (_outcomeUnknown && mounted) _notifyList();
         if (e.statusCode == 409) {
           leaveMessage = e.message;
         } else if (status != null && status != ReservationStatus.pendingCode) {
@@ -270,90 +279,39 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.srColors;
-    final textTheme = Theme.of(context).textTheme;
     final start = reservation.startUtc;
     final end = reservation.endUtc;
     final note = reservation.note;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Sažetak rezervacije',
-              style: textTheme.titleLarge?.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            for (final (label, value) in [
-              ('Objekat', reservation.sportsFacilityName),
-              (
-                'Adresa',
-                '${reservation.sportsFacilityAddress}, ${reservation.cityName}',
-              ),
-              ('Teren', reservation.courtName),
-              ('Sport', reservation.sportName),
-              (
-                'Datum',
-                '${DateFormatter.weekday(start)}, ${DateFormatter.date(start)}',
-              ),
-              (
-                'Vrijeme',
-                '${reservationTime(start, end)} '
-                    '(${end.difference(start).inMinutes} min)',
-              ),
-              if (note != null) ('Napomena', note),
-            ])
-              _SummaryRow(label: label, value: value),
-            _SummaryRow(
-              label: 'Cijena termina',
-              value: PriceText.format(reservation.price),
-              valueColor: colors.primary,
-            ),
-          ],
+    return ReservationInfoCard(
+      title: 'Sažetak rezervacije',
+      rows: [
+        ReservationInfoRow(
+          label: 'Objekat',
+          value: reservation.sportsFacilityName,
         ),
-      ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.srColors;
-    final style = Theme.of(context).textTheme.bodyLarge;
-    return Column(
-      children: [
-        const Divider(height: AppSpacing.xl),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: style?.copyWith(color: colors.textSecondary)),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: style?.copyWith(
-                  color: valueColor ?? colors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+        ReservationInfoRow(
+          label: 'Adresa',
+          value:
+              '${reservation.sportsFacilityAddress}, ${reservation.cityName}',
+        ),
+        ReservationInfoRow(label: 'Teren', value: reservation.courtName),
+        ReservationInfoRow(label: 'Sport', value: reservation.sportName),
+        ReservationInfoRow(
+          label: 'Datum',
+          value:
+              '${DateFormatter.weekday(start)}, ${DateFormatter.date(start)}',
+        ),
+        ReservationInfoRow(
+          label: 'Vrijeme',
+          value:
+              '${reservationTime(start, end)} '
+              '(${end.difference(start).inMinutes} min)',
+        ),
+        if (note != null) ReservationInfoRow(label: 'Napomena', value: note),
+        ReservationInfoRow(
+          label: 'Cijena termina',
+          value: PriceText.format(reservation.price),
+          valueColor: context.srColors.primary,
         ),
       ],
     );
@@ -422,45 +380,21 @@ class _SuccessView extends StatelessWidget {
           style: textTheme.bodyLarge?.copyWith(color: colors.textPrimary),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Broj rezervacije',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      Text(
-                        reservation.reservationNumber,
-                        style: textTheme.titleLarge?.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                StatusChip.colored(
-                  label: reservation.statusName,
-                  color: StatusColors.fromHex(reservation.statusColor),
-                ),
-              ],
-            ),
-          ),
-        ),
+        ReservationNumberCard(reservation: reservation),
         const SizedBox(height: AppSpacing.md),
         _SummaryCard(reservation: reservation),
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
-          onPressed: () => context.go(facilitiesPath),
+          onPressed: () => context.go(reservationsPath),
           style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+          ),
+          child: const Text('Moje rezervacije'),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        OutlinedButton(
+          onPressed: () => context.go(facilitiesPath),
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
           ),
           child: const Text('Nazad na objekte'),
