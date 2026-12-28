@@ -178,10 +178,17 @@ public class ReservationService(
             query = query.Where(reservation => reservation.Court.SportId == sportId);
         }
 
-        // Predstojeće idu od najbliže, ostale od najnovijeg termina.
-        query = search.Tab == MyReservationTab.Upcoming
-            ? query.OrderBy(reservation => reservation.StartUtc).ThenBy(reservation => reservation.Id)
-            : query.OrderByDescending(reservation => reservation.StartUtc).ThenByDescending(reservation => reservation.Id);
+        // Prvo predstojeće od najbliže, pa ostale od najnovijeg termina. Mobilna ih na kartici "Sve" dijeli u dvije
+        // sekcije, a zbog stranica ih ne može sama presložiti.
+        query = query
+            .OrderBy(reservation =>
+                reservation.ReservationStatus.Code == ReservationStatusCodes.Confirmed && reservation.StartUtc > nowUtc ? 0 : 1)
+            .ThenBy(reservation =>
+                reservation.ReservationStatus.Code == ReservationStatusCodes.Confirmed && reservation.StartUtc > nowUtc
+                    ? (DateTime?)reservation.StartUtc
+                    : null)
+            .ThenByDescending(reservation => reservation.StartUtc)
+            .ThenByDescending(reservation => reservation.Id);
 
         return query.Select(ReservationProjections.List).ToPagedResultAsync(search, cancellationToken);
     }
