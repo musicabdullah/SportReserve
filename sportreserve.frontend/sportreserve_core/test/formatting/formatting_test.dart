@@ -40,8 +40,9 @@ void main() {
       expect(DateFormatter.weekdayShort(thursday), 'Čet');
     });
 
-    test('mjesec i godina su na bosanskom', () {
-      expect(DateFormatter.monthYear(DateTime(2026, 10, 15)), 'oktobar 2026');
+    test('mjesec je na bosanskom i počinje velikim slovom', () {
+      expect(DateFormatter.monthYear(DateTime(2026, 10, 15)), 'Oktobar 2026');
+      expect(DateFormatter.monthShort(DateTime(2026, 10, 15)), 'Okt');
     });
   });
 }

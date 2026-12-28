@@ -83,7 +83,6 @@ Map<String, Object?> reservationDetailsJson(
     'cityName': 'Mostar',
     'note': 'Donosimo svoje lopte',
     'holdExpiresUtc': _utc(created.add(const Duration(minutes: 10))),
-    'confirmedAt': _utc(created.add(const Duration(minutes: 2))),
     'createdAt': _utc(created),
     'cancellationDeadlineUtc': _utc(start.subtract(const Duration(hours: 2))),
     'history': [
@@ -121,7 +120,6 @@ Map<String, Object?> reservationDetailsJson(
         'type': 'ReservationConfirmed',
         'status': 'Sent',
         'recipientEmail': 'amra@example.com',
-        'attempts': 1,
         'createdAt': _utc(created.add(const Duration(minutes: 2))),
         'sentAt': _utc(created.add(const Duration(minutes: 3))),
       },

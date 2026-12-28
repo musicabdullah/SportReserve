@@ -21,11 +21,13 @@ class DateFormatter {
   /// Skraćen dan u sedmici: `Čet`.
   static String weekdayShort(DateTime value) => _capitalized('EEE', value);
 
-  /// Mjesec i godina: `oktobar 2026`.
-  static String monthYear(DateTime value) =>
-      DateFormat('LLLL yyyy', appLocaleName).format(value.toLocal());
+  /// Mjesec i godina: `Oktobar 2026`.
+  static String monthYear(DateTime value) => _capitalized('LLLL yyyy', value);
 
-  // Bosanski nazivi dana u paketu intl počinju malim slovom.
+  /// Skraćen mjesec: `Okt`.
+  static String monthShort(DateTime value) => _capitalized('LLL', value);
+
+  // Bosanski nazivi dana i mjeseci u paketu intl počinju malim slovom.
   static String _capitalized(String pattern, DateTime value) {
     final text = DateFormat(pattern, appLocaleName).format(value.toLocal());
     return text[0].toUpperCase() + text.substring(1);

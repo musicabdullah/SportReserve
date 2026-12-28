@@ -88,7 +88,6 @@ class ReservationDetails {
     required this.userEmail,
     required this.note,
     required this.holdExpiresUtc,
-    required this.confirmedAt,
     required this.createdAt,
     required this.cancellationDeadlineUtc,
     required this.history,
@@ -118,7 +117,6 @@ class ReservationDetails {
         userEmail: json['userEmail'] as String,
         note: json['note'] as String?,
         holdExpiresUtc: DateTime.parse(json['holdExpiresUtc'] as String),
-        confirmedAt: _parseNullable(json['confirmedAt']),
         createdAt: DateTime.parse(json['createdAt'] as String),
         cancellationDeadlineUtc: DateTime.parse(
           json['cancellationDeadlineUtc'] as String,
@@ -154,7 +152,6 @@ class ReservationDetails {
   final String userEmail;
   final String? note;
   final DateTime holdExpiresUtc;
-  final DateTime? confirmedAt;
   final DateTime createdAt;
   final DateTime cancellationDeadlineUtc;
   final List<ReservationHistoryEntry> history;
@@ -210,7 +207,6 @@ class ReservationNotification {
     required this.type,
     required this.status,
     required this.recipientEmail,
-    required this.attempts,
     required this.createdAt,
     required this.sentAt,
   });
@@ -220,7 +216,6 @@ class ReservationNotification {
         type: json['type'] as String,
         status: json['status'] as String,
         recipientEmail: json['recipientEmail'] as String,
-        attempts: json['attempts'] as int,
         createdAt: DateTime.parse(json['createdAt'] as String),
         sentAt: _parseNullable(json['sentAt']),
       );
@@ -231,7 +226,6 @@ class ReservationNotification {
   /// `EmailStatus` kao tekst.
   final String status;
   final String recipientEmail;
-  final int attempts;
   final DateTime createdAt;
   final DateTime? sentAt;
 

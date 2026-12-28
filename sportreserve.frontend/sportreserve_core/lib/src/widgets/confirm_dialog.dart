@@ -6,13 +6,15 @@ import '../theme/sr_colors.dart';
 /// Potvrda nepovratne akcije (brisanje, deaktivacija, otkazivanje).
 ///
 /// Vraća `true` samo kad korisnik pritisne [confirmLabel]; "Odustani", "X" i klik van dijaloga
-/// vraćaju `false`. [destructive] boji dugme potvrde u `danger`.
+/// vraćaju `false`. [destructive] boji dugme potvrde u `danger`, a [content] stoji ispod poruke
+/// (npr. izbor razloga).
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
   bool destructive = false,
+  Widget? content,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -33,7 +35,19 @@ Future<bool> showConfirmDialog(
         ),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-          child: Text(message),
+          child: content == null
+              ? Text(message)
+              : SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(message),
+                      const SizedBox(height: AppSpacing.lg),
+                      content,
+                    ],
+                  ),
+                ),
         ),
         actions: [
           OutlinedButton(

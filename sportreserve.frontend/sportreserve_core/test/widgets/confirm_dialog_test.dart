@@ -6,7 +6,7 @@ void main() {
   bool? result;
 
   // Otvara dijalog brisanja; rezultat završi u [result].
-  Future<void> openDialog(WidgetTester tester) async {
+  Future<void> openDialog(WidgetTester tester, {Widget? content}) async {
     result = null;
     await tester.pumpWidget(
       MaterialApp(
@@ -20,6 +20,7 @@ void main() {
                 message: 'Grad Mostar će biti trajno obrisan.',
                 confirmLabel: 'Obriši',
                 destructive: true,
+                content: content,
               ),
               child: const Text('Otvori'),
             ),
@@ -58,6 +59,21 @@ void main() {
     await openDialog(tester);
     await closeWith(tester, find.byTooltip('Zatvori'));
     expect(result, isFalse);
+  });
+
+  testWidgets('dodatni sadržaj stoji ispod poruke', (tester) async {
+    await openDialog(tester, content: const Text('Razlog'));
+    expect(
+      tester.getTopLeft(find.text('Razlog')).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(find.text('Grad Mostar će biti trajno obrisan.'))
+            .dy,
+      ),
+    );
+
+    await closeWith(tester, find.text('Obriši'));
+    expect(result, isTrue);
   });
 
   testWidgets('dugme potvrde nepovratne akcije je crveno', (tester) async {
