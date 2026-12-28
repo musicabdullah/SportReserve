@@ -26,6 +26,7 @@ class SrTextField extends StatefulWidget {
     this.textInputAction,
     this.autofillHints,
     this.inputFormatters,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -44,6 +45,9 @@ class SrTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Visina polja u redovima; duži tekst se skrola u polju.
+  final int maxLines;
 
   @override
   State<SrTextField> createState() => _SrTextFieldState();
@@ -71,6 +75,7 @@ class _SrTextFieldState extends State<SrTextField> {
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
           inputFormatters: widget.inputFormatters,
+          maxLines: widget.maxLines,
           decoration: InputDecoration(
             hintText: widget.hint,
             helperText: widget.helper,

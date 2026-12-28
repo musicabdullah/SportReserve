@@ -9,6 +9,7 @@ import 'features/auth/presentation/register_page.dart';
 import 'features/facilities/presentation/facility_details_page.dart';
 import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/profile/presentation/profile_page.dart';
+import 'features/reservations/presentation/slots_page.dart';
 import 'route_paths.dart';
 import 'shell/mobile_shell.dart';
 import 'shell/tab_page.dart';
@@ -56,7 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '$facilitiesPath/:id/slots',
-        builder: (context, state) => const TabPage(title: 'Slobodni termini'),
+        builder: (context, state) => SlotsPage(
+          facilityId: int.parse(state.pathParameters['id']!),
+          courtId: int.tryParse(state.uri.queryParameters['courtId'] ?? ''),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

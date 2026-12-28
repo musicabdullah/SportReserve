@@ -126,4 +126,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pošalji'), findsOneWidget);
   });
+
+  testWidgets('visina polja: jedan red ako nije zadano drugačije', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: Column(
+            children: [
+              SrTextField(label: 'Naziv'),
+              SrTextField(label: 'Napomena', maxLines: 3),
+            ],
+          ),
+        ),
+      ),
+    );
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect(fields.map((field) => field.maxLines), [1, 3]);
+  });
 }
