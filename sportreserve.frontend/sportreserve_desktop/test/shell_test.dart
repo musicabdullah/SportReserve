@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_desktop/app.dart';
+import 'package:sportreserve_desktop/features/reports/presentation/reports_page.dart';
 import 'package:sportreserve_desktop/shell/navigation_items.dart';
 
 import 'support/auth_overrides.dart';
@@ -54,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Izvještaji'), findsNWidgets(2));
-    expect(find.text('Izvještaji: ekran je u izradi.'), findsOneWidget);
+    expect(find.byType(ReportsPage), findsOneWidget);
     final selected = tester.widget<Material>(
       find
           .ancestor(
@@ -64,5 +65,16 @@ void main() {
           .first,
     );
     expect(selected.color, SrColors.light.primary);
+  });
+
+  testWidgets('svaka stavka menija ima ekran', (tester) async {
+    await _pumpApp(tester);
+
+    for (final item in navigationItems) {
+      await tester.tap(find.byIcon(item.icon).first);
+      await tester.pumpAndSettle();
+      // Bez ekrana ruter baci StateError.
+      expect(tester.takeException(), isNull, reason: item.title);
+    }
   });
 }
