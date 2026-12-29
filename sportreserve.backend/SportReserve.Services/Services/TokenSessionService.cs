@@ -62,6 +62,10 @@ public class TokenSessionService(
         logger.LogInformation("Odjavljen korisnik {UserId}.", currentUser.UserId);
     }
 
+    // Poslije (de)aktivacije računa: status se pri sljedećem zahtjevu ponovo čita iz baze, pa stari token odmah
+    // prestaje da radi, a novi odmah radi.
+    public void ForgetUserStatus(int userId) => cache.Remove(ActiveUserKey(userId));
+
     private static string RevokedKey(Guid tokenId) => $"token-revoked:{tokenId}";
 
     private static string ActiveUserKey(int userId) => $"user-active:{userId}";

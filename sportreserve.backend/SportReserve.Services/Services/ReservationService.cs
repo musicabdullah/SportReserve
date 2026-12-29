@@ -82,8 +82,9 @@ public class ReservationService(
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         var reservation = await FindOwnAsync(id, cancellationToken);
 
-        // Isti red kao kreiranje i blokada: teren se zaključa prije provjere.
+        // Isti red kao kreiranje: teren pa korisnik, prije provjere i izmjene rezervacije.
         await RowLocks.LockCourtAsync(context, reservation.CourtId, cancellationToken);
+        await RowLocks.LockUserAsync(context, userId, cancellationToken);
         var courtAvailable = await context.Courts.AnyAsync(
             court => court.Id == reservation.CourtId && court.IsActive && court.SportsFacility.IsActive, cancellationToken);
         if (!courtAvailable)
@@ -107,11 +108,14 @@ public class ReservationService(
         return await GetByIdAsync(reservation.Id, cancellationToken);
     }
 
-    // Jedna izmjena (rezervacija i zapis historije) u jednom SaveChanges, pa transakcija nije potrebna.
+    // Historija upućuje na korisnika, pa bi izmjena rezervacije prije zaključavanja korisnika mogla dati deadlock s
+    // deaktivacijom računa, koja prvo zaključa korisnika pa mijenja njegove rezervacije.
     public async Task<ReservationDetailsResponse> CancelAsync(
         int id, ReservationCancelRequest request, CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        await RowLocks.LockUserAsync(context, userId, cancellationToken);
         var reservation = await FindOwnAsync(id, cancellationToken);
 
         if (request.CancellationReasonId is { } reasonId
@@ -132,6 +136,7 @@ public class ReservationService(
             new StatusChange(StatusChangeActor.User, userId, request.CancellationReasonId),
             DateTime.UtcNow);
         await SaveAsync(cancellationToken);
+        await transaction.CommitAsync(CancellationToken.None);
 
         logger.LogInformation("Korisnik {UserId} je otkazao rezervaciju {ReservationId}.", userId, reservation.Id);
 
@@ -215,6 +220,12 @@ public class ReservationService(
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         await RowLocks.LockCourtAsync(context, courtId, cancellationToken);
         await RowLocks.LockUserAsync(context, userId, cancellationToken);
+
+        // Token je mogao biti provjeren prije nego što je administrator deaktivirao račun.
+        if (!await context.Users.AnyAsync(user => user.Id == userId && user.IsActive, cancellationToken))
+        {
+            throw new ForbiddenException(AuthService.AccountDeactivatedMessage);
+        }
 
         var statuses = await SystemStatuses.LoadAsync(context, cancellationToken);
         await CancelPendingAsync(userId, statuses, nowUtc, cancellationToken);

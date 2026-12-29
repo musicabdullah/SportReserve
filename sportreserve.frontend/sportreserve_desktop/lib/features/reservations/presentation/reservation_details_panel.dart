@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
+import '../../../widgets/info_row.dart';
 import '../../../widgets/reference_dropdown.dart';
 import '../../reference_data/data/reference_api.dart';
 import '../../reference_data/presentation/reference_definitions.dart';
@@ -171,77 +172,34 @@ class _ReservationDetailsPanelState
   );
 
   List<Widget> _info(ReservationDetails details) => [
-    _InfoRow(
+    InfoRow(
       Icons.person_outline,
       'Korisnik',
       '${details.userFullName}\n${details.userEmail}',
     ),
-    _InfoRow(
+    InfoRow(
       Icons.stadium_outlined,
       'Objekat',
       '${details.sportsFacilityName}, ${details.cityName}',
     ),
-    _InfoRow(
+    InfoRow(
       Icons.sports_soccer_outlined,
       'Teren / sport',
       '${details.courtName} · ${details.sportName}',
     ),
-    _InfoRow(
+    InfoRow(
       Icons.schedule,
       'Termin',
       reservationTerm(details.startUtc, details.endUtc),
     ),
-    _InfoRow(
-      Icons.payments_outlined,
-      'Cijena',
-      PriceText.format(details.price),
-    ),
-    _InfoRow(Icons.notes_outlined, 'Napomena', details.note ?? '—'),
-    _InfoRow(
+    InfoRow(Icons.payments_outlined, 'Cijena', PriceText.format(details.price)),
+    InfoRow(Icons.notes_outlined, 'Napomena', details.note ?? '—'),
+    InfoRow(
       Icons.event_outlined,
       'Kreirana',
       DateFormatter.dateTime(details.createdAt),
     ),
   ];
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow(this.icon, this.label, this.value);
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.srColors;
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: colors.textSecondary),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            label,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _SectionTitle extends StatelessWidget {

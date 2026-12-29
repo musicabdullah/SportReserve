@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using SportReserve.Model.Constants;
@@ -23,6 +24,7 @@ internal sealed class ReservationTestContext : IAsyncDisposable
     private static readonly IOptions<ReservationOptions> Options =
         Microsoft.Extensions.Options.Options.Create(new ReservationOptions { HoldMinutes = 10, TimeZone = "Europe/Sarajevo" });
 
+    private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private int _number;
 
     private ReservationTestContext(SqliteTestDatabase database, SportReserveDbContext context)
@@ -69,6 +71,14 @@ internal sealed class ReservationTestContext : IAsyncDisposable
 
     public UserService UserService() => new(Context, CurrentUser, Options, NullLogger<UserService>.Instance);
 
+    public AdminUserService AdminUserService() =>
+        new(
+            Context,
+            CurrentUser,
+            new TokenSessionService(Context, _cache, CurrentUser, NullLogger<TokenSessionService>.Instance),
+            Publisher,
+            NullLogger<AdminUserService>.Instance);
+
     public ReservationLifecycleService LifecycleService() => new(Context);
 
     public AvailabilityService AvailabilityService() => new(Context, Options);
@@ -101,6 +111,7 @@ internal sealed class ReservationTestContext : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        _cache.Dispose();
         await Context.DisposeAsync();
         await Database.DisposeAsync();
     }

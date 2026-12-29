@@ -14,6 +14,7 @@ const String facilitiesPath = '/facilities';
 const String courtsPath = '/courts';
 const String schedulePath = '/schedule';
 const String reservationsPath = '/reservations';
+const String usersPath = '/users';
 const String citiesPath = '/cities';
 const String sportsPath = '/sports';
 const String referenceDataPath = '/reference-data';
@@ -45,7 +46,7 @@ const List<NavigationItem> navigationItems = [
     reservationsPath,
     Icons.event_note_outlined,
   ),
-  NavigationItem('Poslovanje', 'Korisnici', '/users', Icons.people_outline),
+  NavigationItem('Poslovanje', 'Korisnici', usersPath, Icons.people_outline),
   NavigationItem(
     'Referentni podaci',
     'Gradovi',

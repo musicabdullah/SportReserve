@@ -11,6 +11,7 @@ import 'features/reference_data/presentation/reference_definitions.dart';
 import 'features/reference_data/presentation/reference_list_page.dart';
 import 'features/reservations/presentation/reservation_list_page.dart';
 import 'features/schedule/presentation/schedule_blocks_page.dart';
+import 'features/users/presentation/user_list_page.dart';
 import 'shell/admin_shell.dart';
 import 'shell/navigation_items.dart';
 import 'shell/placeholder_page.dart';
@@ -73,6 +74,7 @@ Widget _pageFor(NavigationItem item, Map<String, String> query) =>
       courtsPath => const CourtListView(),
       schedulePath => const ScheduleBlocksPage(),
       reservationsPath => ReservationListPage.fromQuery(query),
+      usersPath => const UserListPage(),
       citiesPath => ReferenceListPage(definition: citiesDefinition),
       sportsPath => ReferenceListPage(definition: sportsDefinition),
       referenceDataPath => const ReferenceDataPage(),
