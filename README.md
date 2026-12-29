@@ -119,6 +119,10 @@ Deactivating a user in the desktop app cancels all their upcoming reservations i
 
 Double booking is not possible: the slot is checked inside a transaction that first locks the court, and a filtered unique index on active reservations (`HoldsSlot`) rejects a second one. A conflict returns 409. A user can have at most 3 upcoming reservations, up to 30 days ahead.
 
+## Recommendations
+
+The home screen of the mobile app shows "Preporučeno za tebe": up to five facilities, each with one or two reasons. `GET /recommendations` (role `Korisnik`) scores every active facility by the sports, cities and prices of the user's reservations, the facilities they recently viewed and overall popularity, and lowers the score of facilities they already use often. A new user first gets the facilities in their city, ordered by popularity, and then popular ones elsewhere. The signals, weights and a worked example are in [docs/recommender-dokumentacija.md](docs/recommender-dokumentacija.md) (in Bosnian).
+
 ## Credentials
 
 | Application | Username | Password | Role |

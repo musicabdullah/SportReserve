@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-29: Sistem preporuke
+
+**Kontekst:** Upute traže sistem preporuke čiji se svaki signal stvarno koristi i koji korisniku objašnjava zašto mu je nešto preporučeno. Pregledi objekata su se već bilježili, ali ih ništa nije koristilo.
+**Danas urađeno:** Na početnom ekranu mobilne je sekcija "Preporučeno za tebe" s do pet objekata i razlozima. Skor čine sport, grad, pregledi, popularnost i cijena, uz umanjenje za objekte koje korisnik već često koristi. Dokumentacija s formulom i primjerom računa je u `docs/recommender-dokumentacija.md`.
+**Problemi:** Bez umanjenja su na vrhu bili objekti u kojima korisnik već stalno igra, pa preporuka nije govorila ništa novo. Tekst "Popularno" bi pisao i uz objekat s jednom jedinom rezervacijom.
+**Rješenje/odluke:** Skor računa klasa koja ne čita bazu, pa svaki signal ima svoj test, a jedan test ponavlja primjer iz dokumentacije. Umanjenje od 0,30 ostavlja omiljeni objekat na listi, a mjesto daje i novima. Popularnost se zato piše brojem rezervacija. Novi korisnik ide kroz istu formulu: ostaju mu grad i popularnost. Pravilo koji su objekti vidljivi sada je na jednom mjestu za listu, detalje i preporuke.
+**Sljedeće:** Provjera cijelog sistema prema uputama prije predaje.
+
 ## 2026-12-29: PDF izvještaji
 
 **Kontekst:** Prijava i upute traže modul za izvještavanje s najmanje dva PDF izvještaja za preuzimanje i štampu. Stavka "Izvještaji" je bila posljednja u meniju bez svog ekrana.
