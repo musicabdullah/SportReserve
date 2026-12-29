@@ -14,6 +14,6 @@ public class DashboardController(IDashboardService service) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<DashboardResponse>> Get(
-        [FromQuery] DashboardSearchObject search, CancellationToken cancellationToken) =>
+        [FromQuery] PeriodSearchObject search, CancellationToken cancellationToken) =>
         await service.GetAsync(search, cancellationToken);
 }
