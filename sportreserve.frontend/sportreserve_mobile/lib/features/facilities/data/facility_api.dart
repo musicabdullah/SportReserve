@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
 import 'public_facility.dart';
+import 'recommendation.dart';
 
 /// Redoslijed liste; [apiValue] je `FacilitySortBy` na backendu.
 enum FacilitySort {
@@ -56,6 +57,12 @@ class FacilityApi {
       PublicFacilityDetails.fromJson(
         await _api.get('/facilities/public/$id') as Map<String, dynamic>,
       );
+
+  /// Preporuke za prijavljenog korisnika, od najvećeg skora; koliko ih je određuje backend.
+  Future<List<Recommendation>> getRecommendations() async => [
+    for (final item in await _api.get('/recommendations') as List)
+      Recommendation.fromJson(item as Map<String, dynamic>),
+  ];
 
   Future<List<City>> getCities() => _lookup('/cities', City.fromJson);
 

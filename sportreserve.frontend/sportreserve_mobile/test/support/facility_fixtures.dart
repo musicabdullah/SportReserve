@@ -21,6 +21,12 @@ Map<String, Object?> facilityJson(
   'minPrice': minPrice,
 };
 
+Map<String, Object?> recommendationJson(
+  int id,
+  String name,
+  List<String> reasons,
+) => {'facility': facilityJson(id, name), 'reasons': reasons};
+
 Map<String, Object?> courtJson(
   int id,
   String name,
@@ -78,6 +84,7 @@ http.Response? homeResponse(http.Request request) =>
         pageJson([facilityJson(1, 'SC Neretva')]),
         200,
       ),
+      'GET /recommendations' => jsonResponse(const <Object?>[], 200),
       'GET /cities' => jsonResponse(_citiesPage, 200),
       'GET /sports' => jsonResponse(_sportsPage, 200),
       _ => null,
@@ -87,7 +94,12 @@ http.Response? homeResponse(http.Request request) =>
 FakeBackend homeBackend() {
   final backend = FakeBackend();
   backend.responses['GET /users/me'] = (_) => jsonResponse(userJson, 200);
-  for (final path in ['/facilities/public', '/cities', '/sports']) {
+  for (final path in [
+    '/facilities/public',
+    '/recommendations',
+    '/cities',
+    '/sports',
+  ]) {
     backend.responses['GET $path'] = (request) => homeResponse(request)!;
   }
   return backend;

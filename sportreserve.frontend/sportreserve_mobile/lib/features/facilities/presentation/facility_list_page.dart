@@ -10,8 +10,10 @@ import '../../../route_paths.dart';
 import '../../../widgets/paged_scroll_state.dart';
 import '../data/facility_api.dart';
 import '../data/public_facility.dart';
+import '../data/recommendation.dart';
 import 'facility_card.dart';
 import 'facility_filters.dart';
+import 'recommendation_section.dart';
 
 /// Početni ekran (mockup 05): pretraga, filteri i lista objekata koja se dopunjuje skrolanjem.
 class FacilityListPage extends ConsumerStatefulWidget {
@@ -77,6 +79,18 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage>
         sportId: _sportId,
         maxPrice: _maxPrice,
       );
+
+  bool get _isFiltered =>
+      _fts.isNotEmpty ||
+      _cityId != null ||
+      _sportId != null ||
+      _maxPrice != null;
+
+  /// Otvaranje detalja se bilježi kao pregled, pa se poslije povratka preporuke osvježe.
+  Future<void> _openDetails(int facilityId) async {
+    await context.push(facilityDetailsPath(facilityId));
+    if (mounted) ref.invalidate(recommendationsProvider);
+  }
 
   void _onSearchChanged(String text) {
     _searchTimer?.cancel();
@@ -144,6 +158,8 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage>
             reload();
           },
         ),
+        // Uz pretragu ili filter korisnik traži nešto određeno, pa preporuke ne smetaju rezultatu.
+        if (!_isFiltered) RecommendationSection(onOpen: _openDetails),
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
@@ -212,7 +228,7 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage>
           final facility = items[index];
           return FacilityCard(
             facility: facility,
-            onTap: () => context.push(facilityDetailsPath(facility.id)),
+            onTap: () => _openDetails(facility.id),
           );
         },
       ),
