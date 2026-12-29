@@ -227,6 +227,35 @@ void main() {
     expect(find.text('Još nema potvrđenih rezervacija.'), findsOneWidget);
   });
 
+  /// Odgovor za period koji je ekran tražio, kao pravi backend.
+  void respondWithRequestedPeriod() =>
+      backend.responses['GET $_path'] = (request) => jsonResponse({
+        ...dashboardJson(),
+        'dateFrom': request.url.queryParameters['dateFrom'],
+        'dateTo': request.url.queryParameters['dateTo'],
+      }, 200);
+
+  testWidgets(
+    'dok novi datumi nisu primijenjeni piše koji je period prikazan',
+    (tester) async {
+      respondWithRequestedPeriod();
+      await openPage(tester);
+      expect(find.textContaining('Prikazan je period'), findsNothing);
+
+      await pickDay(tester, 0, 5);
+
+      final now = today();
+      final from = DateFormatter.date(DateTime(now.year, now.month));
+      final to = DateFormatter.date(DateTime(now.year, now.month + 1, 0));
+      expect(find.text('Prikazan je period $from – $to'), findsOneWidget);
+
+      await tester.tap(find.text('Primijeni'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Prikazan je period'), findsNothing);
+    },
+  );
+
   group('prelaz na modul', () {
     final start = DateTime.utc(2026, 11, 28, 18);
 
@@ -279,6 +308,48 @@ void main() {
       expect(list.url.queryParameters['dateFrom'], '2026-12-01');
       expect(list.url.queryParameters['dateTo'], '2026-12-03');
     });
+
+    testWidgets(
+      'primijenjeni period ostaje poslije povratka, a odjava ga briše',
+      (tester) async {
+        respondWithRequestedPeriod();
+        backend.responses['POST /auth/logout'] = (_) => http.Response('', 204);
+        backend.responses['POST /auth/login'] = (_) => jsonResponse({
+          'token': 'novi',
+          'expiresUtc': DateTime.now()
+              .toUtc()
+              .add(const Duration(hours: 1))
+              .toIso8601String(),
+          'user': adminJson,
+        }, 200);
+        await openApp(tester);
+        final defaultQuery = lastQuery();
+        await pickDay(tester, 0, 5);
+        await pickDay(tester, 1, 10);
+        await tester.tap(find.text('Primijeni'));
+        await tester.pumpAndSettle();
+        final applied = lastQuery();
+        expect(applied, isNot(defaultQuery));
+
+        await tester.tap(find.text('Otkazano: 16,7%'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Dashboard'));
+        await tester.pumpAndSettle();
+
+        expect(backend.sent('GET', _path), hasLength(3));
+        expect(lastQuery(), applied);
+
+        await tester.tap(find.text('Odjava'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField).first, 'desktop');
+        await tester.enterText(find.byType(TextFormField).last, 'test');
+        await tester.tap(find.widgetWithText(FilledButton, 'Prijava'));
+        await tester.pumpAndSettle();
+
+        expect(backend.sent('GET', _path), hasLength(4));
+        expect(lastQuery(), defaultQuery);
+      },
+    );
 
     testWidgets('red otvara rezervaciju i njen dan', (tester) async {
       final router = await openApp(tester);

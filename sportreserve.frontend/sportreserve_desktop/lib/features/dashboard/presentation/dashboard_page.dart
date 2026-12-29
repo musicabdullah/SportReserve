@@ -8,6 +8,7 @@ import '../../../widgets/picker_fields.dart';
 import '../../schedule/data/local_time.dart';
 import '../data/dashboard.dart';
 import '../data/dashboard_api.dart';
+import '../data/dashboard_period.dart';
 import 'daily_chart.dart';
 import 'dashboard_section.dart';
 import 'recent_reservations.dart';
@@ -44,8 +45,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   void initState() {
     super.initState();
     final now = today();
-    _from = DateTime(now.year, now.month);
-    _to = DateTime(now.year, now.month + 1, 0);
+    final remembered = ref.read(dashboardPeriodProvider);
+    _from = remembered?.from ?? DateTime(now.year, now.month);
+    _to = remembered?.to ?? DateTime(now.year, now.month + 1, 0);
     _load();
   }
 
@@ -60,7 +62,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     });
     try {
       final loaded = await ref.read(dashboardApiProvider).get(from, to);
-      if (mounted) setState(() => _dashboard = loaded);
+      if (!mounted) return;
+      ref.read(dashboardPeriodProvider.notifier).remember((
+        from: loaded.from,
+        to: loaded.to,
+      ));
+      setState(() => _dashboard = loaded);
     } on ApiException catch (e) {
       if (!mounted) return;
       final periodError = e.fieldError('dateTo');
@@ -81,7 +88,21 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     Uri(path: reservationsPath, queryParameters: query).toString(),
   );
 
+  /// Izabrani datumi još nisu primijenjeni, pa brojevi važe za drugi period.
+  String? get _shownPeriodNote {
+    final shown = _dashboard;
+    return _error != null ||
+            shown == null ||
+            (shown.from == _from && shown.to == _to)
+        ? null
+        : 'Prikazan je period ${DateFormatter.date(shown.from)} – '
+              '${DateFormatter.date(shown.to)}';
+  }
+
   Widget _header() {
+    final colors = context.srColors;
+    final textTheme = Theme.of(context).textTheme;
+    final note = _shownPeriodNote;
     final now = today();
     final firstDate = DateTime(now.year - _filterYears);
     final lastDate = DateTime(now.year + _filterYears);
@@ -89,12 +110,24 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
-          child: Text(
-            'Pregled sistema',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: context.srColors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Pregled sistema',
+                style: textTheme.titleLarge?.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (note != null)
+                Text(
+                  note,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+            ],
           ),
         ),
         SizedBox(
