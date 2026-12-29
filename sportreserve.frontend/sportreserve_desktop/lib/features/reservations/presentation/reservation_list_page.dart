@@ -22,25 +22,36 @@ class ReservationListPage extends ConsumerStatefulWidget {
     super.key,
     this.facilityId,
     this.courtId,
-    this.date,
+    this.from,
+    this.to,
+    this.reservationId,
   });
 
   /// Predfiltriranje iz linka (npr. "Otvori rezervacije" u dijalogu blokade):
   /// `?facilityId=1&courtId=5&date=2026-12-28`. Neispravna vrijednost se ignoriše, a teren
-  /// važi samo uz svoj objekat.
+  /// važi samo uz svoj objekat. Dashboard umjesto `date` šalje period `dateFrom` i `dateTo`, a
+  /// `id` otvara panel te rezervacije.
   factory ReservationListPage.fromQuery(Map<String, String> query) {
     final facilityId = int.tryParse(query['facilityId'] ?? '');
-    final date = DateTime.tryParse(query['date'] ?? '');
+    DateTime? date(String key) {
+      final value = DateTime.tryParse(query[key] ?? '');
+      return value == null ? null : DateUtils.dateOnly(value);
+    }
+
     return ReservationListPage(
       facilityId: facilityId,
       courtId: facilityId == null ? null : int.tryParse(query['courtId'] ?? ''),
-      date: date == null ? null : DateTime(date.year, date.month, date.day),
+      from: date('dateFrom') ?? date('date'),
+      to: date('dateTo') ?? date('date'),
+      reservationId: int.tryParse(query['id'] ?? ''),
     );
   }
 
   final int? facilityId;
   final int? courtId;
-  final DateTime? date;
+  final DateTime? from;
+  final DateTime? to;
+  final int? reservationId;
 
   @override
   ConsumerState<ReservationListPage> createState() =>
@@ -71,7 +82,7 @@ class _ReservationListPageState extends ConsumerState<ReservationListPage>
   List<ReservationStatus> _statuses = const [];
   int? _statusId;
   List<LookupOption> _cancellationReasons = const [];
-  int? _selectedId;
+  late int? _selectedId = widget.reservationId;
 
   // Greška učitavanja opcija: bez njih su filteri i akcije panela nepotpuni.
   String? _optionsError;
@@ -93,10 +104,11 @@ class _ReservationListPageState extends ConsumerState<ReservationListPage>
   @override
   void initState() {
     super.initState();
-    final date = widget.date;
-    if (date != null) {
-      _from = date;
-      _to = date;
+    final from = widget.from;
+    final to = widget.to;
+    if (from != null && to != null) {
+      _from = from;
+      _to = to;
     } else {
       final now = today();
       _from = DateTime(now.year, now.month);

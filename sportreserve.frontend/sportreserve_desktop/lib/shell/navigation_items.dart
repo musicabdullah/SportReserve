@@ -10,6 +10,7 @@ class NavigationItem {
 }
 
 // Putanje koje i ruter koristi za izbor ekrana.
+const String dashboardPath = '/dashboard';
 const String facilitiesPath = '/facilities';
 const String courtsPath = '/courts';
 const String schedulePath = '/schedule';
@@ -24,7 +25,7 @@ const List<NavigationItem> navigationItems = [
   NavigationItem(
     'Pregled',
     'Dashboard',
-    '/dashboard',
+    dashboardPath,
     Icons.dashboard_outlined,
   ),
   NavigationItem(

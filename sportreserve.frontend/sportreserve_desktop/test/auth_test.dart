@@ -7,6 +7,7 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_desktop/app.dart';
 
 import 'support/auth_overrides.dart';
+import 'support/dashboard_fixtures.dart';
 
 Future<void> _pumpApp(
   WidgetTester tester, {
@@ -59,19 +60,21 @@ void main() {
     await _pumpApp(
       tester,
       storage: storage,
-      handler: (_) async => jsonResponse({
-        'token': 'novi',
-        'expiresUtc': DateTime.now()
-            .toUtc()
-            .add(const Duration(hours: 1))
-            .toIso8601String(),
-        'user': adminJson,
-      }, 200),
+      handler: (request) async => request.url.path == '/admin/dashboard'
+          ? jsonResponse(dashboardJson(), 200)
+          : jsonResponse({
+              'token': 'novi',
+              'expiresUtc': DateTime.now()
+                  .toUtc()
+                  .add(const Duration(hours: 1))
+                  .toIso8601String(),
+              'user': adminJson,
+            }, 200),
     );
 
     await _login(tester);
 
-    expect(find.text('Dashboard: ekran je u izradi.'), findsOneWidget);
+    expect(find.text('Pregled sistema'), findsOneWidget);
     expect(find.text('Administrator'), findsOneWidget);
     expect(find.text('Odjava'), findsOneWidget);
     expect(storage.token?.token, 'novi');
@@ -105,16 +108,18 @@ void main() {
       storage: storage,
       handler: (request) async {
         paths.add(request.url.path);
-        return request.url.path == '/users/me'
-            ? jsonResponse(adminJson, 200)
-            : http.Response('', 204);
+        return switch (request.url.path) {
+          '/users/me' => jsonResponse(adminJson, 200),
+          '/admin/dashboard' => jsonResponse(dashboardJson(), 200),
+          _ => http.Response('', 204),
+        };
       },
     );
 
     await tester.tap(find.text('Odjava'));
     await tester.pumpAndSettle();
 
-    expect(paths, ['/users/me', '/auth/logout']);
+    expect(paths, ['/users/me', '/admin/dashboard', '/auth/logout']);
     expect(storage.token, isNull);
     expect(find.widgetWithText(FilledButton, 'Prijava'), findsOneWidget);
   });
@@ -138,7 +143,9 @@ void main() {
       storage: MemorySessionStorage(validToken()),
       handler: (request) async {
         if (!online) throw http.ClientException('Connection refused');
-        return jsonResponse(adminJson, 200);
+        return request.url.path == '/admin/dashboard'
+            ? jsonResponse(dashboardJson(), 200)
+            : jsonResponse(adminJson, 200);
       },
     );
 
@@ -148,6 +155,6 @@ void main() {
     await tester.tap(find.text('Pokušaj ponovo'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dashboard: ekran je u izradi.'), findsOneWidget);
+    expect(find.text('Pregled sistema'), findsOneWidget);
   });
 }

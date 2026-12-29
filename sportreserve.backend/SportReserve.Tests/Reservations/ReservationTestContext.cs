@@ -79,6 +79,8 @@ internal sealed class ReservationTestContext : IAsyncDisposable
             Publisher,
             NullLogger<AdminUserService>.Instance);
 
+    public DashboardService DashboardService() => new(Context, Options);
+
     public ReservationLifecycleService LifecycleService() => new(Context);
 
     public AvailabilityService AvailabilityService() => new(Context, Options);

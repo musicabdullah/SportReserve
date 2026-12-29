@@ -5,6 +5,7 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 
 import 'features/auth/presentation/login_page.dart';
 import 'features/courts/presentation/court_list_view.dart';
+import 'features/dashboard/presentation/dashboard_page.dart';
 import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/reference_data/presentation/reference_data_page.dart';
 import 'features/reference_data/presentation/reference_definitions.dart';
@@ -67,9 +68,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 /// Ekran stavke menija; stavke bez urađenog ekrana još vode na `PlaceholderPage`.
-/// [query] nosi predfiltriranje iz linka (rezervacije iz dijaloga blokade).
+/// [query] nosi predfiltriranje iz linka (rezervacije iz dijaloga blokade i s dashboarda).
 Widget _pageFor(NavigationItem item, Map<String, String> query) =>
     switch (item.path) {
+      dashboardPath => const DashboardPage(),
       facilitiesPath => const FacilityListPage(),
       courtsPath => const CourtListView(),
       schedulePath => const ScheduleBlocksPage(),
