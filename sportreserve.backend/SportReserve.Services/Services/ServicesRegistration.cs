@@ -4,6 +4,7 @@ using SportReserve.Model.Requests;
 using SportReserve.Model.Responses;
 using SportReserve.Model.SearchObjects;
 using SportReserve.Services.Availability;
+using SportReserve.Services.Recommendations;
 
 namespace SportReserve.Services.Services;
 
@@ -32,7 +33,8 @@ public static class ServicesRegistration
                 CourtScheduleService>()
             .AddScoped<ICRUDService<CourtBlockResponse, CourtBlockSearchObject, CourtBlockRequest, CourtBlockRequest>, CourtBlockService>()
             .AddScoped<IPublicFacilityService, PublicFacilityService>()
-            .AddScoped<IAvailabilityService, AvailabilityService>();
+            .AddScoped<IAvailabilityService, AvailabilityService>()
+            .AddScoped<IRecommendationService, RecommendationService>();
 
     private static IServiceCollection AddReservationServices(this IServiceCollection services) =>
         services
