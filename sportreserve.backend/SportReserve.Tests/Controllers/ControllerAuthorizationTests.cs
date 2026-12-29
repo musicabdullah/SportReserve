@@ -64,11 +64,12 @@ public class ControllerAuthorizationTests
         Assert.Equal(AppRoles.Admin, authorize?.Roles);
     }
 
-    // Rezervacije i historija aktivnosti su samo za korisnika mobilne aplikacije; administrator ne rezerviše.
+    // Rezervacije, preporuke i historija aktivnosti su samo za korisnika mobilne aplikacije; administrator ne rezerviše.
     [Fact]
-    public void UserReservationEndpoints_RequireUserRole()
+    public void UserOnlyEndpoints_RequireUserRole()
     {
         Assert.Equal(AppRoles.User, typeof(ReservationsController).GetCustomAttribute<AuthorizeAttribute>(inherit: false)?.Roles);
+        Assert.Equal(AppRoles.User, typeof(RecommendationsController).GetCustomAttribute<AuthorizeAttribute>(inherit: false)?.Roles);
         Assert.Equal(
             AppRoles.User,
             typeof(UsersController).GetMethod(nameof(UsersController.GetMyActivity))!.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
