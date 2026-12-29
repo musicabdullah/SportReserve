@@ -81,6 +81,8 @@ internal sealed class ReservationTestContext : IAsyncDisposable
 
     public DashboardService DashboardService() => new(Context, Options);
 
+    public ReportService ReportService() => new(Context, Options);
+
     public ReservationLifecycleService LifecycleService() => new(Context);
 
     public AvailabilityService AvailabilityService() => new(Context, Options);
@@ -137,7 +139,14 @@ internal sealed class ReservationTestContext : IAsyncDisposable
             ReservationStatusCodes.Pending, ReservationStatusCodes.Confirmed, ReservationStatusCodes.Completed, ReservationStatusCodes.Cancelled,
         })
         {
-            Statuses[code] = new ReservationStatus { Name = code, Code = code, Color = "#475569", IsSystem = true };
+            Statuses[code] = new ReservationStatus
+            {
+                Name = code,
+                Code = code,
+                Color = "#475569",
+                CountsTowardsValue = code is ReservationStatusCodes.Confirmed or ReservationStatusCodes.Completed,
+                IsSystem = true,
+            };
             Context.ReservationStatuses.Add(Statuses[code]);
         }
 
