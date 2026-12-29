@@ -271,7 +271,7 @@ internal sealed class ReservationSeed
         {
             ChangeStatus(
                 reservation, _reference.Cancelled, user.ModifiedAt!.Value, StatusChangeActor.Admin, _users.Admin,
-                note: "Deaktivacija korisničkog računa");
+                note: ReservationNotes.AccountDeactivated);
         }
         else if (isCompletedOnTime && slot.EndUtc <= _nowUtc)
         {

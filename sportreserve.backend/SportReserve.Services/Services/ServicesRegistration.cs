@@ -18,6 +18,7 @@ public static class ServicesRegistration
             .AddScoped<IAuthService, AuthService>()
             .AddScoped<IPasswordResetService, PasswordResetService>()
             .AddScoped<IUserService, UserService>()
+            .AddScoped<IAdminUserService, AdminUserService>()
             .AddScoped<ITokenSessionService, TokenSessionService>()
             .AddReferenceServices()
             .AddFacilityServices()

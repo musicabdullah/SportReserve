@@ -51,6 +51,12 @@ public class AdminReservationService(
                 || reservation.User.Email.Contains(fts));
         }
 
+        if (search.UserId.HasValue)
+        {
+            var userId = search.UserId.Value;
+            query = query.Where(reservation => reservation.UserId == userId);
+        }
+
         if (search.SportsFacilityId.HasValue)
         {
             var facilityId = search.SportsFacilityId.Value;
