@@ -16,6 +16,8 @@ public class AuthService(
     ITokenService tokenService,
     ILogger<AuthService> logger) : IAuthService
 {
+    public const string AccountDeactivatedMessage = "Vaš račun je deaktiviran. Obratite se administratoru.";
+
     // Za nepostojeći račun se provjerava ova lozinka, da vrijeme odgovora ne otkriva da račun ne postoji.
     private static readonly (string Hash, string Salt) UnknownAccountPassword = PasswordHasher.Hash(Guid.NewGuid().ToString());
 
@@ -69,7 +71,7 @@ public class AuthService(
 
         if (!user.IsActive)
         {
-            throw new ForbiddenException("Vaš račun je deaktiviran. Obratite se administratoru.");
+            throw new ForbiddenException(AccountDeactivatedMessage);
         }
 
         ThrowIfWrongApp(request.ClientApp, user.Role);
