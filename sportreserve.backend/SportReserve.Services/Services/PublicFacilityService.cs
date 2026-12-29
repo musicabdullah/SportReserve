@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Constants;
 using SportReserve.Model.Enums;
@@ -13,13 +12,9 @@ namespace SportReserve.Services.Services;
 
 public class PublicFacilityService(SportReserveDbContext context, ICurrentUserService currentUser) : IPublicFacilityService
 {
-    // Jedno pravilo za listu i detalj: objekat bez aktivnog terena nema šta ponuditi, pa se ne prikazuje ni po ID-u.
-    private static readonly Expression<Func<SportsFacility, bool>> IsPublic = facility =>
-        facility.IsActive && facility.City.IsActive && facility.Courts.Any(court => court.IsActive);
-
     public Task<PagedResult<PublicFacilityResponse>> GetPagedAsync(PublicFacilitySearchObject search, CancellationToken cancellationToken)
     {
-        var query = context.SportsFacilities.AsNoTracking().Where(IsPublic);
+        var query = context.SportsFacilities.AsNoTracking().Where(PublicFacilityProjections.IsPublic);
 
         if (!string.IsNullOrWhiteSpace(search.Fts))
         {
@@ -49,14 +44,7 @@ public class PublicFacilityService(SportReserveDbContext context, ICurrentUserSe
             : query.OrderBy(facility => facility.Name).ThenBy(facility => facility.Id);
 
         return query
-            .Select(facility => new PublicFacilityResponse(
-                facility.Id,
-                facility.Name,
-                facility.City.Name,
-                facility.Address,
-                facility.Courts.Where(court => court.IsActive).OrderBy(court => court.Sport.Name).Select(court => court.Sport.Name).ToList(),
-                facility.Courts.Count(court => court.IsActive),
-                facility.Courts.Where(court => court.IsActive).Min(court => court.Price)))
+            .Select(PublicFacilityProjections.List)
             .ToPagedResultAsync(search, cancellationToken);
     }
 
@@ -65,7 +53,7 @@ public class PublicFacilityService(SportReserveDbContext context, ICurrentUserSe
         var details = await context.SportsFacilities
             .AsNoTracking()
             .Where(facility => facility.Id == id)
-            .Where(IsPublic)
+            .Where(PublicFacilityProjections.IsPublic)
             .Select(facility => new PublicFacilityDetailsResponse(
                 facility.Id,
                 facility.Name,
