@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-29: Upravljanje korisnicima
+
+**Kontekst:** Administrator na desktopu nije imao pregled korisnika, a stavka "Korisnici" u meniju je vodila na praznu stranicu. Deaktivirani računi su postojali samo u početnim podacima.
+**Danas urađeno:** Ekran "Korisnici" ima pretragu, filtere po gradu i statusu i tabelu sa slikama. Klik na red ispod tabele otvara podatke, broj rezervacija po statusu i historiju rezervacija. Račun se deaktivira i ponovo aktivira uz potvrdu, a dijalog kaže koliko će rezervacija biti otkazano. Deaktivacija u jednoj transakciji gasi račun i otkazuje predstojeće rezervacije, a korisnik dobija jedan email.
+**Problemi:** Korisnik može poslati rezervaciju baš dok ga administrator deaktivira. Potvrda i otkazivanje su prvo mijenjali rezervaciju, a deaktivacija prvo korisnika, pa bi dva takva zahtjeva u bazi mogla čekati jedan drugog. Status računa se pamti 30 sekundi, pa bi stari token još malo radio, a poslije aktivacije bi nova prijava još malo bila odbijena. Na prozoru od 1366 px dugme za deaktivaciju je izlazilo iz tabele.
+**Rješenje/odluke:** Svi zahtjevi sada zaključavaju istim redom: teren, korisnik, pa rezervacija. Zadržavanje termina poslije zaključavanja još jednom provjeri da li je račun aktivan. Zapamćeni status se briše i pri deaktivaciji i pri aktivaciji. Termin koji je već počeo se ne otkazuje. Administratori nisu na ovoj listi, pa niko ne može zaključati sam sebe. Aktivacija ne vraća otkazane rezervacije, jer je termin u međuvremenu mogao uzeti neko drugi.
+**Sljedeće:** Screenshot ekrana u PR, pa dashboard.
+
 ## 2026-12-28: Profil i historija aktivnosti
 
 **Kontekst:** Profil je do sada samo prikazivao osnovne podatke i odjavu. Korisnik nije mogao ispraviti telefon, promijeniti lozinku ni dodati sliku, a historija aktivnosti je postojala samo na backendu.

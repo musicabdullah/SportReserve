@@ -115,6 +115,8 @@ A reservation goes through `Pending → Confirmed → Cancelled / Completed`, an
 
 The project proposal (§4.2.5) described booking as an immediate confirmation. The guidelines (§7) require the `Pending` state for every reservation system, so the hold step is the one intended difference: the screens stay as in the mockups, and a reservation that was never confirmed does not appear in the user's reservations, the activity history or the reports.
 
+Deactivating a user in the desktop app cancels all their upcoming reservations in the same transaction, with the reason "Deaktivacija korisničkog računa", and sends one email. Their token stops working immediately. Activating the account again restores access but not the cancelled reservations.
+
 Double booking is not possible: the slot is checked inside a transaction that first locks the court, and a filtered unique index on active reservations (`HoldsSlot`) rejects a second one. A conflict returns 409. A user can have at most 3 upcoming reservations, up to 30 days ahead.
 
 ## Credentials
