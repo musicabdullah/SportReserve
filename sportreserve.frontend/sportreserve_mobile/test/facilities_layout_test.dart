@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_mobile/app.dart';
+import 'package:sportreserve_mobile/features/facilities/presentation/recommendation_section.dart';
 
 import 'support/auth_overrides.dart';
 import 'support/facility_fixtures.dart';
@@ -94,6 +95,42 @@ void main() {
         lessThan(AppSpacing.xxl),
       );
       expect(find.text('Pogledaj slobodne termine'), findsOneWidget);
+    });
+
+    testWidgets('na ${width.toInt()} px preporuke stanu i uz uvećan tekst', (
+      tester,
+    ) async {
+      final backend = homeBackend();
+      backend.responses['GET /recommendations'] = (_) => jsonResponse([
+        recommendationJson(7, 'Badminton centar Ilidža', [
+          'Tvoje rezervacije u gradu: Banja Luka',
+          'Rezervacija u zadnjih 30 dana: 11',
+        ]),
+        recommendationJson(8, 'SC Una', ['Nedavno pregledano']),
+      ], 200);
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: authOverrides(
+            storage: MemorySessionStorage(validToken()),
+            handler: backend.handle,
+          ),
+          child: const MobileApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Prekoračenje bi samo oborilo test; kartice su iste visine, a druga viri iz ekrana.
+      final cards = find.byType(RecommendationCard);
+      expect(
+        tester.getSize(cards.first).height,
+        tester.getSize(cards.last).height,
+      );
+      expect(tester.getTopLeft(cards.last).dx, lessThan(width));
     });
   }
 }
