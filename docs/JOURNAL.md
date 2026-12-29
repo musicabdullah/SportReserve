@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-29: PDF izvještaji
+
+**Kontekst:** Prijava i upute traže modul za izvještavanje s najmanje dva PDF izvještaja za preuzimanje i štampu. Stavka "Izvještaji" je bila posljednja u meniju bez svog ekrana.
+**Danas urađeno:** Administrator bira izvještaj, period i, ako želi, grad. Izvještaj 1 prikazuje rezervacije po sportu s otkazivanjima i udjelom, a Izvještaj 2 obračunsku vrijednost po objektima. Oba imaju zbirni red, zaglavlje i broj strane. Pregled je sam PDF dokument, koji se zatim čuva ili štampa.
+**Problemi:** Fontovi ugrađeni u PDF nemaju č, ć i đ. Prvi Windows build s novim paketima je pao, jer su nedostajali fajlovi koje Flutter sam generiše. Jedan test je na mom računaru poredao iznose pogrešno: SQLite, koji koristim samo u testovima, čita decimale po formatu brojeva računara.
+**Rješenje/odluke:** Backend šalje samo zbirne brojeve, a PDF pravi desktop aplikacija, s fontom Roboto koji dolazi uz nju. Zbirni red se računa iz izvornih brojeva, jer zbir zaokruženih procenata može biti 99,9 ili 100,1. Vrijednost je zbir cijena zapisanih u rezervacijama, pa je nova cijena terena ne mijenja. Izmjena bilo kojeg parametra briše pregled, da se ne sačuva izvještaj koji ne odgovara izboru. Build je prošao poslije `flutter clean`. Brojeve i redoslijed sam uporedio s direktnim upitom na SQL Serveru. Validacija perioda i računanje procenta su sada na jednom mjestu, zajedno s dashboardom.
+**Sljedeće:** Sistem preporuke.
+
 ## 2026-12-29: Dashboard
 
 **Kontekst:** Poslije prijave administrator je dolazio na praznu početnu stranicu. Prijava traži pregled rada sistema za odabrani period.

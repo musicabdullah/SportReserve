@@ -71,7 +71,7 @@ Requires Flutter 3.50 (stable). The frontend lives in `sportreserve.frontend/`:
 
 The API address is passed only at run or build time with `--dart-define=API_BASE_URL=...`. Without it the apps show a configuration error instead of starting.
 
-On Windows, building the apps requires **Developer Mode** (Settings → System → For developers), because Flutter links plugins with symlinks. The apps keep the session token in the platform secure storage, so a restarted app stays signed in until the token expires or is revoked.
+On Windows, building the apps requires **Developer Mode** (Settings → System → For developers), because Flutter links plugins with symlinks. The first desktop build also needs an internet connection: the `printing` plugin downloads the PDFium library used for the PDF report preview. The apps keep the session token in the platform secure storage, so a restarted app stays signed in until the token expires or is revoked.
 
 ```bash
 cd sportreserve.frontend/sportreserve_desktop
