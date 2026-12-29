@@ -10,12 +10,12 @@ import 'features/facilities/presentation/facility_list_page.dart';
 import 'features/reference_data/presentation/reference_data_page.dart';
 import 'features/reference_data/presentation/reference_definitions.dart';
 import 'features/reference_data/presentation/reference_list_page.dart';
+import 'features/reports/presentation/reports_page.dart';
 import 'features/reservations/presentation/reservation_list_page.dart';
 import 'features/schedule/presentation/schedule_blocks_page.dart';
 import 'features/users/presentation/user_list_page.dart';
 import 'shell/admin_shell.dart';
 import 'shell/navigation_items.dart';
-import 'shell/placeholder_page.dart';
 
 const String loginPath = '/login';
 
@@ -67,7 +67,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// Ekran stavke menija; stavke bez urađenog ekrana još vode na `PlaceholderPage`.
+/// Ekran stavke menija.
 /// [query] nosi predfiltriranje iz linka (rezervacije iz dijaloga blokade i s dashboarda).
 Widget _pageFor(NavigationItem item, Map<String, String> query) =>
     switch (item.path) {
@@ -80,5 +80,6 @@ Widget _pageFor(NavigationItem item, Map<String, String> query) =>
       citiesPath => ReferenceListPage(definition: citiesDefinition),
       sportsPath => ReferenceListPage(definition: sportsDefinition),
       referenceDataPath => const ReferenceDataPage(),
-      _ => PlaceholderPage(title: item.title),
+      reportsPath => const ReportsPage(),
+      _ => throw StateError('Stavka menija bez ekrana: ${item.path}'),
     };

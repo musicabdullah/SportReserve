@@ -19,6 +19,7 @@ const String usersPath = '/users';
 const String citiesPath = '/cities';
 const String sportsPath = '/sports';
 const String referenceDataPath = '/reference-data';
+const String reportsPath = '/reports';
 
 /// Lijevi meni po mockupu 02. Iz ove liste se grade i meni i rute.
 const List<NavigationItem> navigationItems = [
@@ -69,7 +70,7 @@ const List<NavigationItem> navigationItems = [
   NavigationItem(
     'Analiza',
     'Izvještaji',
-    '/reports',
+    reportsPath,
     Icons.picture_as_pdf_outlined,
   ),
 ];
