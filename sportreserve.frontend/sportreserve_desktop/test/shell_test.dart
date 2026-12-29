@@ -42,7 +42,7 @@ void main() {
 
     // Naslov u gornjoj traci i stavka u meniju.
     expect(find.text('Dashboard'), findsNWidgets(2));
-    expect(find.text('Dashboard: ekran je u izradi.'), findsOneWidget);
+    expect(find.text('Pregled sistema'), findsOneWidget);
   });
 
   testWidgets('klik na stavku otvara njenu stranicu i označava je', (

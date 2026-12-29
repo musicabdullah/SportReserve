@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
+import 'dashboard_fixtures.dart';
+
 class MemorySessionStorage implements SessionStorage {
   MemorySessionStorage([this.token]);
 
@@ -56,10 +58,12 @@ List<Override> authOverrides({
   clientAppProvider.overrideWithValue(ClientApp.desktop),
 ];
 
-/// Prijavljen administrator: sačuvan token i `/users/me` koji ga prihvata.
+/// Prijavljen administrator: sačuvan token, `/users/me` koji ga prihvata i podaci početnog ekrana.
 List<Override> loggedInOverrides() => authOverrides(
   storage: MemorySessionStorage(validToken()),
-  handler: (request) async => request.url.path == '/users/me'
-      ? jsonResponse(adminJson, 200)
-      : http.Response('', 204),
+  handler: (request) async => switch (request.url.path) {
+    '/users/me' => jsonResponse(adminJson, 200),
+    '/admin/dashboard' => jsonResponse(dashboardJson(), 200),
+    _ => http.Response('', 204),
+  },
 );

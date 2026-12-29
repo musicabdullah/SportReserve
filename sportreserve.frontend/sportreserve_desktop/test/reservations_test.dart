@@ -151,7 +151,7 @@ void main() {
     });
 
     testWidgets('neispravan link daje zadani filter', (tester) async {
-      await openPage(tester, {'courtId': '5', 'date': 'abc'});
+      await openPage(tester, {'courtId': '5', 'date': 'abc', 'id': 'abc'});
 
       final now = today();
       final query = lastListQuery();
