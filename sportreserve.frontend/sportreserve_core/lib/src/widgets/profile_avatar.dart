@@ -1,21 +1,31 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:sportreserve_core/sportreserve_core.dart';
+
+import '../theme/sr_colors.dart';
 
 /// Okrugla slika profila; bez slike (ili kad se ne može prikazati) stoje inicijali.
 class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({super.key, required this.user, required this.image});
+  const ProfileAvatar({
+    super.key,
+    required this.firstName,
+    required this.lastName,
+    required this.image,
+    this.size = 96,
+  });
 
-  static const double size = 96;
+  // Udio visine avatara koji zauzimaju inicijali.
+  static const double _initialsScale = 0.3;
 
-  final UserProfile user;
+  final String firstName;
+  final String lastName;
   final Uint8List? image;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final image = this.image;
-    final initials = _Initials(user);
+    final initials = _initials(context);
     return ClipOval(
       child: SizedBox.square(
         dimension: size,
@@ -31,27 +41,23 @@ class ProfileAvatar extends StatelessWidget {
       ),
     );
   }
-}
 
-class _Initials extends StatelessWidget {
-  const _Initials(this.user);
-
-  final UserProfile user;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _initials(BuildContext context) {
     final colors = context.srColors;
     final initials = [
-      user.firstName,
-      user.lastName,
+      firstName,
+      lastName,
     ].map((name) => name.trim().characters.take(1).toUpperCase()).join();
     return ColoredBox(
       color: colors.primary,
       child: Center(
         child: Text(
           initials,
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(color: colors.onPrimary, fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            color: colors.onPrimary,
+            fontSize: size * _initialsScale,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

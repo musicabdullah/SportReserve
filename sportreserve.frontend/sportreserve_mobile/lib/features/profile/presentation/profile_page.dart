@@ -8,7 +8,6 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 import '../../../route_paths.dart';
 import '../../reservations/data/my_reservations_changes.dart';
 import '../data/profile_api.dart';
-import 'profile_avatar.dart';
 
 /// Profil prijavljenog korisnika: slika, podaci, ulaz u izmjene i historiju, odjava.
 class ProfilePage extends ConsumerStatefulWidget {
@@ -148,7 +147,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Widget _buildHeader(UserProfile user) {
     return Column(
       children: [
-        ProfileAvatar(user: user, image: _image),
+        ProfileAvatar(
+          firstName: user.firstName,
+          lastName: user.lastName,
+          image: _image,
+        ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           user.fullName,

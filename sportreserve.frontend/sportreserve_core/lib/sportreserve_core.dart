@@ -35,5 +35,6 @@ export 'src/widgets/confirm_dialog.dart';
 export 'src/widgets/empty_state.dart';
 export 'src/widgets/error_state.dart';
 export 'src/widgets/price_text.dart';
+export 'src/widgets/profile_avatar.dart';
 export 'src/widgets/sr_logo.dart';
 export 'src/widgets/status_chip.dart';
