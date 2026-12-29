@@ -155,6 +155,7 @@ public sealed class AdminReservationAndActivityTests : IAsyncLifetime
         Assert.Equal([mine.Id], await AdminIdsAsync(new ReservationSearchObject { Fts = "mobile@" }));
         Assert.Equal([other.Id, mine.Id], await AdminIdsAsync(new ReservationSearchObject { Fts = "Test Korisnik" }));
         Assert.Equal([other.Id, mine.Id], await AdminIdsAsync(new ReservationSearchObject { CourtId = _test.Court.Id }));
+        Assert.Equal([mine.Id], await AdminIdsAsync(new ReservationSearchObject { UserId = _test.UserId }));
         Assert.Empty(await AdminIdsAsync(new ReservationSearchObject { SportsFacilityId = 999 }));
         Assert.Equal(
             [mine.Id],
