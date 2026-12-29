@@ -38,7 +38,8 @@ public static class ServicesRegistration
         services
             .AddScoped<IReservationService, ReservationService>()
             .AddScoped<IAdminReservationService, AdminReservationService>()
-            .AddScoped<IDashboardService, DashboardService>();
+            .AddScoped<IDashboardService, DashboardService>()
+            .AddScoped<IReportService, ReportService>();
 
     private static IServiceCollection AddReferenceServices(this IServiceCollection services) =>
         services

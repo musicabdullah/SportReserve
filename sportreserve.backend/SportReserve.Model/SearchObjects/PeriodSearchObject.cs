@@ -4,7 +4,7 @@ using SportReserve.Model.Constants;
 namespace SportReserve.Model.SearchObjects;
 
 // Period je po lokalnom datumu početka termina, obje granice uključene. Bez datuma važi tekući mjesec.
-public class DashboardSearchObject : IValidatableObject
+public class PeriodSearchObject : IValidatableObject
 {
     public DateOnly? DateFrom { get; set; }
     public DateOnly? DateTo { get; set; }
@@ -21,10 +21,10 @@ public class DashboardSearchObject : IValidatableObject
             {
                 yield return new ValidationResult("Datum \"do\" ne može biti prije datuma \"od\".", [nameof(DateTo)]);
             }
-            else if (to.DayNumber - from.DayNumber >= DashboardRules.MaxPeriodDays)
+            else if (to.DayNumber - from.DayNumber >= PeriodRules.MaxPeriodDays)
             {
                 yield return new ValidationResult(
-                    $"Period može imati najviše {DashboardRules.MaxPeriodDays} dana.", [nameof(DateTo)]);
+                    $"Period može imati najviše {PeriodRules.MaxPeriodDays} dana.", [nameof(DateTo)]);
             }
             else if (to == DateOnly.MaxValue)
             {

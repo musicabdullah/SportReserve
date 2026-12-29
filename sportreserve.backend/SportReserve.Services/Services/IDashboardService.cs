@@ -5,5 +5,5 @@ namespace SportReserve.Services.Services;
 
 public interface IDashboardService
 {
-    Task<DashboardResponse> GetAsync(DashboardSearchObject search, CancellationToken cancellationToken);
+    Task<DashboardResponse> GetAsync(PeriodSearchObject search, CancellationToken cancellationToken);
 }

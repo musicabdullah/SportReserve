@@ -148,7 +148,7 @@ public sealed class DashboardServiceTests : IAsyncLifetime
     {
         var today = ReservationTestContext.Today;
 
-        var dashboard = await _test.DashboardService().GetAsync(new DashboardSearchObject(), CancellationToken.None);
+        var dashboard = await _test.DashboardService().GetAsync(new PeriodSearchObject(), CancellationToken.None);
 
         Assert.Equal(new DateOnly(today.Year, today.Month, 1), dashboard.DateFrom);
         Assert.Equal(new DateOnly(today.Year, today.Month, DateTime.DaysInMonth(today.Year, today.Month)), dashboard.DateTo);
@@ -158,7 +158,7 @@ public sealed class DashboardServiceTests : IAsyncLifetime
         dashboard.ReservationsByDay.Single(day => day.Date == date).Count;
 
     private Task<DashboardResponse> GetAsync() =>
-        _test.DashboardService().GetAsync(new DashboardSearchObject { DateFrom = From, DateTo = To }, CancellationToken.None);
+        _test.DashboardService().GetAsync(new PeriodSearchObject { DateFrom = From, DateTo = To }, CancellationToken.None);
 
     private async Task<Reservation> AddAsync(
         string statusCode, DateOnly date, int hour, int? courtId = null, bool confirmed = true)

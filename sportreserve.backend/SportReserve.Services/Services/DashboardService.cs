@@ -17,11 +17,9 @@ public class DashboardService(SportReserveDbContext context, IOptions<Reservatio
     private IQueryable<Reservation> ConfirmedReservations =>
         context.Reservations.AsNoTracking().Where(reservation => reservation.ConfirmedAt != null);
 
-    public async Task<DashboardResponse> GetAsync(DashboardSearchObject search, CancellationToken cancellationToken)
+    public async Task<DashboardResponse> GetAsync(PeriodSearchObject search, CancellationToken cancellationToken)
     {
-        var (from, to) = GetPeriod(search);
-        var fromUtc = LocalDates.StartOfDayUtc(from, _timeZone);
-        var toUtc = LocalDates.StartOfDayUtc(to.AddDays(1), _timeZone);
+        var (from, to, fromUtc, toUtc) = LocalDates.GetPeriod(search, _timeZone);
         var inPeriod = ConfirmedReservations.Where(
             reservation => reservation.StartUtc >= fromUtc && reservation.StartUtc < toUtc);
 
@@ -83,27 +81,12 @@ public class DashboardService(SportReserveDbContext context, IOptions<Reservatio
             users?.Total ?? 0,
             users?.New ?? 0,
             total,
-            Percentage(starts.Sum(start => start.Cancelled), total),
+            Percentages.Of(starts.Sum(start => start.Cancelled), total),
             Enumerable.Range(0, to.DayNumber - from.DayNumber + 1)
                 .Select(from.AddDays)
                 .Select(date => new DailyReservationCountResponse(date, countByDay.GetValueOrDefault(date)))
                 .ToList(),
-            sports.Select(sport => new SportShareResponse(sport.Name, sport.Count, Percentage(sport.Count, total))).ToList(),
+            sports.Select(sport => new SportShareResponse(sport.Name, sport.Count, Percentages.Of(sport.Count, total))).ToList(),
             recent);
     }
-
-    private (DateOnly From, DateOnly To) GetPeriod(DashboardSearchObject search)
-    {
-        if (search is { DateFrom: { } from, DateTo: { } to })
-        {
-            return (from, to);
-        }
-
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, _timeZone));
-        var firstDay = new DateOnly(today.Year, today.Month, 1);
-        return (firstDay, firstDay.AddMonths(1).AddDays(-1));
-    }
-
-    private static decimal Percentage(int part, int total) =>
-        total == 0 ? 0 : Math.Round(100m * part / total, 1, MidpointRounding.AwayFromZero);
 }

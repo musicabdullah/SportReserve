@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
 import 'dashboard_fixtures.dart';
+import 'fake_backend.dart';
 
 class MemorySessionStorage implements SessionStorage {
   MemorySessionStorage([this.token]);
@@ -64,6 +65,8 @@ List<Override> loggedInOverrides() => authOverrides(
   handler: (request) async => switch (request.url.path) {
     '/users/me' => jsonResponse(adminJson, 200),
     '/admin/dashboard' => jsonResponse(dashboardJson(), 200),
+    // Liste i šifarnici ostalih ekrana, prazni.
+    _ when request.method == 'GET' => jsonResponse(pageJson([]), 200),
     _ => http.Response('', 204),
   },
 );
