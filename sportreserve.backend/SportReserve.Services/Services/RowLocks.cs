@@ -23,4 +23,12 @@ internal static class RowLocks
         context.Users
             .Where(user => user.Id == userId)
             .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.IsActive, user => user.IsActive), cancellationToken);
+
+    // Brojač rezervacija nema svoj red, pa se zaključava po nazivu do kraja transakcije. Uzima se zadnji, poslije
+    // terena i korisnika. SQLite u testovima ionako pušta samo jedan upis odjednom.
+    public static Task<int> LockReservationNumbersAsync(SportReserveDbContext context, CancellationToken cancellationToken) =>
+        context.Database.IsSqlServer()
+            ? context.Database.ExecuteSqlAsync(
+                $"EXEC sp_getapplock @Resource = 'ReservationNumber', @LockMode = 'Exclusive', @LockOwner = 'Transaction'", cancellationToken)
+            : Task.FromResult(0);
 }

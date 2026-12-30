@@ -25,7 +25,7 @@ public class AvailabilityService(SportReserveDbContext context, IOptions<Reserva
 
         var court = await context.Courts
             .AsNoTracking()
-            .Include(court => court.SportsFacility)
+            .Include(court => court.SportsFacility.City)
             .Include(court => court.Schedules)
             .FirstOrDefaultAsync(court => court.Id == courtId, cancellationToken)
             ?? throw new NotFoundException("Teren ne postoji.");

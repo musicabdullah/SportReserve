@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-30: Broj rezervacije i ostaci druge provjere
+
+**Kontekst:** Ponovio sam provjeru prema uputama. Ozbiljnih nedostataka više nema, ali je ostalo nekoliko sitnijih.
+**Danas urađeno:** Istovremene rezervacije na različitim terenima više ne uzimaju isti broj. Teren u neaktivnom gradu nema slobodnih termina i ne može se potvrditi. Testni podaci i mobilna aplikacija koriste ista pravila kao servis, umjesto da ih ponavljaju. Ažurirao sam testne pakete, a u README dodao zašto ostajem na .NET 10 i da uređaj mora biti u zoni Europe/Sarajevo.
+**Problemi:** Kad je osam korisnika istovremeno rezervisalo osam različitih terena, 71 od 200 zahtjeva je odbijen iako je termin bio slobodan. Tri ponovna pokušaja nisu bila dovoljna.
+**Rješenje/odluke:** Prije čitanja zadnjeg broja transakcija zaključa brojač (`sp_getapplock`), pa sljedeći zahtjev kratko sačeka. Isto mjerenje poslije toga nema nijedan odbijen zahtjev. Tako nije trebala migracija, a brojevi i dalje idu redom po godini.
+**Sljedeće:** Ručni prolazak kroz obje aplikacije.
+
 ## 2026-12-30: Worker, konfiguracija i dokumentacija
 
 **Kontekst:** Zadnji dio ispravki poslije provjere prema uputama: Worker ne smije tiho prestati raditi, a podešavanja moraju biti u `.env`.

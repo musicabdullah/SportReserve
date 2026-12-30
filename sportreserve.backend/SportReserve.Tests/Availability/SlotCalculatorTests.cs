@@ -169,13 +169,15 @@ public class SlotCalculatorTests
     }
 
     [Theory]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    public void InactiveCourtOrFacility_HasNoSlots(bool courtActive, bool facilityActive)
+    [InlineData(false, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    public void InactiveCourtFacilityOrCity_HasNoSlots(bool courtActive, bool facilityActive, bool cityActive)
     {
         var court = Court(60, ("08:00", "12:00"));
         court.IsActive = courtActive;
         court.SportsFacility.IsActive = facilityActive;
+        court.SportsFacility.City.IsActive = cityActive;
 
         var slots = SlotCalculator.GetSlots(court, Date, [], [], Sarajevo, DayBefore);
 
@@ -232,7 +234,7 @@ public class SlotCalculatorTests
     {
         SlotDurationMinutes = duration,
         Price = 40m,
-        SportsFacility = new SportsFacility(),
+        SportsFacility = new SportsFacility { City = new City() },
         Schedules = intervals
             .Select(interval => new CourtSchedule
             {

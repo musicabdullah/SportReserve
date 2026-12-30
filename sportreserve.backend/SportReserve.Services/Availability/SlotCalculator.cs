@@ -51,7 +51,7 @@ public static class SlotCalculator
         TimeZoneInfo timeZone,
         DateTime nowUtc)
     {
-        if (!court.IsActive || !court.SportsFacility.IsActive)
+        if (!court.IsActive || !court.SportsFacility.IsActive || !court.SportsFacility.City.IsActive)
         {
             return [];
         }

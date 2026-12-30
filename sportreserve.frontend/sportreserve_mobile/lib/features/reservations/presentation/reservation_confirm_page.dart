@@ -249,7 +249,7 @@ class _ReservationConfirmPageState extends ConsumerState<ReservationConfirmPage>
             onChanged: clearServerError,
           ),
           const SizedBox(height: AppSpacing.lg),
-          const _RulesCard(),
+          _RulesCard(reservation: _reservation),
           FormErrorText(apiError?.message),
           const SizedBox(height: AppSpacing.lg),
           SubmitButton(
@@ -319,11 +319,16 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _RulesCard extends StatelessWidget {
-  const _RulesCard();
+  const _RulesCard({required this.reservation});
+
+  final ReservationDetails reservation;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.srColors;
+    final deadlineHours = reservation.startUtc
+        .difference(reservation.cancellationDeadlineUtc)
+        .inHours;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.warningContainer,
@@ -333,15 +338,15 @@ class _RulesCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Text.rich(
-          const TextSpan(
+          TextSpan(
             children: [
-              TextSpan(
+              const TextSpan(
                 text: 'Pravila: ',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               TextSpan(
                 text:
-                    'rezervaciju je moguće otkazati najkasnije 2 sata prije '
+                    'rezervaciju je moguće otkazati najkasnije $deadlineHours h prije '
                     'početka termina. Navedena cijena je informativna – '
                     'aplikacija ne obrađuje plaćanje.',
               ),

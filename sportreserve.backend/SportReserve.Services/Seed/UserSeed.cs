@@ -1,3 +1,4 @@
+using SportReserve.Model.Constants;
 using SportReserve.Services.Database;
 using SportReserve.Services.Database.Entities;
 using SportReserve.Services.Security;
@@ -9,7 +10,7 @@ internal sealed class UserSeed
     private const int DeactivatedDaysAgo = 6;
     private const string Password = "test";
     private const string ImageContentType = "image/png";
-    private static readonly TimeSpan ResetCodeLifetime = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan ResetCodeLifetime = TimeSpan.FromMinutes(PasswordResetRules.CodeValidMinutes);
     private static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(1);
 
     private readonly DateTime _nowUtc;

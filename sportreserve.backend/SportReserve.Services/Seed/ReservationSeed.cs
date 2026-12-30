@@ -12,13 +12,12 @@ internal sealed class ReservationSeed
 {
     private const int HistoryDays = 180;
     private const int UpcomingDays = 14;
-    private const int MaxUpcomingPerUser = 3;
     private const int MinReservations = 250;
     private const int FacilityViewCount = 170;
     private const int NoShowCount = 3;
     private const int FailedEmailCount = 3;
     private const int MaxEmailAttempts = 5;
-    private static readonly TimeSpan CancellationDeadline = TimeSpan.FromHours(2);
+    private static readonly TimeSpan CancellationDeadline = TimeSpan.FromHours(ReservationRules.CancellationDeadlineHours);
 
     private static readonly string[] Notes =
     [
@@ -296,7 +295,7 @@ internal sealed class ReservationSeed
         var upcomingCount = _reservations.Count(reservation =>
             reservation.User == user && reservation.HoldsSlot && reservation.StartUtc > _nowUtc);
 
-        return upcomingCount < MaxUpcomingPerUser && !_bookedDays.Contains((user, slot.Date));
+        return upcomingCount < ReservationRules.MaxUpcomingReservations && !_bookedDays.Contains((user, slot.Date));
     }
 
     private Reservation CreatePending(User user, Slot slot, DateTime createdAt)
