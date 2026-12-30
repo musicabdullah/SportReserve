@@ -1,6 +1,9 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.IdentityModel.JsonWebTokens;
 using SportReserve.API.Middleware;
 using SportReserve.Model.Exceptions;
 using SportReserve.Model.Responses;
@@ -119,6 +122,50 @@ public class ExceptionMiddlewareTests
         var context = await InvokeThrowing(new OperationCanceledException());
 
         Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Exception_IsLoggedWithUserAndQueryString(bool isUnexpected)
+    {
+        var context = CreateContext();
+        context.Request.Path = "/reservations";
+        context.Request.QueryString = new QueryString("?page=2&statusId=1");
+        context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, "42")], "test"));
+
+        var entry = await InvokeAndReadLog(context, isUnexpected ? new InvalidOperationException("greška") : new ConflictException("Zauzeto."));
+
+        Assert.Equal(isUnexpected ? LogLevel.Error : LogLevel.Warning, entry.Level);
+        Assert.Contains("UserId 42", entry.Message);
+        Assert.Contains("/reservations?page=2&statusId=1", entry.Message);
+    }
+
+    [Fact]
+    public async Task AnonymousRequestWithException_IsLoggedWithoutUser()
+    {
+        var entry = await InvokeAndReadLog(CreateContext(), new InvalidOperationException("greška"));
+
+        Assert.Contains("UserId (null)", entry.Message);
+    }
+
+    private static async Task<(LogLevel Level, string Message)> InvokeAndReadLog(HttpContext context, Exception exception)
+    {
+        var logger = new ListLogger();
+        await new ExceptionMiddleware(_ => throw exception, logger).InvokeAsync(context);
+        return Assert.Single(logger.Entries);
+    }
+
+    private sealed class ListLogger : ILogger<ExceptionMiddleware>
+    {
+        public List<(LogLevel Level, string Message)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Entries.Add((logLevel, formatter(state, exception)));
     }
 
     private static DefaultHttpContext CreateContext()
