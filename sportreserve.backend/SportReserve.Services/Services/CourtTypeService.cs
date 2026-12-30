@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Requests;
@@ -14,6 +15,9 @@ public class CourtTypeService(SportReserveDbContext context, IMapper mapper, Ref
     protected override string NotFoundMessage => "Tip terena ne postoji.";
 
     protected override string Label => "Tip terena";
+
+    protected override Expression<Func<CourtType, bool>> InUse => type =>
+        Context.Courts.Any(court => court.CourtTypeId == type.Id);
 
     protected override async Task BeforeDeleteAsync(CourtType entity, CancellationToken cancellationToken) =>
         ThrowIfInUse(

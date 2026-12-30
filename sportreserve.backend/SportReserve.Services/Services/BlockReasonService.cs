@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Requests;
@@ -14,6 +15,9 @@ public class BlockReasonService(SportReserveDbContext context, IMapper mapper, R
     protected override string NotFoundMessage => "Razlog blokade ne postoji.";
 
     protected override string Label => "Razlog blokade";
+
+    protected override Expression<Func<BlockReason, bool>> InUse => reason =>
+        Context.CourtBlocks.Any(block => block.BlockReasonId == reason.Id);
 
     protected override async Task BeforeDeleteAsync(BlockReason entity, CancellationToken cancellationToken) =>
         ThrowIfInUse(

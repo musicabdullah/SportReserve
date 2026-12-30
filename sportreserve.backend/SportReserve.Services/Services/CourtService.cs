@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Constants;
@@ -14,6 +15,10 @@ public class CourtService(SportReserveDbContext context, IMapper mapper)
     : BaseCRUDService<CourtResponse, CourtSearchObject, Court, CourtInsertRequest, CourtUpdateRequest>(context, mapper)
 {
     protected override string NotFoundMessage => "Teren ne postoji.";
+
+    protected override Expression<Func<Court, bool>> InUse => court =>
+        Context.Reservations.Any(reservation => reservation.CourtId == court.Id)
+        || Context.CourtBlocks.Any(block => block.CourtId == court.Id);
 
     // Potvrda rezervacije i izmjena rasporeda zaključavaju isti red terena, pa ne mogu proći između provjere i upisa.
     public override async Task<CourtResponse> UpdateAsync(int id, CourtUpdateRequest request, CancellationToken cancellationToken)

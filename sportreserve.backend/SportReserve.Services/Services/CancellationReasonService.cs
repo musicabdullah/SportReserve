@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Requests;
@@ -14,6 +15,9 @@ public class CancellationReasonService(SportReserveDbContext context, IMapper ma
     protected override string NotFoundMessage => "Razlog otkazivanja ne postoji.";
 
     protected override string Label => "Razlog otkazivanja";
+
+    protected override Expression<Func<CancellationReason, bool>> InUse => reason =>
+        Context.ReservationStatusHistory.Any(history => history.CancellationReasonId == reason.Id);
 
     protected override async Task BeforeDeleteAsync(CancellationReason entity, CancellationToken cancellationToken) =>
         ThrowIfInUse(

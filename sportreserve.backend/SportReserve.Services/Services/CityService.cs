@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Requests;
@@ -14,6 +15,10 @@ public class CityService(SportReserveDbContext context, IMapper mapper, Referenc
     protected override string NotFoundMessage => "Grad ne postoji.";
 
     protected override string Label => "Grad";
+
+    protected override Expression<Func<City, bool>> InUse => city =>
+        Context.SportsFacilities.Any(facility => facility.CityId == city.Id)
+        || Context.Users.Any(user => user.CityId == city.Id);
 
     protected override async Task BeforeDeleteAsync(City entity, CancellationToken cancellationToken) =>
         ThrowIfInUse(

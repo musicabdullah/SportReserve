@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Constants;
@@ -19,6 +20,10 @@ public class ReservationStatusService(SportReserveDbContext context, IMapper map
     protected override string NotFoundMessage => "Status rezervacije ne postoji.";
 
     protected override string Label => "Status";
+
+    protected override Expression<Func<ReservationStatus, bool>> InUse => status =>
+        Context.Reservations.Any(reservation => reservation.ReservationStatusId == status.Id)
+        || Context.ReservationStatusHistory.Any(history => history.OldStatusId == status.Id || history.NewStatusId == status.Id);
 
     protected override async Task BeforeUpdateAsync(
         ReservationStatus entity, ReservationStatusRequest request, CancellationToken cancellationToken)

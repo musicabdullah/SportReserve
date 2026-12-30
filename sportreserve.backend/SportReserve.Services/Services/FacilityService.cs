@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Constants;
@@ -14,6 +15,9 @@ public class FacilityService(SportReserveDbContext context, IMapper mapper)
     : BaseCRUDService<FacilityResponse, FacilitySearchObject, SportsFacility, FacilityRequest, FacilityRequest>(context, mapper)
 {
     protected override string NotFoundMessage => "Objekat ne postoji.";
+
+    protected override Expression<Func<SportsFacility, bool>> InUse => facility =>
+        Context.Courts.Any(court => court.SportsFacilityId == facility.Id);
 
     // Potvrda rezervacije zaključava red terena, pa ne može proći između provjere rezervacija i deaktivacije objekta.
     public override async Task<FacilityResponse> UpdateAsync(int id, FacilityRequest request, CancellationToken cancellationToken)

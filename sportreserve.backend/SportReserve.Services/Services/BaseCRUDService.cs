@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Exceptions;
@@ -15,6 +16,9 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
     where TInsert : class
     where TUpdate : class
 {
+    // Zapisi koje brisanje odbija jer se koriste (isti uslov provjerava BeforeDeleteAsync). Bez uslova se zapis ne koristi nigdje.
+    protected virtual Expression<Func<TEntity, bool>> InUse => _ => false;
+
     public virtual async Task<TModel> InsertAsync(TInsert request, CancellationToken cancellationToken)
     {
         var entity = Mapper.Map<TEntity>(request);
@@ -49,6 +53,14 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         await SaveAsync(cancellationToken);
         OnChanged();
     }
+
+    // Lista po ovome unaprijed onemogući brisanje. Nije polje u DTO-u, jer se šifarnici keširaju, a upotreba se mijenja mimo njih.
+    public async Task<IReadOnlyList<int>> GetUsedIdsAsync(UsedIdsSearchObject search, CancellationToken cancellationToken) =>
+        await Context.Set<TEntity>()
+            .Where(entity => search.Ids.Contains(entity.Id))
+            .Where(InUse)
+            .Select(entity => entity.Id)
+            .ToListAsync(cancellationToken);
 
     protected virtual Task BeforeInsertAsync(TEntity entity, TInsert request, CancellationToken cancellationToken) =>
         Task.CompletedTask;
