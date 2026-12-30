@@ -12,7 +12,7 @@ using SportReserve.Services.Database.Entities;
 
 namespace SportReserve.Services.Services;
 
-// PR-9: blokada ne ide preko aktivne rezervacije. Datum i vrijeme blokade su lokalni, rezervacije su u UTC.
+// Blokada ne ide preko aktivne rezervacije. Datum i vrijeme blokade su lokalni, rezervacije su u UTC.
 public class CourtBlockService(SportReserveDbContext context, IMapper mapper, IOptions<ReservationOptions> options)
     : BaseCRUDService<CourtBlockResponse, CourtBlockSearchObject, CourtBlock, CourtBlockRequest, CourtBlockRequest>(context, mapper)
 {

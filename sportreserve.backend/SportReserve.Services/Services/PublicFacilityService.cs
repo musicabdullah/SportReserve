@@ -82,7 +82,7 @@ public class PublicFacilityService(SportReserveDbContext context, ICurrentUserSe
         return details;
     }
 
-    // Signal za preporuke (O6). Dva istovremena otvaranja mogu upisati dva pregleda, što je za signal prihvatljivo.
+    // Signal za preporuke. Dva istovremena otvaranja mogu upisati dva pregleda, što je za signal prihvatljivo.
     private async Task RecordViewAsync(int facilityId, CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;

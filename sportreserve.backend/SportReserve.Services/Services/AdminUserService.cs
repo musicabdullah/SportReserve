@@ -102,7 +102,7 @@ public class AdminUserService(
     }
 
     // Uslovna izmjena računa ujedno zaključava red korisnika do kraja transakcije: zadržavanje, potvrda i otkazivanje
-    // istog korisnika čekaju, a druga istovremena deaktivacija ne mijenja nijedan red (PR-10).
+    // istog korisnika čekaju, a druga istovremena deaktivacija ne mijenja nijedan red.
     public async Task<UserDetailsResponse> DeactivateAsync(int id, CancellationToken cancellationToken)
     {
         var adminId = currentUser.UserId;

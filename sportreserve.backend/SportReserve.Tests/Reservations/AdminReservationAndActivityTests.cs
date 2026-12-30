@@ -202,7 +202,7 @@ public sealed class AdminReservationAndActivityTests : IAsyncLifetime
         var abandoned = await service.HoldAsync(Hold(Today.AddDays(4), 10), CancellationToken.None);
         await service.CancelAsync(abandoned.Id, new ReservationCancelRequest(), CancellationToken.None);
 
-        // Završena (Worker, task 19): prelaz u Completed s akterom sistem.
+        // Završena (Worker): prelaz u Completed s akterom sistem.
         await using (var context = _test.Fresh())
         {
             await context.Reservations.Where(reservation => reservation.Id == kept.Id)

@@ -117,7 +117,7 @@ public class CourtService(SportReserveDbContext context, IMapper mapper)
     protected override Task<CourtResponse> MapResultAsync(Court entity, CancellationToken cancellationToken) =>
         GetByIdAsync(entity.Id, cancellationToken);
 
-    // PR-9: interval rasporeda mora imati mjesta bar za jedan termin i poslije produženja termina.
+    // Interval rasporeda mora imati mjesta bar za jedan termin i poslije produženja termina.
     private async Task AddShortIntervalErrorAsync(
         Dictionary<string, string[]> errors, int courtId, int slotDuration, CancellationToken cancellationToken)
     {

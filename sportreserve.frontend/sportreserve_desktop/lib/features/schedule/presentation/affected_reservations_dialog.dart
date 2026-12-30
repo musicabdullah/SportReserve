@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
-/// Blokada odbijena zbog aktivnih rezervacija (409, PR-9): poruka backenda i lista rezervacija.
+/// Blokada odbijena zbog aktivnih rezervacija (409): poruka backenda i lista rezervacija.
 ///
 /// Vraća `true` kad admin izabere "Otvori rezervacije", da ih otkaže pa ponovo sačuva blokadu.
 Future<bool> showAffectedReservationsDialog(

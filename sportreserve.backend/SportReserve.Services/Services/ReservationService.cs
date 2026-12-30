@@ -65,7 +65,7 @@ public class ReservationService(
             }
             catch (DbUpdateException exception) when (DbErrors.IsUniqueViolation(exception, SlotColumn))
             {
-                // Zadnja linija odbrane (PR-2): provjera termina je prošla, a indeks termina je ipak odbio upis.
+                // Zadnja linija odbrane: provjera termina je prošla, a indeks termina je ipak odbio upis.
                 throw new ConflictException(SlotTakenMessage);
             }
             catch (DbUpdateException exception) when (DbErrors.IsUniqueViolation(exception, NumberColumn))
@@ -226,7 +226,7 @@ public class ReservationService(
     }
 
     // Termin se provjerava tek kad su redovi terena i korisnika zaključani: tako ni blokada ni drugi zahtjev istog
-    // korisnika (PR-3, jedna rezervacija na čekanju) ne mogu proći između provjere i upisa.
+    // korisnika (broj predstojećih, jedna rezervacija na čekanju) ne mogu proći između provjere i upisa.
     private async Task<ReservationDetailsResponse> TryHoldAsync(int courtId, DateTime startUtc, CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;

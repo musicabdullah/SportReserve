@@ -18,10 +18,12 @@ The first start downloads the images and can take a few minutes. When `sqlserver
 |---|---|---|
 | API | http://localhost:5080 | Swagger at `/swagger` (Development only) |
 | SQL Server | `localhost,1433` | database `230183`, user `sa`, password `SQL_SA_PASSWORD` from `.env` |
-| RabbitMQ | `localhost:5672`, UI http://localhost:15672 | user and password `RABBITMQ_USER` / `RABBITMQ_PASSWORD` from `.env` |
-| Mailpit | SMTP `localhost:1025`, UI http://localhost:8025 | every email the system sends ends up here |
+| RabbitMQ | `localhost:5672`, UI http://localhost:15672 | user and password `RABBITMQ_USER` / `RABBITMQ_PASSWORD` from `.env`; UI port `RABBITMQ_UI_PORT` |
+| Mailpit | SMTP `localhost:1025`, UI http://localhost:8025 | every email the system sends ends up here; UI port `MAILPIT_UI_PORT` |
 
 On startup the API creates the database, applies migrations and, if the database has no users yet, fills it with test data. Both the API and the Worker connect to RabbitMQ and declare the queues, and the Worker then sends the emails requested by the API. The API and the Worker retry for about 50 seconds while the database or the broker is still starting.
+
+If the API or the Worker stops because of an error, Docker starts it again (`restart: unless-stopped`). A lost connection to RabbitMQ is restored automatically. If the Worker stops receiving messages while the connection is still open, for example because the queue was deleted, it logs the reason and exits, and after the restart it declares the queue and listens again.
 
 ```bash
 docker compose logs -f api worker   # follow the logs
@@ -43,7 +45,9 @@ All configuration comes from environment variables. Create a local `.env` file i
 cp .env.example .env
 ```
 
-The development values in `.env.example` work without changes. In the `Development` environment the API and the Worker load `.env` automatically; variables that are already set in the environment take precedence. If a required variable is missing or invalid, the service logs every such variable by name and exits with code 1.
+The development values in `.env.example` work without changes. In the `Development` environment the API and the Worker load `.env` automatically; variables that are already set in the environment take precedence. If a required variable is missing or invalid, the service logs every such variable by name and exits with code 1; in Docker it then keeps restarting until `.env` is corrected, so check `docker compose logs api worker`.
+
+Inside Docker the services reach each other by service name, so Compose sets `DB_HOST` and `RABBITMQ_HOST` itself. The Worker in Docker sends email through `DOCKER_SMTP_HOST` and `DOCKER_SMTP_PORT` (Mailpit by default), while `SMTP_HOST` and `SMTP_PORT` apply when the Worker runs outside Docker. `SMTP_PORT` is also the port on which Mailpit is available on the host.
 
 ### Backend
 
@@ -121,7 +125,7 @@ Double booking is not possible: the slot is checked inside a transaction that fi
 
 ## Recommendations
 
-The home screen of the mobile app shows "Preporučeno za tebe": up to five facilities, each with one or two reasons. `GET /recommendations` (role `Korisnik`) scores every active facility by the sports, cities and prices of the user's reservations, the facilities they recently viewed and overall popularity, and lowers the score of facilities they already use often. A new user first gets the facilities in their city, ordered by popularity, and then popular ones elsewhere. The signals, weights and a worked example are in [docs/recommender-dokumentacija.md](docs/recommender-dokumentacija.md) (in Bosnian).
+The home screen of the mobile app shows "Preporučeno za tebe": up to five facilities, each with one or two reasons. `GET /recommendations` (role `Korisnik`) scores every active facility by the sports, cities and prices of the user's reservations, the facilities they recently viewed and overall popularity, and lowers the score of facilities they already use often. Registration does not ask for a city, so a new user first gets the most popular facilities. Once they add a city to their profile, the facilities in that city come first, ordered by popularity, and then popular ones elsewhere. The signals, weights and a worked example are in [docs/recommender-dokumentacija.md](docs/recommender-dokumentacija.md) (in Bosnian).
 
 ## Credentials
 

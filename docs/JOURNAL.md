@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-30: Worker, konfiguracija i dokumentacija
+
+**Kontekst:** Zadnji dio ispravki poslije provjere prema uputama: Worker ne smije tiho prestati raditi, a podešavanja moraju biti u `.env`.
+**Danas urađeno:** SMTP server za Docker i portovi za RabbitMQ i Mailpit stranice sada su u `.env`. Prekid i oporavak veze s RabbitMQ-om vide se u logu. API i Worker se poslije pada sami ponovo pokreću. Uz svaku grešku API zapiše i korisnika i parametre iz adrese. Ažurirao sam Mapster i MailKit, a README i dokumentacija preporuka sada tačno kažu odakle dolazi grad korisnika.
+**Problemi:** Kad se red `email` obriše dok je veza ispravna, Worker je ostajao upaljen, a emailovi nisu stizali. Biblioteka isti događaj javlja i kad se prekine cijela veza, a tada se Worker ne smije ugasiti jer se veza sama oporavi.
+**Rješenje/odluke:** Worker se gasi samo ako prestane slušati dok veza radi: zapiše razlog, a Docker ga ponovo pokrene i on ponovo napravi red. Provjerio sam oba slučaja, restart RabbitMQ-a i obrisan red, i poslije oba je email stigao.
+**Sljedeće:** Ponovljena provjera prema uputama i ručni prolazak kroz obje aplikacije.
+
 ## 2026-12-30: Povratak, brisanje i sitnice u aplikacijama
 
 **Kontekst:** Upute traže dugme "Back" i onemogućenu akciju s objašnjenjem kad brisanje nije moguće. Desktop nije imao prvo, a drugo je imao samo na objektima.

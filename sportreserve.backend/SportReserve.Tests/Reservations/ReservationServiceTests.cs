@@ -252,7 +252,7 @@ public sealed class ReservationServiceTests : IAsyncLifetime
             new ReservationHoldRequest { CourtId = 999, StartUtc = LocalToUtc(Tomorrow, 10) }, CancellationToken.None));
 
     // Utrka koju provjera ne vidi: drugi zahtjev upiše isti termin između provjere i upisa. Unique indeks nad
-    // HoldsSlot odbija drugi upis, a servis to vraća kao 409 (PR-2).
+    // HoldsSlot odbija drugi upis, a servis to vraća kao 409.
     [Fact]
     public async Task Hold_SlotTakenBetweenCheckAndInsert_IsConflictFromUniqueIndex()
     {

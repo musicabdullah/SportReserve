@@ -25,7 +25,7 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     ports:
       - "${RABBITMQ_PORT}:5672"
-      - "15672:15672"
+      - "${RABBITMQ_UI_PORT}:15672"
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -37,12 +37,13 @@ services:
     image: axllent/mailpit:v1.35.1
     ports:
       - "${SMTP_PORT}:1025"
-      - "8025:8025"
+      - "${MAILPIT_UI_PORT}:8025"
 
   api:
     build:
       context: ./sportreserve.backend
       dockerfile: SportReserve.API/Dockerfile
+    restart: unless-stopped
     env_file: .env
     environment:
       DB_HOST: sqlserver
@@ -68,6 +69,7 @@ services:
     build:
       context: ./sportreserve.backend
       dockerfile: SportReserve.Worker/Dockerfile
+    restart: unless-stopped
     env_file: .env
     environment:
       DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
@@ -75,8 +77,8 @@ services:
       DB_PORT: "1433"
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: "5672"
-      SMTP_HOST: mailpit
-      SMTP_PORT: "1025"
+      SMTP_HOST: ${DOCKER_SMTP_HOST}
+      SMTP_PORT: ${DOCKER_SMTP_PORT}
     depends_on:
       rabbitmq:
         condition: service_healthy

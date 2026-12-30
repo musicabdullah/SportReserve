@@ -6,7 +6,7 @@ using SportReserve.Services.Database.Entities;
 
 namespace SportReserve.Services.Availability;
 
-// Pravilo dostupnosti termina (PR-1) na jednom mjestu. Ne čita bazu ni sat, pa se testira bez baze.
+// Pravilo dostupnosti termina na jednom mjestu. Ne čita bazu ni sat, pa se testira bez baze.
 public static class SlotCalculator
 {
     public static IReadOnlyList<SlotTime> GetSlotTimes(
