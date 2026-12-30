@@ -100,7 +100,7 @@ public class ReservationService(
             statuses[ReservationStatusCodes.Confirmed],
             new StatusChange(StatusChangeActor.User, userId),
             DateTime.UtcNow);
-        await SaveAsync(cancellationToken);
+        await context.SaveReservationsAsync(cancellationToken);
         await transaction.CommitAsync(CancellationToken.None);
 
         logger.LogInformation("Korisnik {UserId} je potvrdio rezervaciju {ReservationId}.", userId, reservation.Id);
@@ -135,7 +135,7 @@ public class ReservationService(
             statuses[ReservationStatusCodes.Cancelled],
             new StatusChange(StatusChangeActor.User, userId, request.CancellationReasonId),
             DateTime.UtcNow);
-        await SaveAsync(cancellationToken);
+        await context.SaveReservationsAsync(cancellationToken);
         await transaction.CommitAsync(CancellationToken.None);
 
         logger.LogInformation("Korisnik {UserId} je otkazao rezervaciju {ReservationId}.", userId, reservation.Id);
@@ -202,12 +202,27 @@ public class ReservationService(
     public async Task<ReservationDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;
-        return await context.Reservations
+        var details = await context.Reservations
             .AsNoTracking()
             .Where(reservation => reservation.Id == id && reservation.UserId == userId)
             .Select(ReservationProjections.Details)
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(NotFoundMessage);
+
+        // Korisnik vidi da je rezervaciju promijenio administrator, ali ne i njegovo ime.
+        return details with
+        {
+            History = details.History
+                .Select(entry => entry.Actor == StatusChangeActor.Admin ? entry with { ChangedByName = null } : entry)
+                .ToList(),
+        };
+    }
+
+    // Termin se ne može potvrditi kad počne, pa ni rok potvrde ne ide preko početka.
+    public static DateTime GetHoldDeadline(DateTime nowUtc, DateTime startUtc, int holdMinutes)
+    {
+        var deadline = nowUtc.AddMinutes(holdMinutes);
+        return deadline < startUtc ? deadline : startUtc;
     }
 
     // Termin se provjerava tek kad su redovi terena i korisnika zaključani: tako ni blokada ni drugi zahtjev istog
@@ -255,7 +270,7 @@ public class ReservationService(
             StartUtc = slot.StartUtc,
             EndUtc = slot.EndUtc,
             Price = slot.Price,
-            HoldExpiresUtc = nowUtc.AddMinutes(options.Value.HoldMinutes),
+            HoldExpiresUtc = GetHoldDeadline(nowUtc, slot.StartUtc, options.Value.HoldMinutes),
         };
         ReservationStateMachine.Hold(reservation, statuses[ReservationStatusCodes.Pending], userId, nowUtc);
         context.Reservations.Add(reservation);
@@ -312,19 +327,6 @@ public class ReservationService(
             .Include(reservation => reservation.ReservationStatus)
             .FirstOrDefaultAsync(reservation => reservation.Id == id && reservation.UserId == userId, cancellationToken)
             ?? throw new NotFoundException(NotFoundMessage);
-    }
-
-    // RowVersion odbija izmjenu ako je rezervaciju u međuvremenu promijenio neko drugi (npr. istek u Workeru).
-    private async Task SaveAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new ConflictException(ChangedMessage);
-        }
     }
 
     private Task PublishAsync(EmailType type, int userId, int reservationId) =>

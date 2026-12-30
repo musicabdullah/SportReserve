@@ -38,7 +38,7 @@ public class PasswordResetService(
 
         // Istovremeni zahtjevi za isti račun čekaju jedan drugog, pa drugi vidi kod koji je prvi upisao.
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        await LockUserAsync(userId.Value, cancellationToken);
+        await RowLocks.LockUserAsync(context, userId.Value, cancellationToken);
 
         // Gledaju se i potrošeni kodovi: inače bi se poslije 5 pogrešnih pokušaja odmah dobilo novih 5.
         var now = DateTime.UtcNow;
@@ -117,12 +117,6 @@ public class PasswordResetService(
         await transaction.CommitAsync(CancellationToken.None);
         logger.LogInformation("Korisnik {UserId} je resetovao lozinku.", resetCode.UserId);
     }
-
-    // UPDATE koji ništa ne mijenja, ali SQL Server zaključa red korisnika do kraja transakcije.
-    private Task<int> LockUserAsync(int userId, CancellationToken cancellationToken) =>
-        context.Users
-            .Where(user => user.Id == userId)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.IsActive, user => user.IsActive), cancellationToken);
 
     // Uslov i izmjena su jedna SQL naredba, pa istovremeni zahtjevi ne mogu dobiti više pokušaja od dozvoljenih.
     // ExecuteUpdate ne prolazi kroz AuditInterceptor, zato se ModifiedAt ovdje postavlja ručno.

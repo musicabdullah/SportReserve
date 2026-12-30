@@ -50,6 +50,53 @@ public sealed class ReservationServiceTests : IAsyncLifetime
         Assert.Empty(_test.Publisher.Messages);
     }
 
+    // Isto pravilo koje koristi HoldAsync; termin koji počinje za par minuta se u testu ne može zadati kroz raspored.
+    [Theory]
+    [InlineData(5, 5)]
+    [InlineData(10, 10)]
+    [InlineData(60, 10)]
+    public void HoldDeadline_IsNeverAfterStart(int minutesToStart, int expectedMinutes)
+    {
+        var now = new DateTime(2026, 12, 23, 12, 0, 0, DateTimeKind.Utc);
+
+        Assert.Equal(now.AddMinutes(expectedMinutes), ReservationService.GetHoldDeadline(now, now.AddMinutes(minutesToStart), holdMinutes: 10));
+    }
+
+    [Fact]
+    public async Task Confirm_StartedSlot_IsConflictAndStaysPending()
+    {
+        var started = await _test.AddReservationAsync(
+            _test.UserId, ReservationStatusCodes.Pending, DateTime.UtcNow.AddMinutes(-4), confirmed: false,
+            holdExpiresUtc: DateTime.UtcNow.AddMinutes(1));
+
+        var exception = await Assert.ThrowsAsync<ConflictException>(
+            () => _service.ConfirmAsync(started.Id, new ReservationConfirmRequest(), CancellationToken.None));
+
+        Assert.Equal("Termin je već počeo. Izaberite drugi termin.", exception.Message);
+        Assert.Empty(_test.Publisher.Messages);
+        await using var context = _test.Fresh();
+        Assert.Null((await context.Reservations.SingleAsync()).ConfirmedAt);
+    }
+
+    [Fact]
+    public async Task Details_HideAdministratorNameFromUserButNotFromAdministrator()
+    {
+        var hold = await HoldAsync(Tomorrow, 10);
+        await _service.ConfirmAsync(hold.Id, new ReservationConfirmRequest(), CancellationToken.None);
+        _test.CurrentUser.UserId = _test.AdminId;
+        await _test.AdminService().CancelAsync(
+            hold.Id, new AdminReservationCancelRequest { CancellationReasonId = _test.Reason.Id }, CancellationToken.None);
+        var forAdmin = await _test.AdminService().GetByIdAsync(hold.Id, CancellationToken.None);
+        _test.CurrentUser.UserId = _test.UserId;
+
+        var forUser = await _service.GetByIdAsync(hold.Id, CancellationToken.None);
+
+        Assert.Equal(["Test Korisnik", "Test Korisnik", "Test Korisnik"], forAdmin.History.Select(entry => entry.ChangedByName));
+        Assert.Equal(["Test Korisnik", "Test Korisnik", null], forUser.History.Select(entry => entry.ChangedByName));
+        Assert.Equal(StatusChangeActor.Admin, forUser.History[2].Actor);
+        Assert.Equal("Kvar na terenu", forUser.History[2].Reason);
+    }
+
     [Fact]
     public async Task Hold_NumberContinuesAfterLargestOfCurrentYear()
     {

@@ -108,7 +108,7 @@ Every endpoint requires a valid token except these:
 
 A reservation goes through `Pending → Confirmed → Cancelled / Completed`, and every change of status goes through one place, `ReservationStateMachine`, which also writes the status history.
 
-- **Pending.** Tapping "Continue" on a free slot calls `POST /reservations` and holds the slot for 10 minutes (`RESERVATION_HOLD_MINUTES`), so nobody else can take it while the user reads the summary. A user has at most one pending reservation: choosing another slot cancels the previous one.
+- **Pending.** Tapping "Continue" on a free slot calls `POST /reservations` and holds the slot for 10 minutes (`RESERVATION_HOLD_MINUTES`), or until the slot starts if that is sooner, so nobody else can take it while the user reads the summary. A user has at most one pending reservation: choosing another slot cancels the previous one.
 - **Confirmed.** `POST /reservations/{id}/confirm` before the hold expires. After that the API answers 409 and the Worker releases the slot.
 - **Cancelled.** The user cancels a pending reservation at any time and a confirmed one at least 2 hours before it starts. An administrator cancels any upcoming confirmed reservation and must give a reason. Confirming and cancelling a confirmed reservation send an email through the Worker.
 - **Completed.** Set by the Worker when the slot has passed. An administrator can then give it an additional status, such as "Nije se pojavio".

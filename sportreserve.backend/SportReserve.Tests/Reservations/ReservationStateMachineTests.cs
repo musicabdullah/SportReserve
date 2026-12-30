@@ -81,6 +81,31 @@ public class ReservationStateMachineTests
         Assert.Empty(reservation.StatusHistory);
     }
 
+    [Fact]
+    public void Confirm_SecondBeforeStart_Confirms()
+    {
+        var reservation = Reservation(Pending, startUtc: Now.AddSeconds(1));
+
+        ReservationStateMachine.ChangeStatus(reservation, Pending, Confirmed, ByUser, Now);
+
+        Assert.Equal(Confirmed.Id, reservation.ReservationStatusId);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-240)]
+    public void Confirm_AtOrAfterStart_IsConflict(int secondsFromNow)
+    {
+        var reservation = Reservation(Pending, startUtc: Now.AddSeconds(secondsFromNow));
+
+        var exception = Assert.Throws<ConflictException>(
+            () => ReservationStateMachine.ChangeStatus(reservation, Pending, Confirmed, ByUser, Now));
+
+        Assert.Equal("Termin je već počeo. Izaberite drugi termin.", exception.Message);
+        Assert.Equal(Pending.Id, reservation.ReservationStatusId);
+        Assert.Empty(reservation.StatusHistory);
+    }
+
     [Theory]
     [InlineData(StatusChangeActor.User)]
     [InlineData(StatusChangeActor.Admin)]
@@ -201,7 +226,7 @@ public class ReservationStateMachineTests
         AssertHistory(reservation, Completed, NoShow, StatusChangeActor.Admin, AdminId);
     }
 
-    // Svaki par (iz, u, akter) koji nije u tabeli prelaza iz CONTEXT.md.
+    // Svaki par (iz, u, akter) koji state machine ne dozvoljava.
     [Theory]
     [InlineData("Pending", "Pending", StatusChangeActor.User)]
     [InlineData("Pending", "Confirmed", StatusChangeActor.Admin)]

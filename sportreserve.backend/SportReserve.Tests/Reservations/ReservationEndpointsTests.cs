@@ -46,6 +46,10 @@ public sealed class ReservationEndpointsTests(ApiFixture fixture) : IClassFixtur
         });
         await context.SaveChangesAsync();
         await data.ReservationAsync(_court, ReservationStatusCodes.Confirmed, LocalToUtc(Tomorrow, 14), holdsSlot: true);
+
+        // Lista bez filtera statusa prikazuje samo rezervacije koje su bile potvrđene.
+        await context.Reservations.ExecuteUpdateAsync(
+            setters => setters.SetProperty(reservation => reservation.ConfirmedAt, DateTime.UtcNow));
     }
 
     public Task DisposeAsync() => Task.CompletedTask;

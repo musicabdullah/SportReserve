@@ -18,6 +18,30 @@ public class CourtScheduleService(SportReserveDbContext context, IMapper mapper)
 
     protected override string NotFoundMessage => "Interval rasporeda ne postoji.";
 
+    // Zaključan red terena: dva istovremena unosa ne mogu dati intervale koji se preklapaju, a trajanje termina se ne
+    // može promijeniti između provjere i upisa.
+    public override async Task<CourtScheduleResponse> InsertAsync(CourtScheduleRequest request, CancellationToken cancellationToken)
+    {
+        await using var transaction = await Context.Database.BeginTransactionAsync(cancellationToken);
+        await RowLocks.LockCourtAsync(Context, request.CourtId, cancellationToken);
+        var result = await base.InsertAsync(request, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    public override async Task<CourtScheduleResponse> UpdateAsync(int id, CourtScheduleRequest request, CancellationToken cancellationToken)
+    {
+        await using var transaction = await Context.Database.BeginTransactionAsync(cancellationToken);
+        await RowLocks.LockCourtAsync(Context, request.CourtId, cancellationToken);
+        var result = await base.UpdateAsync(id, request, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    // Npr. "ponedjeljak 08:00–12:00".
+    internal static string Describe(CourtSchedule schedule) =>
+        $"{DayNames[(int)schedule.DayOfWeek]} {schedule.StartTime:HH\\:mm}–{schedule.EndTime:HH\\:mm}";
+
     protected override IQueryable<CourtSchedule> AddFilter(IQueryable<CourtSchedule> query, CourtScheduleSearchObject search)
     {
         if (search.CourtId.HasValue)

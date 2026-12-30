@@ -4,6 +4,7 @@ using SportReserve.Model.Exceptions;
 using SportReserve.Model.Responses;
 using SportReserve.Services.Configuration;
 using SportReserve.Services.Database;
+using SportReserve.Services.Services;
 
 namespace SportReserve.Services.Availability;
 
@@ -34,9 +35,8 @@ public class AvailabilityService(SportReserveDbContext context, IOptions<Reserva
             .Where(block => block.CourtId == courtId && block.Date == day)
             .ToListAsync(cancellationToken);
 
-        // Lokalna ponoć u ovoj zoni uvijek postoji (prelaz na ljetno i zimsko vrijeme je u 02:00 i 03:00).
-        var dayStartUtc = TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(TimeOnly.MinValue), _timeZone);
-        var dayEndUtc = TimeZoneInfo.ConvertTimeToUtc(day.AddDays(1).ToDateTime(TimeOnly.MinValue), _timeZone);
+        var dayStartUtc = LocalDates.StartOfDayUtc(day, _timeZone);
+        var dayEndUtc = LocalDates.StartOfDayUtc(day.AddDays(1), _timeZone);
         var reservations = await context.Reservations
             .AsNoTracking()
             .Where(reservation => reservation.CourtId == courtId
