@@ -141,7 +141,7 @@ public class AdminReservationService(
             statuses[ReservationStatusCodes.Cancelled],
             new StatusChange(StatusChangeActor.Admin, adminId, request.CancellationReasonId),
             DateTime.UtcNow);
-        await SaveAsync(cancellationToken);
+        await context.SaveReservationsAsync(cancellationToken);
 
         logger.LogInformation("Administrator {AdminId} je otkazao rezervaciju {ReservationId}.", adminId, reservation.Id);
         await publisher.PublishAsync(new EmailRequested
@@ -174,7 +174,7 @@ public class AdminReservationService(
             new StatusChange(
                 StatusChangeActor.Admin, adminId, Note: string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()),
             DateTime.UtcNow);
-        await SaveAsync(cancellationToken);
+        await context.SaveReservationsAsync(cancellationToken);
 
         logger.LogInformation(
             "Administrator {AdminId} je rezervaciji {ReservationId} dodijelio status {StatusId}.", adminId, reservation.Id, target.Id);
@@ -186,16 +186,4 @@ public class AdminReservationService(
             .Include(reservation => reservation.ReservationStatus)
             .FirstOrDefaultAsync(reservation => reservation.Id == id, cancellationToken)
         ?? throw new NotFoundException(ReservationService.NotFoundMessage);
-
-    private async Task SaveAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new ConflictException(ReservationService.ChangedMessage);
-        }
-    }
 }

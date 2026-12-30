@@ -5,7 +5,7 @@ using SportReserve.Services.Database.Entities;
 
 namespace SportReserve.Services.StateMachines;
 
-// Jedino mjesto koje mijenja status rezervacije (tabela prelaza u CONTEXT.md). Uz status održava HoldsSlot i
+// Jedino mjesto koje mijenja status rezervacije (prelazi su opisani u README-u, "Reservations"). Uz status održava HoldsSlot i
 // ConfirmedAt i dodaje zapis historije, pa API i Worker imaju iste sporedne efekte. Ne čita bazu ni sat.
 public static class ReservationStateMachine
 {
@@ -70,6 +70,11 @@ public static class ReservationStateMachine
                 if (nowUtc >= reservation.HoldExpiresUtc)
                 {
                     throw new ConflictException("Vrijeme za potvrdu je isteklo.");
+                }
+
+                if (nowUtc >= reservation.StartUtc)
+                {
+                    throw new ConflictException("Termin je već počeo. Izaberite drugi termin.");
                 }
 
                 return;
