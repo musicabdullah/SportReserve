@@ -51,7 +51,7 @@ Inside Docker the services reach each other by service name, so Compose sets `DB
 
 ### Backend
 
-Requires the .NET 10 SDK (pinned in `sportreserve.backend/global.json`). To run the API and the Worker outside Docker, start only the infrastructure in Docker first; the hosts in `.env.example` point to `localhost`.
+Requires the .NET 10 SDK (pinned in `sportreserve.backend/global.json`). The project stays on .NET 10 because it is the long-term support release, so the ASP.NET Core and EF Core packages use the latest 10.0 version instead of 11.0. To run the API and the Worker outside Docker, start only the infrastructure in Docker first; the hosts in `.env.example` point to `localhost`.
 
 ```bash
 docker compose up -d --wait sqlserver rabbitmq mailpit
@@ -72,6 +72,8 @@ Requires Flutter 3.50 (stable). The frontend lives in `sportreserve.frontend/`:
 | `sportreserve_core` | shared API client, theme, formatting and widgets |
 | `sportreserve_mobile` | user app (Android) |
 | `sportreserve_desktop` | administration app (Windows) |
+
+The apps show times in the time zone of the device, while schedules and emails use the time zone of the facilities (`TIME_ZONE`, `Europe/Sarajevo`). Set the emulator and the Windows computer to that time zone (Sarajevo, UTC+01:00), otherwise the times in the apps differ from the ones in the schedule. A new Android emulator can start in another time zone: Settings → System → Date & time.
 
 The API address is passed only at run or build time with `--dart-define=API_BASE_URL=...`. Without it the apps show a configuration error instead of starting.
 
