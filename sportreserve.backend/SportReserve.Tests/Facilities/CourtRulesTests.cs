@@ -99,6 +99,37 @@ public sealed class CourtRulesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Update_LongerSlotThanScheduleInterval_IsRejectedNamingInterval()
+    {
+        var court = await _data.CourtAsync(_facility, _tenis);
+        await AddScheduleAsync(court, DayOfWeek.Monday, 8, 22);
+        await AddScheduleAsync(court, DayOfWeek.Sunday, 9, 10);
+        var request = Update();
+        request.SlotDurationMinutes = 90;
+
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => _service.UpdateAsync(court.Id, request, CancellationToken.None));
+
+        Assert.Equal(
+            ["Raspored ima interval kraći od 90 minuta (nedjelja 09:00–10:00). Prvo izmijenite raspored."],
+            exception.Errors["slotDurationMinutes"]);
+    }
+
+    [Theory]
+    [InlineData(90, 11)]
+    [InlineData(30, 10)]
+    public async Task Update_SlotThatFitsScheduleInterval_Succeeds(int slotDuration, int intervalEndHour)
+    {
+        var court = await _data.CourtAsync(_facility, _tenis);
+        await AddScheduleAsync(court, DayOfWeek.Sunday, 9, intervalEndHour);
+        var request = Update();
+        request.SlotDurationMinutes = slotDuration;
+
+        var updated = await _service.UpdateAsync(court.Id, request, CancellationToken.None);
+
+        Assert.Equal(slotDuration, updated.SlotDurationMinutes);
+    }
+
+    [Fact]
     public async Task Delete_CourtWithReservationOrBlock_IsRejected()
     {
         var court = await _data.CourtAsync(_facility, _tenis);
@@ -149,6 +180,15 @@ public sealed class CourtRulesTests : IAsyncLifetime
         Assert.Equal(["Fudbal 1", "Tenis 1"], ofFacility.Items.Select(court => court.Name));
         Assert.Equal(["Arena tenis", "Tenis 1"], tenis.Items.Select(court => court.Name));
         Assert.Equal(["Fudbal 1"], inactive.Items.Select(court => court.Name));
+    }
+
+    private async Task AddScheduleAsync(Court court, DayOfWeek day, int startHour, int endHour)
+    {
+        _context.CourtSchedules.Add(new CourtSchedule
+        {
+            CourtId = court.Id, DayOfWeek = day, StartTime = new TimeOnly(startHour, 0), EndTime = new TimeOnly(endHour, 0),
+        });
+        await _context.SaveChangesAsync();
     }
 
     private CourtInsertRequest Insert() => new()

@@ -15,6 +15,16 @@ public class FacilityService(SportReserveDbContext context, IMapper mapper)
 {
     protected override string NotFoundMessage => "Objekat ne postoji.";
 
+    // Potvrda rezervacije zaključava red terena, pa ne može proći između provjere rezervacija i deaktivacije objekta.
+    public override async Task<FacilityResponse> UpdateAsync(int id, FacilityRequest request, CancellationToken cancellationToken)
+    {
+        await using var transaction = await Context.Database.BeginTransactionAsync(cancellationToken);
+        await RowLocks.LockFacilityCourtsAsync(Context, id, cancellationToken);
+        var result = await base.UpdateAsync(id, request, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
     protected override IQueryable<SportsFacility> AddFilter(IQueryable<SportsFacility> query, FacilitySearchObject search)
     {
         if (!string.IsNullOrWhiteSpace(search.Fts))

@@ -15,6 +15,16 @@ public class CourtService(SportReserveDbContext context, IMapper mapper)
 {
     protected override string NotFoundMessage => "Teren ne postoji.";
 
+    // Potvrda rezervacije i izmjena rasporeda zaključavaju isti red terena, pa ne mogu proći između provjere i upisa.
+    public override async Task<CourtResponse> UpdateAsync(int id, CourtUpdateRequest request, CancellationToken cancellationToken)
+    {
+        await using var transaction = await Context.Database.BeginTransactionAsync(cancellationToken);
+        await RowLocks.LockCourtAsync(Context, id, cancellationToken);
+        var result = await base.UpdateAsync(id, request, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
     protected override IQueryable<Court> AddFilter(IQueryable<Court> query, CourtSearchObject search)
     {
         if (!string.IsNullOrWhiteSpace(search.Fts))
@@ -64,6 +74,11 @@ public class CourtService(SportReserveDbContext context, IMapper mapper)
     {
         var errors = new Dictionary<string, string[]>();
         await AddReferenceErrorsAsync(errors, request, changedFrom: entity, cancellationToken);
+        if (request.SlotDurationMinutes > entity.SlotDurationMinutes)
+        {
+            await AddShortIntervalErrorAsync(errors, entity.Id, request.SlotDurationMinutes, cancellationToken);
+        }
+
         ReferenceChecks.ThrowIfAny(errors);
 
         if (entity.IsActive && !request.IsActive)
@@ -96,6 +111,26 @@ public class CourtService(SportReserveDbContext context, IMapper mapper)
 
     protected override Task<CourtResponse> MapResultAsync(Court entity, CancellationToken cancellationToken) =>
         GetByIdAsync(entity.Id, cancellationToken);
+
+    // PR-9: interval rasporeda mora imati mjesta bar za jedan termin i poslije produženja termina.
+    private async Task AddShortIntervalErrorAsync(
+        Dictionary<string, string[]> errors, int courtId, int slotDuration, CancellationToken cancellationToken)
+    {
+        var schedules = await Context.CourtSchedules
+            .AsNoTracking()
+            .Where(schedule => schedule.CourtId == courtId)
+            .OrderBy(schedule => schedule.DayOfWeek)
+            .ThenBy(schedule => schedule.StartTime)
+            .ToListAsync(cancellationToken);
+        var tooShort = schedules.FirstOrDefault(schedule => (schedule.EndTime - schedule.StartTime).TotalMinutes < slotDuration);
+        if (tooShort is not null)
+        {
+            errors["slotDurationMinutes"] =
+            [
+                $"Raspored ima interval kraći od {slotDuration} minuta ({CourtScheduleService.Describe(tooShort)}). Prvo izmijenite raspored.",
+            ];
+        }
+    }
 
     // Pri izmjeni se provjerava samo šifarnik koji se mijenja, da teren s kasnije deaktiviranom podlogom ostane uredljiv.
     private async Task AddReferenceErrorsAsync(
