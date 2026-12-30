@@ -17,19 +17,17 @@ public class PeriodSearchObject : IValidatableObject
         }
         else if (DateFrom is { } from && DateTo is { } to)
         {
-            if (to < from)
-            {
-                yield return new ValidationResult("Datum \"do\" ne može biti prije datuma \"od\".", [nameof(DateTo)]);
-            }
-            else if (to.DayNumber - from.DayNumber >= PeriodRules.MaxPeriodDays)
+            // Obrnut period ima negativnu dužinu, pa ide na zajednička pravila.
+            if (to.DayNumber - from.DayNumber >= PeriodRules.MaxPeriodDays)
             {
                 yield return new ValidationResult(
                     $"Period može imati najviše {PeriodRules.MaxPeriodDays} dana.", [nameof(DateTo)]);
+                yield break;
             }
-            else if (to == DateOnly.MaxValue)
+
+            foreach (var error in DateRangeRules.Validate(from, to))
             {
-                // Kraj perioda je početak narednog dana, a on poslije najvećeg datuma ne postoji.
-                yield return new ValidationResult("Datum nije ispravan.", [nameof(DateTo)]);
+                yield return error;
             }
         }
     }
