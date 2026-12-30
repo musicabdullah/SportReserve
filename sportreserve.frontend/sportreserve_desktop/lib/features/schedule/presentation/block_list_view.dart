@@ -119,8 +119,8 @@ class _BlockListViewState extends ConsumerState<BlockListView>
     }
   }
 
-  /// Opcije forme. Nova blokada preuzima objekat i teren iz filtera; bez aktivnog razloga blokade
-  /// forma se ne otvara (upute §6), nego se nudi dodavanje razloga iz modala.
+  /// Opcije forme. Nova blokada preuzima objekat i teren iz filtera. Bez ijednog objekta forma se ne
+  /// otvara (upute §6), a bez aktivnog razloga blokade nudi se dodavanje razloga iz modala.
   Future<BlockFormOptions?> _formOptions(CourtBlock? block) async {
     final [facilities, reasons] = await Future.wait([
       loadLookup(_api, 'facilities'),
@@ -142,6 +142,12 @@ class _BlockListViewState extends ConsumerState<BlockListView>
       );
     }
 
+    if (facilities.isEmpty) {
+      _showMessage(
+        'Nema sportskih objekata. Prvo dodajte objekat i teren, pa blokadu.',
+      );
+      return null;
+    }
     final requiredReasons = await requireOptions(
       context,
       options: reasons,
@@ -151,13 +157,18 @@ class _BlockListViewState extends ConsumerState<BlockListView>
           'Blokada mora imati razlog. Dodajte razlog blokade, pa nastavite s '
           'unosom blokade.',
     );
-    if (requiredReasons == null) return null;
+    if (requiredReasons == null || !mounted) return null;
+    // Tereni se čitaju ponovo, jer se oni iz filtera možda još učitavaju.
+    final facilityId = _facilityId;
+    final courts = facilityId == null
+        ? const <Court>[]
+        : await loadFacilityCourts(_api, facilityId);
     return BlockFormOptions(
       facilities: facilities,
       reasons: requiredReasons,
-      facilityId: _facilityId,
-      courts: _courts,
-      courtId: _courtId,
+      facilityId: facilityId,
+      courts: courts,
+      courtId: courts.any((court) => court.id == _courtId) ? _courtId : null,
     );
   }
 

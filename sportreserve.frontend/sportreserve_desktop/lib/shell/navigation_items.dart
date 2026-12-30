@@ -75,6 +75,20 @@ const List<NavigationItem> navigationItems = [
   ),
 ];
 
+/// Putanja ekrana [path] koji pokazuje "Nazad" na ekran [from], s kojeg je otvoren.
+String pathWithBack(
+  String path, {
+  required String from,
+  Map<String, String> query = const {},
+}) => Uri(path: path, queryParameters: {...query, 'from': from}).toString();
+
+/// Ekran na koji vodi "Nazad", ili `null` kad ekran nije otvoren linkom s drugog ekrana.
+NavigationItem? backItemFor(Uri uri) {
+  final from = uri.queryParameters['from'];
+  if (from == uri.path) return null;
+  return navigationItems.where((item) => item.path == from).firstOrNull;
+}
+
 NavigationItem navigationItemFor(String location) => navigationItems.firstWhere(
   (item) => location == item.path || location.startsWith('${item.path}/'),
   orElse: () => navigationItems.first,

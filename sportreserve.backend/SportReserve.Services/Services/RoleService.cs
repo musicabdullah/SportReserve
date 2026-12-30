@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Exceptions;
@@ -16,6 +17,9 @@ public class RoleService(SportReserveDbContext context, IMapper mapper, Referenc
     protected override string NotFoundMessage => "Rola ne postoji.";
 
     protected override string Label => "Rola";
+
+    protected override Expression<Func<Role, bool>> InUse => role =>
+        Context.Users.Any(user => user.RoleId == role.Id);
 
     protected override async Task BeforeUpdateAsync(Role entity, ReferenceRequest request, CancellationToken cancellationToken)
     {

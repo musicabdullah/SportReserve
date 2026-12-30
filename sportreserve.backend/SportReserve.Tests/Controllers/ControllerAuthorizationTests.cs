@@ -40,7 +40,8 @@ public class ControllerAuthorizationTests
     [InlineData("Insert")]
     [InlineData("Update")]
     [InlineData("Delete")]
-    public void BaseCrudWriteActions_RequireAdmin(string action)
+    [InlineData("GetUsedIds")]
+    public void BaseCrudAdminActions_RequireAdmin(string action)
     {
         var authorize = typeof(BaseCRUDController<,,,>).GetMethod(action)!.GetCustomAttribute<AuthorizeAttribute>();
 

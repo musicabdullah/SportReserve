@@ -11,6 +11,12 @@ public abstract class BaseCRUDController<TModel, TSearch, TInsert, TUpdate>(
     ICRUDService<TModel, TSearch, TInsert, TUpdate> service) : BaseReadController<TModel, TSearch>(service)
     where TSearch : BaseSearchObject
 {
+    [HttpGet("used-ids")]
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<ActionResult<IReadOnlyList<int>>> GetUsedIds(
+        [FromQuery] UsedIdsSearchObject search, CancellationToken cancellationToken) =>
+        Ok(await service.GetUsedIdsAsync(search, cancellationToken));
+
     [HttpPost]
     [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(StatusCodes.Status201Created)]

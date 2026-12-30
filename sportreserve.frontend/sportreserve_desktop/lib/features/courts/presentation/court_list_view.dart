@@ -95,6 +95,10 @@ class _CourtListViewState extends ConsumerState<CourtListView>
   @override
   int idOf(Court row) => row.id;
 
+  @override
+  Future<Set<int>> fetchUsedIds(Set<int> ids) =>
+      ref.read(referenceApiProvider).usedIds('courts', ids);
+
   void _onSearch(String text, StatusFilter status) {
     _search = text;
     _status = status;
@@ -231,6 +235,8 @@ class _CourtListViewState extends ConsumerState<CourtListView>
         if (pinned?.id == saved.id) pinned = saved;
         widget.onChanged?.call();
       },
+      // Uz filter statusa zapis poslije akcije nestaje s liste, pa zadnja stranica može ostati prazna.
+      reloadPage: () => _status == StatusFilter.all ? page : pageAfterDelete(),
     );
   }
 
@@ -309,6 +315,9 @@ class _CourtListViewState extends ConsumerState<CourtListView>
         icon: Icons.delete_outline,
         destructive: true,
         onPressed: actionBusy ? null : () => _delete(court),
+        disabledReason: usedIds.contains(court.id)
+            ? TableAction.inUseReason
+            : null,
       ),
     ],
   );

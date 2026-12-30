@@ -33,14 +33,19 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     _refresh();
   }
 
-  Future<void> _refresh() => Future.wait([_loadProfile(), _loadImage()]);
+  /// Profil ide prvi: on kaže ima li korisnik sliku. Kad ne uspije, slika se ne traži, pa je i poruka jedna.
+  Future<void> _refresh() async {
+    if (await _loadProfile() && mounted) await _loadImage();
+  }
 
-  Future<void> _loadProfile() async {
+  Future<bool> _loadProfile() async {
     try {
       final user = await ref.read(profileApiProvider).getProfile();
       if (mounted) ref.read(authControllerProvider.notifier).updateUser(user);
+      return true;
     } on ApiException catch (e) {
       _showMessage(e.message);
+      return false;
     }
   }
 

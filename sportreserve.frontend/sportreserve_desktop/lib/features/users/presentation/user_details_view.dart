@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
@@ -12,9 +14,12 @@ import '../data/user_api.dart';
 
 /// Odabrani korisnik: podaci, broj rezervacija po statusu i historija rezervacija.
 class UserDetailsView extends ConsumerStatefulWidget {
-  const UserDetailsView({super.key, required this.userId});
+  const UserDetailsView({super.key, required this.userId, required this.image});
 
   final int userId;
+
+  /// Slika koju je lista već učitala; bez nje stoje inicijali.
+  final Uint8List? image;
 
   @override
   ConsumerState<UserDetailsView> createState() => _UserDetailsViewState();
@@ -22,6 +27,8 @@ class UserDetailsView extends ConsumerStatefulWidget {
 
 class _UserDetailsViewState extends ConsumerState<UserDetailsView>
     with PagedListState<UserDetailsView, Reservation> {
+  static const double _avatarSize = 64;
+
   AppUserDetails? _details;
   String? _detailsError;
 
@@ -112,7 +119,18 @@ class _UserDetailsViewState extends ConsumerState<UserDetailsView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _title(details.fullName),
+          Row(
+            children: [
+              ProfileAvatar(
+                firstName: details.firstName,
+                lastName: details.lastName,
+                image: widget.image,
+                size: _avatarSize,
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(child: _title(details.fullName)),
+            ],
+          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_desktop/features/courts/presentation/court_list_view.dart';
 import 'package:sportreserve_desktop/features/facilities/presentation/facility_list_page.dart';
+import 'package:sportreserve_desktop/widgets/table_action.dart';
 
 import 'support/auth_overrides.dart';
 import 'support/facility_fixtures.dart';
@@ -216,5 +217,47 @@ void main() {
 
     expect(find.text(inUse), findsOneWidget);
     expect(find.text('Teren A'), findsOneWidget);
+  });
+
+  testWidgets('teren u upotrebi se ne može obrisati, uz razlog', (
+    tester,
+  ) async {
+    backend.responses['GET /courts'] = (_) => jsonResponse(
+      pageJson([courtJson(5, 'Teren A'), courtJson(6, 'Teren B')]),
+      200,
+    );
+    backend.responses['GET /courts/used-ids'] = (_) => jsonResponse([5], 200);
+    await pumpDesktopPage(tester, backend, const CourtListView());
+
+    final query = backend.sent('GET', '/courts/used-ids').single.url;
+    expect(query.queryParametersAll['ids'], ['5', '6']);
+    expect(find.byTooltip(TableAction.inUseReason), findsOneWidget);
+    final buttons = tester.widgetList<TextButton>(
+      find.widgetWithText(TextButton, 'Obriši'),
+    );
+    expect(buttons.map((button) => button.onPressed == null), [true, false]);
+  });
+
+  testWidgets('lista terena radi i kad podatak o upotrebi nije dostupan', (
+    tester,
+  ) async {
+    backend.responses['GET /courts/used-ids'] = (_) =>
+        jsonResponse({'message': 'Greška.'}, 500);
+    await pumpDesktopPage(tester, backend, const CourtListView());
+
+    expect(find.text('Teren A'), findsOneWidget);
+    expect(find.text('Greška.'), findsNothing);
+  });
+
+  testWidgets('deaktivacija jedinog zapisa zadnje stranice uz filter vraća na '
+      'prethodnu', (tester) async {
+    backend.responses['GET /courts'] = (_) => jsonResponse({
+      ...pageJson([courtJson(5, 'Teren A')]),
+      'totalCount': 21,
+    }, 200);
+    backend.responses['PUT /courts/5'] = (_) =>
+        jsonResponse({...courtJson(5, 'Teren A'), 'isActive': false}, 200);
+    await pumpDesktopPage(tester, backend, const CourtListView());
+    await expectPreviousPageAfterDeactivation(tester, backend, '/courts');
   });
 }

@@ -288,6 +288,7 @@ class _UserListPageState extends ConsumerState<UserListPage>
             UserDetailsView(
               key: ValueKey((selectedId, _detailsVersion)),
               userId: selectedId,
+              image: _images[selectedId],
             ),
         ],
       ),

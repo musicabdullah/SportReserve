@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sportreserve_core/sportreserve_core.dart';
 
@@ -7,15 +8,16 @@ import 'sidebar.dart';
 
 /// Okvir desktop aplikacije: meni lijevo, naslov stranice gore, sadržaj ispod.
 class AdminShell extends StatelessWidget {
-  const AdminShell({super.key, required this.location, required this.child});
+  const AdminShell({super.key, required this.uri, required this.child});
 
-  final String location;
+  final Uri uri;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.srColors;
-    final current = navigationItemFor(location);
+    final current = navigationItemFor(uri.path);
+    final back = backItemFor(uri);
 
     return Scaffold(
       body: Row(
@@ -38,6 +40,14 @@ class AdminShell extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
+                        if (back != null) ...[
+                          TextButton.icon(
+                            onPressed: () => context.go(back.path),
+                            icon: const Icon(Icons.arrow_back),
+                            label: Text('Nazad na ${back.title}'),
+                          ),
+                          const SizedBox(width: AppSpacing.lg),
+                        ],
                         Expanded(
                           child: Text(
                             current.title,

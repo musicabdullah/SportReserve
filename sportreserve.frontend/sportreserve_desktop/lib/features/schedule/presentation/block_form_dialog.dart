@@ -65,6 +65,7 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
   late int? _facilityId = widget.options.facilityId;
   late List<Court> _courts = widget.options.courts;
   late int? _courtId = widget.options.courtId;
+  bool _courtsLoaded = true;
   late List<LookupOption> _reasons = widget.options.reasons;
   late int? _reasonId = _block?.blockReasonId;
   late DateTime? _date = _block?.date;
@@ -84,6 +85,7 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
       _facilityId = facilityId;
       _courts = const [];
       _courtId = null;
+      _courtsLoaded = false;
     });
     if (facilityId == null) return;
     try {
@@ -92,12 +94,21 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
         facilityId,
       );
       if (mounted && _facilityId == facilityId) {
-        setState(() => _courts = courts);
+        setState(() {
+          _courts = courts;
+          _courtsLoaded = true;
+        });
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => apiError = e);
     }
   }
+
+  /// Objekat bez terena ne može imati blokadu, pa polje kaže šta prvo treba uraditi.
+  String? get _noCourtsReason =>
+      _facilityId != null && _courtsLoaded && _courts.isEmpty
+      ? 'Objekat nema terena. Prvo mu dodajte teren.'
+      : null;
 
   Future<void> _submit() async {
     final block = _block;
@@ -144,14 +155,15 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
     final router = GoRouter.of(context);
     Navigator.of(context).pop();
     router.go(
-      Uri(
-        path: reservationsPath,
-        queryParameters: {
+      pathWithBack(
+        reservationsPath,
+        from: schedulePath,
+        query: {
           'facilityId': '$_facilityId',
           'courtId': '${body['courtId']}',
           'date': body['date']! as String,
         },
-      ).toString(),
+      ),
     );
   }
 
@@ -207,7 +219,7 @@ class _BlockFormDialogState extends ConsumerState<BlockFormDialog>
                 setState(() => _courtId = id);
               },
               validator: Validators.requiredSelection('Teren je obavezan.'),
-              errorText: serverError('courtId'),
+              errorText: serverError('courtId') ?? _noCourtsReason,
             ),
             gap,
             DatePickerField(

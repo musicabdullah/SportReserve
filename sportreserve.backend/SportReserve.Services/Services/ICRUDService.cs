@@ -10,4 +10,6 @@ public interface ICRUDService<TModel, in TSearch, in TInsert, in TUpdate> : IRea
     Task<TModel> UpdateAsync(int id, TUpdate request, CancellationToken cancellationToken);
 
     Task DeleteAsync(int id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<int>> GetUsedIdsAsync(UsedIdsSearchObject search, CancellationToken cancellationToken);
 }

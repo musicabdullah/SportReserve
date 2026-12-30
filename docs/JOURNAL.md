@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-30: Povratak, brisanje i sitnice u aplikacijama
+
+**Kontekst:** Upute traže dugme "Back" i onemogućenu akciju s objašnjenjem kad brisanje nije moguće. Desktop nije imao prvo, a drugo je imao samo na objektima.
+**Danas urađeno:** Kad se ekran otvori s dashboarda ili iz blokade, u zaglavlju je dugme "Nazad na …". "Obriši" je na terenima i šifarnicima onemogućeno za zapis koji se koristi, uz razlog. Poslije deaktivacije posljednjeg zapisa na stranici lista prelazi na prethodnu stranicu. Forma blokade se ne otvara bez ijednog objekta, a za objekat bez terena piše šta prvo treba uraditi. Detalji korisnika prikazuju sliku. Profil na mobilnoj bez veze prikaže jednu poruku, a slika dodana na drugom uređaju vidi se odmah.
+**Problemi:** Podatak da se zapis koristi nisam mogao dodati u postojeći odgovor. Šifarnici se pamte 10 minuta, a novi teren ili korisnik taj keš ne briše, pa bi lista pokazivala staro stanje.
+**Rješenje/odluke:** Lista za svoju stranicu posebno pita koji se zapisi koriste (`GET /{resurs}/used-ids`), mimo keša. Brisanje i dalje provjerava backend, a test za svih deset resursa poredi tu listu s onim što brisanje stvarno odbije. Ako taj podatak ne stigne, lista radi, a razlog da backend tek pri brisanju. "Nazad" vodi samo na ekrane iz menija, pa nepoznata adresa u linku ne radi ništa.
+**Sljedeće:** Worker, konfiguracija i dokumentacija.
+
 ## 2026-12-30: Validacija i poruke o greškama
 
 **Kontekst:** Provjera prema uputama je pokazala nekoliko zahtjeva na koje API odgovara greškom 500 ili engleskim tekstom, iako je pogrešan samo unos.

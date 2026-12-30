@@ -47,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       ShellRoute(
         builder: (context, state, child) =>
-            AdminShell(location: state.uri.path, child: child),
+            AdminShell(uri: state.uri, child: child),
         routes: [
           for (final item in navigationItems)
             GoRoute(

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Requests;
@@ -14,6 +15,9 @@ public class SurfaceTypeService(SportReserveDbContext context, IMapper mapper, R
     protected override string NotFoundMessage => "Vrsta podloge ne postoji.";
 
     protected override string Label => "Vrsta podloge";
+
+    protected override Expression<Func<SurfaceType, bool>> InUse => surface =>
+        Context.Courts.Any(court => court.SurfaceTypeId == surface.Id);
 
     protected override async Task BeforeDeleteAsync(SurfaceType entity, CancellationToken cancellationToken) =>
         ThrowIfInUse(

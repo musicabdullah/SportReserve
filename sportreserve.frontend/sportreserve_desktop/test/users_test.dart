@@ -98,6 +98,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('amra.hodzic'), findsOneWidget);
+    // U redu tabele i u detaljima, a s backenda se čita jednom.
+    expect(find.bySemanticsLabel('Slika profila'), findsNWidgets(2));
+    expect(backend.sent('GET', '/users/3/image'), hasLength(1));
     expect(find.text('Završena: 7'), findsOneWidget);
     expect(find.text('Otkazana: 1'), findsOneWidget);
     expect(find.text('R-2026-01482'), findsOneWidget);

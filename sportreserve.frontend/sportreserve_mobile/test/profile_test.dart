@@ -60,6 +60,48 @@ void main() {
     expect(find.text('AH'), findsNothing);
   });
 
+  testWidgets('slika dodana na drugom uređaju vidi se na prvo osvježavanje', (
+    tester,
+  ) async {
+    useLargeScreen(tester);
+    final backend = profileBackend();
+    await openProfile(tester, backend);
+    expect(find.text('AH'), findsOneWidget);
+
+    backend.responses['GET /users/me'] = (_) =>
+        jsonResponse({...userJson, 'hasImage': true}, 200);
+    backend.responses['GET /users/me/image'] = (_) =>
+        http.Response.bytes(pngBytes, 200);
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('bez veze osvježavanje profila prikaže jednu poruku', (
+    tester,
+  ) async {
+    useLargeScreen(tester);
+    final backend = profileBackend();
+    backend.responses['GET /users/me'] = (_) =>
+        jsonResponse({...userJson, 'hasImage': true}, 200);
+    backend.responses['GET /users/me/image'] = (_) =>
+        http.Response.bytes(pngBytes, 200);
+    await openProfile(tester, backend);
+    final imageLoads = backend.sent('GET', '/users/me/image').length;
+
+    backend.responses['GET /users/me'] = (_) =>
+        throw http.ClientException('offline');
+    backend.responses['GET /users/me/image'] = (_) =>
+        throw http.ClientException('offline');
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(ApiClient.unavailableMessage), findsOneWidget);
+    expect(backend.sent('GET', '/users/me/image'), hasLength(imageLoads));
+    expect(find.byType(Image), findsOneWidget);
+  });
+
   testWidgets('izmjena samo telefona šalje i ostale, nepromijenjene podatke', (
     tester,
   ) async {

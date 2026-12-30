@@ -84,9 +84,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     }
   }
 
-  void _openReservations(Map<String, String> query) => context.go(
-    Uri(path: reservationsPath, queryParameters: query).toString(),
-  );
+  void _open(String path, [Map<String, String> query = const {}]) =>
+      context.go(pathWithBack(path, from: dashboardPath, query: query));
+
+  void _openReservations(Map<String, String> query) =>
+      _open(reservationsPath, query);
 
   /// Izabrani datumi još nisu primijenjeni, pa brojevi važe za drugi period.
   String? get _shownPeriodNote {
@@ -176,19 +178,19 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         label: 'Sportski objekti',
         value: dashboard.facilityCount,
         note: 'Aktivni: ${dashboard.activeFacilityCount}',
-        onTap: () => context.go(facilitiesPath),
+        onTap: () => _open(facilitiesPath),
       ),
       StatCard(
         label: 'Tereni',
         value: dashboard.courtCount,
         note: 'Aktivni: ${dashboard.activeCourtCount}',
-        onTap: () => context.go(courtsPath),
+        onTap: () => _open(courtsPath),
       ),
       StatCard(
         label: 'Registrovani korisnici',
         value: dashboard.userCount,
         note: '+${dashboard.newUserCount} u periodu',
-        onTap: () => context.go(usersPath),
+        onTap: () => _open(usersPath),
       ),
       StatCard(
         label: 'Rezervacije u periodu',

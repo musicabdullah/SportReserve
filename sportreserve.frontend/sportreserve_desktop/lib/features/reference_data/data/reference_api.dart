@@ -56,6 +56,13 @@ class ReferenceApi {
   );
 
   Future<void> delete(String resource, int id) => _api.delete('/$resource/$id');
+
+  /// Koji od zapisa [ids] su u upotrebi, pa ih backend ne da obrisati.
+  Future<Set<int>> usedIds(String resource, Iterable<int> ids) async {
+    final query = ids.map((id) => 'ids=$id').join('&');
+    final used = await _api.get('/$resource/used-ids?$query');
+    return {...(used as List<dynamic>).cast<int>()};
+  }
 }
 
 final referenceApiProvider = Provider<ReferenceApi>(

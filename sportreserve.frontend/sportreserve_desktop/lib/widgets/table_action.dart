@@ -15,6 +15,10 @@ class TableAction extends StatelessWidget {
     this.disabledReason,
   });
 
+  static const String inUseReason =
+      'Zapis je u upotrebi i ne može se obrisati. '
+      'Umjesto toga ga deaktivirajte.';
+
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;

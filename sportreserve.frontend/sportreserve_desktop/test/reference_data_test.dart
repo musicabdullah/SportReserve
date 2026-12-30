@@ -9,8 +9,10 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 import 'package:sportreserve_desktop/features/reference_data/presentation/reference_definition.dart';
 import 'package:sportreserve_desktop/features/reference_data/presentation/reference_definitions.dart';
 import 'package:sportreserve_desktop/features/reference_data/presentation/reference_list_page.dart';
+import 'package:sportreserve_desktop/widgets/table_action.dart';
 
 import 'support/auth_overrides.dart';
+import 'support/facility_fixtures.dart';
 import 'support/fake_backend.dart';
 
 Map<String, Object?> _city(int id, String name, String postalCode) => {
@@ -271,6 +273,9 @@ void main() {
       ]),
       200,
     );
+    // Sistemski zapis i kad se koristi zadržava svoj razlog.
+    backend.responses['GET /reservation-statuses/used-ids'] = (_) =>
+        jsonResponse([4], 200);
     await _pumpPage(tester, backend, reservationStatusesDefinition);
 
     expect(find.text('#B91C1C'), findsOneWidget);
@@ -388,5 +393,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Grad Mostar je obrisan.'), findsOneWidget);
     expect(deleteSarajevo().onPressed, isNotNull);
+  });
+
+  testWidgets('grad u upotrebi se ne može obrisati, uz razlog', (tester) async {
+    backend.responses['GET /cities/used-ids'] = (_) => jsonResponse([11], 200);
+    await _pumpPage(tester, backend, citiesDefinition);
+
+    expect(find.byTooltip(TableAction.inUseReason), findsOneWidget);
+    await tester.tap(find.text('Obriši').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
+    await tester.tap(find.text('Obriši').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Brisanje: Sarajevo'), findsOneWidget);
+  });
+
+  testWidgets('deaktivacija jedinog zapisa zadnje stranice uz filter vraća na '
+      'prethodnu', (tester) async {
+    backend.responses['GET /cities'] = (_) => jsonResponse({
+      ...pageJson([_city(11, 'Mostar', '88000')]),
+      'totalCount': 21,
+    }, 200);
+    backend.responses['PUT /cities/11'] = (_) =>
+        jsonResponse({..._city(11, 'Mostar', '88000'), 'isActive': false}, 200);
+    await _pumpPage(tester, backend, citiesDefinition);
+    await expectPreviousPageAfterDeactivation(tester, backend, '/cities');
   });
 }

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using SportReserve.Model.Exceptions;
@@ -15,6 +16,9 @@ public class SportService(SportReserveDbContext context, IMapper mapper, Referen
     protected override string NotFoundMessage => "Sport ne postoji.";
 
     protected override string Label => "Sport";
+
+    protected override Expression<Func<Sport, bool>> InUse => sport =>
+        Context.Courts.Any(court => court.SportId == sport.Id);
 
     // Neaktivan sport s aktivnim terenom bi ostavio teren koji se nudi za rezervaciju, a sport se ne vidi u filterima.
     protected override async Task BeforeUpdateAsync(Sport entity, SportRequest request, CancellationToken cancellationToken)
