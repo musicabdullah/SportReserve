@@ -114,7 +114,7 @@ public class AdminReservationService(
         return details with { Notifications = notifications };
     }
 
-    // Administrator otkazuje samo potvrđenu predstojeću rezervaciju, uz razlog, i korisnik dobija email (PR-5).
+    // Administrator otkazuje samo potvrđenu predstojeću rezervaciju, uz razlog, i korisnik dobija email.
     // Rezervaciju na čekanju otkazuje samo deaktivacija korisnika.
     public async Task<ReservationDetailsResponse> CancelAsync(
         int id, AdminReservationCancelRequest request, CancellationToken cancellationToken)

@@ -3,7 +3,7 @@ import 'package:sportreserve_core/sportreserve_core.dart';
 
 typedef JsonFactory<T> = T Function(Map<String, dynamic> json);
 
-/// CRUD preko ruta oblika `/<resource>` i `/<resource>/{id}`: šifarnici (task 12), objekti i tereni (task 14).
+/// CRUD preko ruta oblika `/<resource>` i `/<resource>/{id}`: šifarnici, objekti i tereni.
 class ReferenceApi {
   const ReferenceApi(this._api);
 

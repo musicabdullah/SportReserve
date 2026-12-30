@@ -309,7 +309,7 @@ class _NotificationItem extends StatelessWidget {
   );
 }
 
-/// Otkazivanje potvrđene predstojeće rezervacije uz razlog iz šifarnika (PR-5). Kad nije moguće,
+/// Otkazivanje potvrđene predstojeće rezervacije uz razlog iz šifarnika. Kad nije moguće,
 /// dugme je onemogućeno, a ispod piše zašto.
 class _CancelForm extends ConsumerStatefulWidget {
   const _CancelForm({

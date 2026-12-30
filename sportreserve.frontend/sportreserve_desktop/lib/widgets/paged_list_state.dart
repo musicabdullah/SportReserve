@@ -123,7 +123,7 @@ mixin PagedListState<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
       onSuccess?.call(value);
       load(reloadPage?.call() ?? page);
     } on ApiException catch (e) {
-      // Npr. PR-10 ili "u upotrebi": poruka backenda kaže razlog.
+      // Npr. predstojeće rezervacije ili "u upotrebi": poruka backenda kaže razlog.
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => actionBusy = false);

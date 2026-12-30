@@ -12,7 +12,7 @@ import '../data/local_time.dart';
 /// Forma za novi interval rasporeda terena [court] ili izmjenu postojećeg ([schedule]).
 /// Na uspjeh se zatvara i vraća sačuvani interval.
 ///
-/// Preklapanje i minimalno trajanje provjerava backend (PR-9); greška stoji ispod polja.
+/// Preklapanje i minimalno trajanje provjerava backend; greška stoji ispod polja.
 class ScheduleFormDialog extends ConsumerStatefulWidget {
   const ScheduleFormDialog({
     super.key,

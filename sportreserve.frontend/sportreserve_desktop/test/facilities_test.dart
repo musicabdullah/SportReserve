@@ -253,7 +253,7 @@ void main() {
     expect(deletes.last.onPressed, isNotNull);
   });
 
-  testWidgets('deaktivacija traži potvrdu, a poruka PR-10 ide u SnackBar', (
+  testWidgets('deaktivacija traži potvrdu, a poruka backenda ide u SnackBar', (
     tester,
   ) async {
     const message =

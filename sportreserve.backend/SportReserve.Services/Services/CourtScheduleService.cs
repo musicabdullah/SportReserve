@@ -8,7 +8,7 @@ using SportReserve.Services.Database.Entities;
 
 namespace SportReserve.Services.Services;
 
-// PR-9: intervali istog terena i dana se ne preklapaju, a svaki ima mjesta bar za jedan termin.
+// Intervali istog terena i dana se ne preklapaju, a svaki ima mjesta bar za jedan termin.
 public class CourtScheduleService(SportReserveDbContext context, IMapper mapper)
     : BaseCRUDService<CourtScheduleResponse, CourtScheduleSearchObject, CourtSchedule, CourtScheduleRequest, CourtScheduleRequest>(
         context, mapper)

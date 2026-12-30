@@ -81,7 +81,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
     {
     }
 
-    // Korišten zapis se ne briše nego deaktivira (PR-8). Poruka nabraja samo ono što ga stvarno koristi.
+    // Korišten zapis se ne briše nego deaktivira. Poruka nabraja samo ono što ga stvarno koristi.
     protected static void ThrowIfInUse(string label, params (string Usage, int Count)[] usages)
     {
         var used = usages.Where(usage => usage.Count > 0).Select(usage => $"{usage.Usage} ({usage.Count})").ToList();
