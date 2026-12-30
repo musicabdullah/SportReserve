@@ -40,8 +40,8 @@ public class ReservationService(
 
     private readonly TimeZoneInfo _timeZone = TimeZoneInfo.FindSystemTimeZoneById(options.Value.TimeZone);
 
-    // Broj rezervacije je najveći broj godine + 1, pa ga dva istovremena zahtjeva na različitim terenima mogu uzeti
-    // oba. Tada unique indeks odbije drugi upis i cijela operacija se ponavlja s novim brojem.
+    // Broj rezervacije je najveći broj godine + 1. Istovremeni zahtjevi na različitim terenima čekaju na brojač, a ako
+    // unique indeks ipak odbije isti broj, cijela operacija se ponavlja s novim.
     public async Task<ReservationDetailsResponse> HoldAsync(ReservationHoldRequest request, CancellationToken cancellationToken)
     {
         var startUtc = request.StartUtc!.Value.Kind == DateTimeKind.Local
@@ -86,7 +86,9 @@ public class ReservationService(
         await RowLocks.LockCourtAsync(context, reservation.CourtId, cancellationToken);
         await RowLocks.LockUserAsync(context, userId, cancellationToken);
         var courtAvailable = await context.Courts.AnyAsync(
-            court => court.Id == reservation.CourtId && court.IsActive && court.SportsFacility.IsActive, cancellationToken);
+            court => court.Id == reservation.CourtId
+                && court.IsActive && court.SportsFacility.IsActive && court.SportsFacility.City.IsActive,
+            cancellationToken);
         if (!courtAvailable)
         {
             throw new ConflictException(SlotTakenMessage);
@@ -262,6 +264,7 @@ public class ReservationService(
                 $"Možete imati najviše {ReservationRules.MaxUpcomingReservations} predstojeće rezervacije. Otkažite neku da biste rezervisali novi termin.");
         }
 
+        await RowLocks.LockReservationNumbersAsync(context, cancellationToken);
         var reservation = new Reservation
         {
             ReservationNumber = await NextNumberAsync(nowUtc, cancellationToken),

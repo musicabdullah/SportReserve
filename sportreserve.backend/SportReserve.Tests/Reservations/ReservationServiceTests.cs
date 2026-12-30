@@ -238,6 +238,14 @@ public sealed class ReservationServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Hold_InactiveCity_IsConflict()
+    {
+        await DeactivateCityAsync();
+
+        await Assert.ThrowsAsync<ConflictException>(() => HoldAsync(Tomorrow, 10));
+    }
+
+    [Fact]
     public async Task Hold_MoreThanThirtyDaysAhead_IsValidationError()
     {
         var exception = await Assert.ThrowsAsync<ValidationException>(
@@ -351,6 +359,22 @@ public sealed class ReservationServiceTests : IAsyncLifetime
 
         await Assert.ThrowsAsync<ConflictException>(
             () => _service.ConfirmAsync(hold.Id, new ReservationConfirmRequest(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Confirm_CityDeactivatedWhilePending_IsConflict()
+    {
+        var hold = await HoldAsync(Tomorrow, 10);
+        await DeactivateCityAsync();
+
+        await Assert.ThrowsAsync<ConflictException>(
+            () => _service.ConfirmAsync(hold.Id, new ReservationConfirmRequest(), CancellationToken.None));
+    }
+
+    private async Task DeactivateCityAsync()
+    {
+        await using var context = _test.Fresh();
+        await context.Cities.ExecuteUpdateAsync(setters => setters.SetProperty(city => city.IsActive, false));
     }
 
     [Fact]
