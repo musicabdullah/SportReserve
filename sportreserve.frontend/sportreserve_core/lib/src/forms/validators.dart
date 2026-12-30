@@ -15,6 +15,8 @@ abstract final class Validators {
   static final RegExp _username = RegExp(r'^[A-Za-z0-9._-]{3,50}$');
   static final RegExp _phone = RegExp(r'^\+?[0-9](?: ?[0-9]){7,14}$');
   static final RegExp _code = RegExp(r'^[0-9]{6}$');
+  // CityRequest.PostalCode
+  static final RegExp _postalCode = RegExp(r'^[0-9]{5}$');
 
   static const String emailFormatMessage =
       'Email mora biti u formatu ime@domena.ba.';
@@ -117,8 +119,8 @@ abstract final class Validators {
   static String? postalCode(String? value) => _check(
     value,
     required: 'Poštanski broj je obavezan.',
-    maxLength: 10,
-    tooLong: 'Poštanski broj može imati najviše 10 znakova.',
+    pattern: _postalCode,
+    invalid: 'Poštanski broj ima tačno 5 cifara.',
   );
 
   /// Opis nije obavezan, pa se provjerava samo dužina.

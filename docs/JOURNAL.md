@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-30: Validacija i poruke o greškama
+
+**Kontekst:** Provjera prema uputama je pokazala nekoliko zahtjeva na koje API odgovara greškom 500 ili engleskim tekstom, iako je pogrešan samo unos.
+**Danas urađeno:** Filter "od–do" na rezervacijama, blokadama i historiji aktivnosti odbija obrnut period i najveći mogući datum. Neispravan parametar u adresi, npr. `?date=abc`, dobija istu poruku na bosanskom kao i neispravno polje u tijelu zahtjeva. Zauzet naziv šifarnika sada se prikazuje ispod polja "Naziv", kao i zauzet email pri registraciji. Poštanski broj mora imati tačno 5 cifara, u API-ju i u formi.
+**Problemi:** Kad dva administratora u istom trenutku dodaju isti grad, oba prođu provjeru naziva, a drugi upis odbije tek indeks u bazi. Korisnik je tada dobijao neočekivanu grešku. Isto se dešavalo kad se zapis obriše ili počne koristiti baš dok ga neko briše.
+**Rješenje/odluke:** Zajednički servis za upis takve greške baze pretvara u 409 s porukom da se lista osvježi. Ostale greške baze i dalje su 500, da se pravi kvar ne sakrije. Pravilo za period je na jednom mjestu, a dashboard i izvještaji mu dodaju svoja ograničenja. Tekst grešaka SQL Servera sam provjerio istovremenim zahtjevima na pravoj bazi, jer testovi rade na SQLite bazi.
+**Sljedeće:** Navigacija i sitnice na desktop aplikaciji.
+
 ## 2026-12-30: Provjera prema uputama i pravila rezervacija
 
 **Kontekst:** Prije predaje sam cijeli sistem uporedio s uputama. Prvo ispravljam ono što se tiče samih rezervacija.

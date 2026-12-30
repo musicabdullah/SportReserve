@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using SportReserve.Model.Exceptions;
 using SportReserve.Model.Responses;
 
@@ -15,7 +16,7 @@ public static class ControllersRegistration
 
     public static IServiceCollection AddApiControllers(this IServiceCollection services)
     {
-        services.AddControllers()
+        services.AddControllers(options => SetInvalidValueMessages(options.ModelBindingMessageProvider))
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
                 new JsonStringEnumConverter(allowIntegerValues: false)))
             .ConfigureApiBehaviorOptions(options =>
@@ -23,6 +24,19 @@ public static class ControllersRegistration
                     new BadRequestObjectResult(new ErrorResponse(ValidationException.DefaultMessage, GetFieldErrors(context.ModelState))));
 
         return services;
+    }
+
+    // Podrazumijevani tekst za neispravan parametar u adresi (npr. ?date=abc) je na engleskom.
+    private static void SetInvalidValueMessages(DefaultModelBindingMessageProvider messages)
+    {
+        messages.SetAttemptedValueIsInvalidAccessor((_, _) => InvalidValueMessage);
+        messages.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => InvalidValueMessage);
+        messages.SetUnknownValueIsInvalidAccessor(_ => InvalidValueMessage);
+        messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => InvalidValueMessage);
+        messages.SetValueIsInvalidAccessor(_ => InvalidValueMessage);
+        messages.SetValueMustBeANumberAccessor(_ => InvalidValueMessage);
+        messages.SetNonPropertyValueMustBeANumberAccessor(() => InvalidValueMessage);
+        messages.SetValueMustNotBeNullAccessor(_ => InvalidValueMessage);
     }
 
     private static Dictionary<string, string[]>? GetFieldErrors(ModelStateDictionary modelState)

@@ -1,6 +1,5 @@
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
-using SportReserve.Model.Exceptions;
 using SportReserve.Model.Requests;
 using SportReserve.Model.Responses;
 using SportReserve.Model.SearchObjects;
@@ -79,7 +78,7 @@ public abstract class BaseReferenceService<TModel, TSearch, TEntity, TInsert, TU
             .AnyAsync(entity => entity.Name == name && entity.Id != excludedId, cancellationToken);
         if (taken)
         {
-            throw new ConflictException($"{Label} {name} već postoji.");
+            ReferenceChecks.ThrowIfAny(new() { ["name"] = [$"{Label} {name} već postoji."] });
         }
     }
 }

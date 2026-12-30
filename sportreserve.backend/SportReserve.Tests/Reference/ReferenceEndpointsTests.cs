@@ -68,7 +68,7 @@ public class ReferenceEndpointsTests(ApiFixture fixture) : IClassFixture<ApiFixt
     }
 
     [Fact]
-    public async Task Insert_DuplicateName_ReturnsConflictWithMessage()
+    public async Task Insert_DuplicateName_ReturnsFieldError()
     {
         using var admin = await fixture.CreateClientAsync("desktop", "Desktop");
         using var first = await admin.PostAsJsonAsync("/cities", new { name = "Mostar", postalCode = "88000" });
@@ -76,8 +76,25 @@ public class ReferenceEndpointsTests(ApiFixture fixture) : IClassFixture<ApiFixt
 
         using var second = await admin.PostAsJsonAsync("/cities", new { name = "Mostar", postalCode = "88000" });
 
-        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
-        Assert.Equal("Grad Mostar već postoji.", (await second.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("message").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
+        var body = await second.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Grad Mostar već postoji.", body.GetProperty("errors").GetProperty("name")[0].GetString());
+    }
+
+    [Theory]
+    [InlineData("8800")]
+    [InlineData("880001")]
+    [InlineData("88A00")]
+    [InlineData("88000\n")]
+    public async Task Insert_CityWithInvalidPostalCode_ReturnsFieldError(string postalCode)
+    {
+        using var admin = await fixture.CreateClientAsync("desktop", "Desktop");
+
+        using var response = await admin.PostAsJsonAsync("/cities", new { name = "Livno", postalCode });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Poštanski broj ima tačno 5 cifara.", body.GetProperty("errors").GetProperty("postalCode")[0].GetString());
     }
 
     [Fact]

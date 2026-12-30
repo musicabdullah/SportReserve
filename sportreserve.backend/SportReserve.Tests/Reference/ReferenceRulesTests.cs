@@ -36,15 +36,15 @@ public sealed class ReferenceRulesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Insert_DuplicateName_IsConflict()
+    public async Task Insert_DuplicateName_IsFieldError()
     {
         var service = new CityService(_context, _mapper, _cache);
         await service.InsertAsync(City("Mostar"), CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<ConflictException>(
+        var exception = await Assert.ThrowsAsync<ValidationException>(
             () => service.InsertAsync(City("  Mostar "), CancellationToken.None));
 
-        Assert.Equal("Grad Mostar već postoji.", exception.Message);
+        Assert.Equal("Grad Mostar već postoji.", NameError(exception));
     }
 
     [Fact]
@@ -56,17 +56,17 @@ public sealed class ReferenceRulesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Update_KeepingOwnName_Succeeds_ButTakingOtherName_IsConflict()
+    public async Task Update_KeepingOwnName_Succeeds_ButTakingOtherName_IsFieldError()
     {
         var service = new CityService(_context, _mapper, _cache);
         var mostar = await service.InsertAsync(City("Mostar"), CancellationToken.None);
         await service.InsertAsync(City("Tuzla"), CancellationToken.None);
 
         await service.UpdateAsync(mostar.Id, City("Mostar", postalCode: "88001"), CancellationToken.None);
-        var exception = await Assert.ThrowsAsync<ConflictException>(
+        var exception = await Assert.ThrowsAsync<ValidationException>(
             () => service.UpdateAsync(mostar.Id, City("Tuzla"), CancellationToken.None));
 
-        Assert.Equal("Grad Tuzla već postoji.", exception.Message);
+        Assert.Equal("Grad Tuzla već postoji.", NameError(exception));
     }
 
     [Fact]
@@ -122,16 +122,16 @@ public sealed class ReferenceRulesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Update_SportToTakenName_IsConflict()
+    public async Task Update_SportToTakenName_IsFieldError()
     {
         var court = await AddCourtAsync();
         _context.Sports.Add(new Sport { Name = "Tenis" });
         await _context.SaveChangesAsync();
 
-        var exception = await Assert.ThrowsAsync<ConflictException>(() => new SportService(_context, _mapper, _cache).UpdateAsync(
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => new SportService(_context, _mapper, _cache).UpdateAsync(
             court.SportId, new SportRequest { Name = "Tenis" }, CancellationToken.None));
 
-        Assert.Equal("Sport Tenis već postoji.", exception.Message);
+        Assert.Equal("Sport Tenis već postoji.", NameError(exception));
     }
 
     [Fact]
@@ -270,15 +270,15 @@ public sealed class ReferenceRulesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Update_RoleToTakenName_IsConflict()
+    public async Task Update_RoleToTakenName_IsFieldError()
     {
         var service = new RoleService(_context, _mapper, _cache);
         var role = await service.InsertAsync(new ReferenceRequest { Name = "Recepcija" }, CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<ConflictException>(() => service.UpdateAsync(
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => service.UpdateAsync(
             role.Id, new ReferenceRequest { Name = AppRoles.Admin }, CancellationToken.None));
 
-        Assert.Equal($"Rola {AppRoles.Admin} već postoji.", exception.Message);
+        Assert.Equal($"Rola {AppRoles.Admin} već postoji.", NameError(exception));
     }
 
     [Fact]
@@ -293,6 +293,8 @@ public sealed class ReferenceRulesTests : IAsyncLifetime
         Assert.Equal(("Recepcioner", false), (renamed.Name, renamed.IsSystem));
         Assert.False(await _context.Roles.AnyAsync(entity => entity.Id == role.Id));
     }
+
+    private static string NameError(ValidationException exception) => Assert.Single(Assert.Single(exception.Errors!, error => error.Key == "name").Value);
 
     private static CityRequest City(string name, string postalCode = "88000") => new() { Name = name, PostalCode = postalCode };
 
