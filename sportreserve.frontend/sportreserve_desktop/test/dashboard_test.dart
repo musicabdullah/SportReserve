@@ -13,6 +13,8 @@ import 'package:sportreserve_desktop/features/schedule/data/local_time.dart';
 import 'package:sportreserve_desktop/router.dart';
 import 'package:sportreserve_desktop/widgets/picker_fields.dart';
 
+import 'package:sportreserve_desktop/shell/navigation_items.dart';
+
 import 'support/auth_overrides.dart';
 import 'support/dashboard_fixtures.dart';
 import 'support/facility_fixtures.dart';
@@ -298,6 +300,36 @@ void main() {
       expect(router.state.uri.path, '/facilities');
     });
 
+    testWidgets('"Nazad" vraća na dashboard, a iz menija ga nema', (
+      tester,
+    ) async {
+      final router = await openApp(tester);
+      final back = find.widgetWithText(TextButton, 'Nazad na Dashboard');
+      expect(back, findsNothing);
+
+      await tester.tap(find.text('Aktivni: 13'));
+      await tester.pumpAndSettle();
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), '/dashboard');
+      expect(back, findsNothing);
+
+      await tester.tap(find.text('Sportski objekti').first);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), '/facilities');
+      expect(back, findsNothing);
+    });
+
+    testWidgets('nepoznat ekran u linku ne daje "Nazad"', (tester) async {
+      final router = await openApp(tester);
+
+      for (final from in ['/nepoznato', 'https://example.com', '/facilities']) {
+        router.go(pathWithBack('/facilities', from: from));
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.arrow_back), findsNothing, reason: from);
+      }
+    });
+
     testWidgets('kartica rezervacija prenosi prikazani period', (tester) async {
       await openApp(tester);
 
@@ -358,7 +390,10 @@ void main() {
       await tester.pumpAndSettle();
 
       final day = dateJson(start.toLocal());
-      expect(router.state.uri.toString(), '/reservations?date=$day&id=7');
+      expect(
+        router.state.uri.toString(),
+        '/reservations?date=$day&id=7&from=%2Fdashboard',
+      );
       expect(backend.sent('GET', '/admin/reservations/7'), hasLength(1));
       final list = backend.sent('GET', '/admin/reservations').single;
       expect(list.url.queryParameters['dateFrom'], day);

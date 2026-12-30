@@ -353,10 +353,49 @@ void main() {
 
       expect(
         find.text(
-          'Ruta: /reservations?facilityId=1&courtId=5&date=${dateJson(today())}',
+          'Ruta: /reservations?facilityId=1&courtId=5&date=${dateJson(today())}&from=%2Fschedule',
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('bez ijednog objekta forma blokade se ne otvara', (
+      tester,
+    ) async {
+      backend.responses['GET /facilities'] = (_) =>
+          jsonResponse(pageJson(const []), 200);
+      await openBlocks(tester);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Nova blokada'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Dialog), findsNothing);
+      expect(
+        find.text(
+          'Nema sportskih objekata. Prvo dodajte objekat i teren, pa blokadu.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('objekat bez terena ima objašnjenje ispod polja "Teren"', (
+      tester,
+    ) async {
+      const reason = 'Objekat nema terena. Prvo mu dodajte teren.';
+      final courtsOf1 = backend.responses['GET /courts']!;
+      backend.responses['GET /courts'] = (request) =>
+          request.url.queryParameters['sportsFacilityId'] == '1'
+          ? courtsOf1(request)
+          : jsonResponse(pageJson(const []), 200);
+      await openBlocks(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Nova blokada'));
+      await tester.pumpAndSettle();
+      expect(find.text(reason), findsNothing);
+
+      await selectInDialog(tester, 0, 'Arena');
+      expect(find.text(reason), findsOneWidget);
+      await selectInDialog(tester, 0, 'SC Neretva');
+      expect(find.text(reason), findsNothing);
     });
 
     testWidgets('bez aktivnih razloga blokade forma se ne otvara', (
