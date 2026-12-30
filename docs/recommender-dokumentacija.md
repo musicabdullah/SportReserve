@@ -16,8 +16,8 @@ Skor je zbir poznatih brojeva, pa se svaka preporuka može objasniti i izračuna
 | Podatak | Tabela | Kada nastaje |
 |---|---|---|
 | Rezervacije | `Reservations` | korisnik zadrži termin; za preporuke se računa tek kad ga potvrdi |
-| Pregledi objekata | `FacilityViews` | korisnik otvori detalje objekta (najviše jedan zapis po objektu u 30 minuta) |
-| Grad korisnika | `Users` | registracija ili izmjena profila |
+| Pregledi objekata | `FacilityViews` | korisnik otvori detalje objekta (najviše jedan zapis po objektu u 30 minuta; dva istovremena otvaranja mogu upisati dva) |
+| Grad korisnika | `Users` | izmjena profila (registracija ne traži grad) |
 | Sportovi i cijene | `Courts` | administrator uređuje terene |
 
 Rezervacija se računa samo ako je bila potvrđena (`ConfirmedAt` nije prazan) i nije otkazana. Termin koji je korisnik zadržao, a nije potvrdio, nije znak interesa.
@@ -74,7 +74,9 @@ Objekat kojem nijedan signal nije dodao bodove se ne preporučuje, pa preporuka 
 
 ## Novi korisnik (hladan start)
 
-Korisnik bez rezervacija i pregleda ide kroz istu formulu. Sport, pregledi i cijena su tada 0, pa odlučuju grad iz profila i popularnost: prvo svi objekti u njegovom gradu, poredani po popularnosti, zatim popularni objekti u ostalim gradovima. Grad ide ispred jer nosi 0,25, a popularnost najviše 0,15. Ako u profilu nema ni grada, ostaje samo popularnost.
+Korisnik bez rezervacija i pregleda ide kroz istu formulu. Sport, pregledi i cijena su tada 0, pa odlučuju samo grad iz profila i popularnost.
+
+Registracija ne traži grad, pa tek registrovan korisnik dobija najpopularnije objekte. Kad u profilu izabere grad, prvo dolaze svi objekti u tom gradu, poredani po popularnosti, a zatim popularni objekti u ostalim gradovima. Grad ide ispred jer nosi 0,25, a popularnost najviše 0,15.
 
 ## Primjer računa
 
