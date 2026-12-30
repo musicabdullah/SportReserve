@@ -59,16 +59,16 @@ public class ReservationService(
             {
                 throw new ConflictException(ChangedMessage);
             }
-            catch (DbUpdateException exception) when (IsUniqueViolation(exception, NumberColumn) && attempt < MaxHoldAttempts)
+            catch (DbUpdateException exception) when (DbErrors.IsUniqueViolation(exception, NumberColumn) && attempt < MaxHoldAttempts)
             {
                 logger.LogWarning("Broj rezervacije je zauzet istovremenim zahtjevom, pokušaj {Attempt}.", attempt);
             }
-            catch (DbUpdateException exception) when (IsUniqueViolation(exception, SlotColumn))
+            catch (DbUpdateException exception) when (DbErrors.IsUniqueViolation(exception, SlotColumn))
             {
                 // Zadnja linija odbrane (PR-2): provjera termina je prošla, a indeks termina je ipak odbio upis.
                 throw new ConflictException(SlotTakenMessage);
             }
-            catch (DbUpdateException exception) when (IsUniqueViolation(exception, NumberColumn))
+            catch (DbUpdateException exception) when (DbErrors.IsUniqueViolation(exception, NumberColumn))
             {
                 throw new ConflictException(RetryMessage);
             }
@@ -337,12 +337,4 @@ public class ReservationService(
             UserId = userId,
             ReservationId = reservationId,
         });
-
-    // SQL Server: "Cannot insert duplicate key row ... with unique index 'IX_Reservations_CourtId_StartUtc'",
-    // SQLite: "UNIQUE constraint failed: Reservations.CourtId, Reservations.StartUtc".
-    private static bool IsUniqueViolation(DbUpdateException exception, string column) =>
-        exception is not DbUpdateConcurrencyException
-        && exception.InnerException?.Message is { } message
-        && message.Contains("unique", StringComparison.OrdinalIgnoreCase)
-        && message.Contains(column, StringComparison.Ordinal);
 }

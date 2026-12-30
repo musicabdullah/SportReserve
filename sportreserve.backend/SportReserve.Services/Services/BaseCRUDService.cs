@@ -21,7 +21,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         await BeforeInsertAsync(entity, request, cancellationToken);
 
         Context.Add(entity);
-        await Context.SaveChangesAsync(cancellationToken);
+        await SaveAsync(cancellationToken);
         OnChanged();
 
         return await MapResultAsync(entity, cancellationToken);
@@ -34,7 +34,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         await BeforeUpdateAsync(entity, request, cancellationToken);
         Mapper.Map(request, entity);
 
-        await Context.SaveChangesAsync(cancellationToken);
+        await SaveAsync(cancellationToken);
         OnChanged();
 
         return await MapResultAsync(entity, cancellationToken);
@@ -46,7 +46,7 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         await BeforeDeleteAsync(entity, cancellationToken);
 
         Context.Remove(entity);
-        await Context.SaveChangesAsync(cancellationToken);
+        await SaveAsync(cancellationToken);
         OnChanged();
     }
 
@@ -77,6 +77,21 @@ public abstract class BaseCRUDService<TModel, TSearch, TEntity, TInsert, TUpdate
         {
             throw new BusinessException(
                 $"{label} se ne može obrisati jer ga koriste: {string.Join(", ", used)}. Umjesto brisanja ga deaktivirajte.");
+        }
+    }
+
+    // Provjere prije upisa daju konkretnu poruku. Ovdje stiže samo ono što je drugi zahtjev promijenio poslije njih:
+    // zauzet naziv, zapis koji se u međuvremenu počeo koristiti ili je već obrisan.
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception)
+            when (exception is DbUpdateConcurrencyException || DbErrors.IsConstraintViolation(exception))
+        {
+            throw new ConflictException("Podaci su u međuvremenu promijenjeni. Osvježite listu i pokušajte ponovo.");
         }
     }
 
