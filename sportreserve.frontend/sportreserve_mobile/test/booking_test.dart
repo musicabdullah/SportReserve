@@ -260,6 +260,10 @@ void main() {
         find.textContaining(RegExp(r'^Termin je zadržan još (10:00|09:\d\d)$')),
         findsOneWidget,
       );
+      expect(
+        find.textContaining('najkasnije 2 h prije početka'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('zauzet termin: poruka i osvježena mreža', (tester) async {
