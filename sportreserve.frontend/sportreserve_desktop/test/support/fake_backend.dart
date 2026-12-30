@@ -11,6 +11,10 @@ class FakeBackend {
     requests.add(request);
     final key = '${request.method} ${request.url.path}';
     final respond = responses[key];
+    // Podrazumijevano se nijedan zapis ne koristi.
+    if (respond == null && key.endsWith('/used-ids')) {
+      return http.Response('[]', 200);
+    }
     if (respond == null) throw StateError('Neočekivan zahtjev: $key');
     return await respond(request);
   }

@@ -123,3 +123,27 @@ Finder dialogFields() => find.descendant(
   of: find.byType(Dialog),
   matching: find.byType(TextFormField),
 );
+
+/// Uz filter "Aktivni" deaktivira jedini zapis druge stranice liste [path]; lista se mora vratiti na prvu.
+Future<void> expectPreviousPageAfterDeactivation(
+  WidgetTester tester,
+  FakeBackend backend,
+  String path,
+) async {
+  String? lastPage() =>
+      backend.sent('GET', path).last.url.queryParameters['page'];
+
+  await tester.tap(find.text('Svi statusi'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Aktivni').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Sljedeća stranica'));
+  await tester.pumpAndSettle();
+  expect(lastPage(), '2');
+
+  await tester.tap(find.text('Deaktiviraj'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(FilledButton, 'Deaktiviraj'));
+  await tester.pumpAndSettle();
+  expect(lastPage(), '1');
+}

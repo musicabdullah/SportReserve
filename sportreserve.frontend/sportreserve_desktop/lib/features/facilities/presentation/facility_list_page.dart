@@ -213,6 +213,8 @@ class _FacilityListPageState extends ConsumerState<FacilityListPage>
       onSuccess: (saved) {
         if (pinned?.id == saved.id) pinned = saved;
       },
+      // Uz filter statusa zapis poslije akcije nestaje s liste, pa zadnja stranica može ostati prazna.
+      reloadPage: () => _status == StatusFilter.all ? page : pageAfterDelete(),
     );
   }
 

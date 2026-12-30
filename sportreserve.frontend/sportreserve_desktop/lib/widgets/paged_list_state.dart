@@ -22,12 +22,34 @@ mixin PagedListState<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
   T? pinned;
   bool actionBusy = false;
 
+  /// Učitani zapisi koji se koriste, pa se ne mogu obrisati.
+  Set<int> usedIds = const {};
+
   int _requestId = 0;
 
   /// Jedna stranica liste s trenutnim filterima ekrana.
   Future<PagedResult<T>> fetch(int page, int pageSize);
 
   int idOf(T row);
+
+  /// Koji od zapisa [ids] su u upotrebi; ekran s brisanjem pita backend.
+  Future<Set<int>> fetchUsedIds(Set<int> ids) async => const {};
+
+  Future<Set<int>> _loadUsedIds(PagedResult<T> loaded) async {
+    // Prikačeni zapis je na vrhu tabele i kad nije na ovoj stranici.
+    final pinnedRow = pinned;
+    final ids = {
+      ...loaded.items.map(idOf),
+      if (pinnedRow != null) idOf(pinnedRow),
+    };
+    if (ids.isEmpty) return const {};
+    try {
+      return await fetchUsedIds(ids);
+    } on ApiException {
+      // Lista radi i bez ovog podatka: brisanje tada odbije backend, uz razlog.
+      return const {};
+    }
+  }
 
   Future<void> load(int page) async {
     final requestId = ++_requestId;
@@ -39,8 +61,11 @@ mixin PagedListState<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
     try {
       final loaded = await fetch(page, pageSize);
       if (!mounted || requestId != _requestId) return;
+      final used = await _loadUsedIds(loaded);
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         result = loaded;
+        usedIds = used;
         loading = false;
       });
     } on ApiException catch (e) {

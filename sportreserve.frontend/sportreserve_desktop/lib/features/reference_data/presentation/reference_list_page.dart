@@ -54,6 +54,10 @@ class _ReferenceListPageState<T extends ReferenceRecord>
   @override
   int idOf(T row) => row.id;
 
+  @override
+  Future<Set<int>> fetchUsedIds(Set<int> ids) =>
+      ref.read(referenceApiProvider).usedIds(_definition.resource, ids);
+
   void _onSearch(String text, StatusFilter status) {
     _search = text;
     _status = status;
@@ -110,6 +114,8 @@ class _ReferenceListPageState<T extends ReferenceRecord>
       onSuccess: (saved) {
         if (pinned?.id == saved.id) pinned = saved;
       },
+      // Uz filter statusa zapis poslije akcije nestaje s liste, pa zadnja stranica može ostati prazna.
+      reloadPage: () => _status == StatusFilter.all ? page : pageAfterDelete(),
     );
   }
 
@@ -187,7 +193,9 @@ class _ReferenceListPageState<T extends ReferenceRecord>
           icon: Icons.delete_outline,
           destructive: true,
           onPressed: actionBusy ? null : () => _delete(record),
-          disabledReason: definition.deleteLock?.call(record),
+          disabledReason:
+              definition.deleteLock?.call(record) ??
+              (usedIds.contains(record.id) ? TableAction.inUseReason : null),
         ),
       ],
     );

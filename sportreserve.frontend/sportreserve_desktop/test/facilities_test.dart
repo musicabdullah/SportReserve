@@ -289,4 +289,18 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('deaktivacija jedinog zapisa zadnje stranice uz filter vraća na '
+      'prethodnu', (tester) async {
+    backend.responses['GET /facilities'] = (_) => jsonResponse({
+      ...pageJson([facilityJson(1, 'SC Neretva')]),
+      'totalCount': 21,
+    }, 200);
+    backend.responses['PUT /facilities/1'] = (_) => jsonResponse({
+      ...facilityJson(1, 'SC Neretva'),
+      'isActive': false,
+    }, 200);
+    await pumpDesktopPage(tester, backend, const FacilityListPage());
+    await expectPreviousPageAfterDeactivation(tester, backend, '/facilities');
+  });
 }
