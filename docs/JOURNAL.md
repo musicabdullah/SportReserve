@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-30: Provjera prema uputama i pravila rezervacija
+
+**Kontekst:** Prije predaje sam cijeli sistem uporedio s uputama. Prvo ispravljam ono što se tiče samih rezervacija.
+**Danas urađeno:** Rezervacija se više ne može potvrditi kad termin počne, a rok potvrde ne ide preko početka termina. Deaktivacija terena ili objekta i potvrda rezervacije sada čekaju jedna drugu. Termin terena se ne može produžiti ako bi neki interval rasporeda ostao prekratak. Korisnik u historiji i dalje vidi da je rezervaciju otkazao administrator, ali ne i njegovo ime.
+**Problemi:** Pravilo da se teren s predstojećim rezervacijama ne deaktivira je postojalo, ali se moglo zaobići: ako potvrda i deaktivacija stignu u istom trenutku, prolazile su obje. Na SQL Serveru se to desilo u 46 od 60 istovremenih parova. Testovi na SQLite bazi to nisu mogli pokazati.
+**Rješenje/odluke:** Izmjena terena, objekta i rasporeda prvo zaključa red terena, isto kao blokada i rezervacija. Poslije ispravke od 100 istovremenih parova nijednom nisu prošle obje operacije. Pravilo o početku termina je u mašini stanja, uz ostala pravila prelaza. Usput sam uklonio tri mjesta s ponovljenim kodom.
+**Sljedeće:** Validacija i poruke o greškama.
+
 ## 2026-12-29: Sistem preporuke
 
 **Kontekst:** Upute traže sistem preporuke čiji se svaki signal stvarno koristi i koji korisniku objašnjava zašto mu je nešto preporučeno. Pregledi objekata su se već bilježili, ali ih ništa nije koristilo.
