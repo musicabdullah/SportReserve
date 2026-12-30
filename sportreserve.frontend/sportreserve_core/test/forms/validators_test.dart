@@ -136,14 +136,15 @@ void main() {
       );
     });
 
-    test('poštanski broj je obavezan i ima najviše 10 znakova', () {
+    test('poštanski broj je obavezan i ima tačno 5 cifara', () {
       expect(Validators.postalCode(''), 'Poštanski broj je obavezan.');
       expect(Validators.postalCode('88000'), isNull);
-      expect(Validators.postalCode('1' * 10), isNull);
-      expect(
-        Validators.postalCode('1' * 11),
-        'Poštanski broj može imati najviše 10 znakova.',
-      );
+      for (final value in ['8800', '880001', '88A00', '88 000']) {
+        expect(
+          Validators.postalCode(value),
+          'Poštanski broj ima tačno 5 cifara.',
+        );
+      }
     });
 
     test('opis nije obavezan i ima najviše 500 znakova', () {

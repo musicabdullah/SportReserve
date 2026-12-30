@@ -115,7 +115,7 @@ class _ReferenceFormDialogState<T extends ReferenceRecord>
               SrTextField(
                 label: 'Poštanski broj',
                 hint: '88000',
-                helper: 'Najviše 10 znakova.',
+                helper: 'Tačno 5 cifara, npr. 88000.',
                 controller: _postalCode,
                 validator: Validators.postalCode,
                 forceErrorText: serverError('postalCode'),

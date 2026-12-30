@@ -147,11 +147,15 @@ void main() {
     expect(backend.sent('POST', '/cities'), isEmpty);
   });
 
-  testWidgets('duplikat naziva prikazuje poruku backenda u formi', (
+  testWidgets('duplikat naziva prikazuje poruku backenda ispod polja', (
     tester,
   ) async {
-    backend.responses['POST /cities'] = (_) =>
-        jsonResponse({'message': 'Grad s nazivom Mostar već postoji.'}, 409);
+    backend.responses['POST /cities'] = (_) => jsonResponse({
+      'message': 'Poslani podaci nisu ispravni.',
+      'errors': {
+        'name': ['Grad Mostar već postoji.'],
+      },
+    }, 400);
     await _pumpPage(tester, backend, citiesDefinition);
 
     await tester.tap(find.text('Novi grad'));
@@ -166,7 +170,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Dialog), findsOneWidget);
-    expect(find.text('Grad s nazivom Mostar već postoji.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: fields.at(0),
+        matching: find.text('Grad Mostar već postoji.'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('izmjena jednog polja šalje cijeli zapis', (tester) async {
