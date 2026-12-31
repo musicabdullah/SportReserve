@@ -14,6 +14,14 @@ Kratki zapisi o tome šta je urađeno, šta je zapelo i zašto su odluke donesen
 **Sljedeće:** prvi naredni korak.
 ```
 
+## 2026-12-31: Upute za pokretanje i tajne
+
+**Kontekst:** Rad se pregleda samo po README-u, bez ijedne izmjene. README je do sada bio pisan za mene: počinjao je kopiranjem `.env.example`, a koraka za APK i Windows aplikaciju nije bilo.
+**Danas urađeno:** README sada počinje kratkom arhitekturom i koracima za pregled: konfiguracija iz `.env-tajne.zip`, Docker, pa obje aplikacije iz release ZIP-a. Razvojni dio je odvojen ispod toga. U `.env.example` su tri tajne zamijenjene sa `change-me`.
+**Problemi:** Radne lozinke i JWT ključ stajali su u javnom `.env.example`, pa šifrovan ZIP pored njega ne bi štitio ništa. Stare vrijednosti ostaju i u git historiji.
+**Rješenje/odluke:** Za predaju idu nove vrijednosti, koje postoje samo u `.env` i ZIP-u. Ako neko ostavi `change-me`, sistem se ne podigne: SQL Server odbije slabu lozinku, a API traži ključ od najmanje 32 znaka. Backend sam pokrenuo iz svježeg klona, s praznom bazom i novim tajnama, na drugim portovima da ne diram razvojnu bazu. Prijava u obje aplikacije, rezervacija i email potvrde su prošli.
+**Sljedeće:** Buildovi, provjera koraka za APK i `.exe` na njima i release.
+
 ## 2026-12-30: Broj rezervacije i ostaci druge provjere
 
 **Kontekst:** Ponovio sam provjeru prema uputama. Ozbiljnih nedostataka više nema, ali je ostalo nekoliko sitnijih.
