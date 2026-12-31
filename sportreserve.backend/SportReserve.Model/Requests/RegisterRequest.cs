@@ -1,0 +1,39 @@
+using System.ComponentModel.DataAnnotations;
+using SportReserve.Model.Constants;
+
+namespace SportReserve.Model.Requests;
+
+public class RegisterRequest
+{
+    [Required(ErrorMessage = "Ime je obavezno.")]
+    [StringLength(50, ErrorMessage = "Ime može imati najviše 50 znakova.")]
+    public string FirstName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Prezime je obavezno.")]
+    [StringLength(50, ErrorMessage = "Prezime može imati najviše 50 znakova.")]
+    public string LastName { get; set; } = string.Empty;
+
+    // Bez znaka @, da se korisničko ime pri prijavi ne može poklopiti s tuđim emailom.
+    [Required(ErrorMessage = "Korisničko ime je obavezno.")]
+    [RegularExpression("^[A-Za-z0-9._-]{3,50}$",
+        ErrorMessage = "Korisničko ime mora imati 3 do 50 znakova: slova (a–z), brojevi, tačka, crtica ili donja crta.")]
+    public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Email je obavezan.")]
+    [StringLength(256, ErrorMessage = "Email može imati najviše 256 znakova.")]
+    [RegularExpression(AccountRules.EmailPattern, ErrorMessage = AccountRules.EmailMessage)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Telefon je obavezan.")]
+    [StringLength(20, ErrorMessage = "Telefon može imati najviše 20 znakova.")]
+    [RegularExpression(AccountRules.PhonePattern, ErrorMessage = AccountRules.PhoneMessage)]
+    public string Phone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Lozinka je obavezna.")]
+    [RegularExpression(AccountRules.PasswordPattern, ErrorMessage = AccountRules.PasswordMessage)]
+    public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Potvrda lozinke je obavezna.")]
+    [Compare(nameof(Password), ErrorMessage = "Lozinke se ne podudaraju.")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}

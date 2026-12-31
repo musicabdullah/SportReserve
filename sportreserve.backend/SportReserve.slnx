@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SportReserve.API/SportReserve.API.csproj" />
+  <Project Path="SportReserve.Model/SportReserve.Model.csproj" />
+  <Project Path="SportReserve.Services/SportReserve.Services.csproj" />
+  <Project Path="SportReserve.Tests/SportReserve.Tests.csproj" />
+  <Project Path="SportReserve.Worker/SportReserve.Worker.csproj" />
+</Solution>

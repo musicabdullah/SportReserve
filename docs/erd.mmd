@@ -1,0 +1,186 @@
+%% ERD baze 230183 (migracija InitialSchema).
+%% Svaka tabela ima i CreatedAt i ModifiedAt (UTC). Svi strani ključevi su Restrict, bez kaskadnog brisanja.
+erDiagram
+    Roles ||--o{ Users : "ima"
+    Cities |o--o{ Users : "živi u"
+    Cities ||--o{ SportsFacilities : "nalazi se u"
+    SportsFacilities ||--o{ Courts : "sadrži"
+    Sports ||--o{ Courts : "igra se na"
+    SurfaceTypes ||--o{ Courts : "podloga"
+    CourtTypes ||--o{ Courts : "tip"
+    Courts ||--o{ CourtSchedules : "radi po"
+    Courts ||--o{ CourtBlocks : "blokiran"
+    BlockReasons ||--o{ CourtBlocks : "razlog"
+    Users ||--o{ Reservations : "rezerviše"
+    Courts ||--o{ Reservations : "rezervisan"
+    ReservationStatuses ||--o{ Reservations : "trenutni status"
+    Reservations ||--o{ ReservationStatusHistory : "historija"
+    ReservationStatuses |o--o{ ReservationStatusHistory : "stari status"
+    ReservationStatuses ||--o{ ReservationStatusHistory : "novi status"
+    Users |o--o{ ReservationStatusHistory : "izvršio"
+    CancellationReasons |o--o{ ReservationStatusHistory : "razlog"
+    Users ||--o{ PasswordResetCodes : "traži"
+    Users ||--o{ RevokedTokens : "odjavio"
+    Users ||--o{ FacilityViews : "pregledao"
+    SportsFacilities ||--o{ FacilityViews : "pregledan"
+    Users ||--o{ EmailNotifications : "prima"
+    Reservations |o--o{ EmailNotifications : "odnosi se na"
+
+    Roles {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+        bit IsSystem
+    }
+    Cities {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+        nvarchar PostalCode
+    }
+    Sports {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+        nvarchar Description "nullable"
+    }
+    SurfaceTypes {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+    }
+    CourtTypes {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+    }
+    CancellationReasons {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+    }
+    BlockReasons {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+    }
+    ReservationStatuses {
+        int Id PK
+        nvarchar Name UK
+        bit IsActive
+        nvarchar Code UK "nullable, samo sistemski"
+        nvarchar Description "nullable"
+        nvarchar Color
+        bit CountsTowardsValue
+        bit IsSystem
+    }
+    Users {
+        int Id PK
+        nvarchar FirstName
+        nvarchar LastName
+        nvarchar Username UK
+        nvarchar Email UK
+        nvarchar Phone
+        nvarchar PasswordHash
+        nvarchar PasswordSalt
+        bit IsActive
+        varbinary ProfileImage "nullable"
+        nvarchar ProfileImageContentType "nullable"
+        int RoleId FK
+        int CityId FK "nullable"
+    }
+    SportsFacilities {
+        int Id PK
+        nvarchar Name
+        nvarchar Address
+        nvarchar Description "nullable"
+        nvarchar Phone
+        nvarchar WorkingHours
+        bit IsActive
+        int CityId FK
+    }
+    Courts {
+        int Id PK
+        nvarchar Name
+        int Capacity
+        int SlotDurationMinutes "30, 60 ili 90"
+        decimal Price
+        bit IsActive
+        int SportsFacilityId FK
+        int SportId FK
+        int SurfaceTypeId FK
+        int CourtTypeId FK
+    }
+    CourtSchedules {
+        int Id PK
+        int DayOfWeek
+        time StartTime "unique s CourtId i DayOfWeek"
+        time EndTime
+        int CourtId FK
+    }
+    CourtBlocks {
+        int Id PK
+        date Date
+        time StartTime
+        time EndTime
+        nvarchar Note "nullable"
+        int CourtId FK
+        int BlockReasonId FK
+    }
+    Reservations {
+        int Id PK
+        nvarchar ReservationNumber UK
+        datetime2 StartUtc "unique s CourtId dok je HoldsSlot = 1"
+        datetime2 EndUtc
+        decimal Price
+        nvarchar Note "nullable"
+        datetime2 HoldExpiresUtc
+        datetime2 ConfirmedAt "nullable"
+        bit HoldsSlot
+        rowversion RowVersion
+        int UserId FK
+        int CourtId FK
+        int ReservationStatusId FK
+    }
+    ReservationStatusHistory {
+        int Id PK
+        int Actor
+        nvarchar Note "nullable"
+        int ReservationId FK
+        int OldStatusId FK "nullable"
+        int NewStatusId FK
+        int ChangedByUserId FK "nullable"
+        int CancellationReasonId FK "nullable"
+    }
+    PasswordResetCodes {
+        int Id PK
+        nvarchar CodeHash
+        nvarchar CodeSalt
+        datetime2 ExpiresUtc
+        int FailedAttempts
+        datetime2 InvalidatedAt "nullable"
+        int UserId FK
+    }
+    RevokedTokens {
+        int Id PK
+        uniqueidentifier Jti UK
+        datetime2 ExpiresUtc
+        int UserId FK
+    }
+    FacilityViews {
+        int Id PK
+        int UserId FK
+        int SportsFacilityId FK
+    }
+    EmailNotifications {
+        int Id PK
+        uniqueidentifier MessageId UK
+        int Type
+        int Status
+        nvarchar RecipientEmail
+        int Attempts
+        nvarchar Error "nullable"
+        datetime2 SentAt "nullable"
+        int UserId FK
+        int ReservationId FK "nullable"
+    }
