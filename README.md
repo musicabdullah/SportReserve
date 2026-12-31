@@ -2,12 +2,30 @@
 
 SportReserve is a system for managing and booking sports facility time slots. Users find a facility in the mobile app, see free slots and book them, while administrators manage facilities, courts, schedules, blocks, reservations, users and reference data in the desktop app and generate PDF reports.
 
+## Architecture
+
+| Part | Role |
+|---|---|
+| `SportReserve.API` | REST API with JWT authentication; checks the business rules, writes to the database and publishes messages |
+| `SportReserve.Worker` | separate service that sends emails, releases expired holds and completes past reservations |
+| `SportReserve.Services`, `SportReserve.Model` | shared by both: business logic and EF Core model; DTOs, requests and messages |
+| `sportreserve_mobile`, `sportreserve_desktop` | Flutter apps for users (Android) and administrators (Windows); they only talk to the API |
+
+The API saves a change to SQL Server and then publishes a message to RabbitMQ. The Worker consumes it and sends the email over SMTP. The database diagram is in [docs/erd.mmd](docs/erd.mmd) (Mermaid).
+
 ## Getting started
 
-Requires Docker Desktop (Compose v2). From the repository root:
+Running the finished system requires only Docker Desktop (Compose v2), an Android emulator and Windows. The .NET and Flutter SDKs are needed only for development.
+
+### 1. Configuration
+
+The configuration is in `.env-tajne.zip` in the repository root. The archive is password protected, and the password was submitted on DLWMS. Extract it directly into the repository root, so that `.env` is next to `docker-compose.yml` and not in a subfolder. No value needs to be changed.
+
+### 2. Backend
+
+Ports 5080, 1433, 5672, 15672, 1025 and 8025 must be free; a locally installed SQL Server usually occupies 1433 and has to be stopped first. From the repository root:
 
 ```bash
-cp .env.example .env
 docker compose up -d --build
 docker compose ps
 ```
@@ -31,21 +49,35 @@ docker compose down                 # stop; the database is kept in the sqlserve
 docker compose down -v              # stop and delete all data for a clean start
 ```
 
-Notes:
+### 3. Applications
+
+Download `fit-build-YYYY-MM-DD.zip` from the GitHub release and extract it. Both apps are already built with the API address, so the backend from step 2 must be running on the same computer.
+
+- **Mobile (Android emulator):** uninstall an older version of the app if there is one, drag `app-release.apk` onto the running emulator and open the app. It calls the API at `http://10.0.2.2:5080`, the address of the host computer inside the emulator.
+- **Desktop (Windows):** open the `Release` folder and run `sportreserve_desktop.exe`. The other files in the folder are part of the app and must stay next to it. It calls the API at `http://localhost:5080`.
+
+Sign in with the accounts from [Credentials](#credentials). The emulator and the computer must use the Sarajevo time zone, as described in [Flutter apps](#flutter-apps).
+
+### Notes
+
 - Test data covers the last 6 months and the next 14 days, counted from the first start. If the database is older than that, `docker compose down -v` followed by `docker compose up -d` creates a fresh one.
 - `DB_USER` must stay `sa`: the SQL Server container only creates the SA login, with the password from `SQL_SA_PASSWORD`.
 - The connection to SQL Server uses `TrustServerCertificate=True` because the development container has a self-signed certificate.
 - The SQL Server image is published for `amd64` only. On Apple Silicon it runs under emulation and starts more slowly.
 
-### Configuration
+## Development
 
-All configuration comes from environment variables. Create a local `.env` file in the repository root once:
+### Environment variables
+
+All configuration comes from environment variables. `.env.example` lists all of them. To work without `.env-tajne.zip`, create `.env` from it once:
 
 ```bash
 cp .env.example .env
 ```
 
-The development values in `.env.example` work without changes. In the `Development` environment the API and the Worker load `.env` automatically; variables that are already set in the environment take precedence. If a required variable is missing or invalid, the service logs every such variable by name and exits with code 1; in Docker it then keeps restarting until `.env` is corrected, so check `docker compose logs api worker`.
+Then replace the three `change-me` values: `SQL_SA_PASSWORD` (at least 8 characters from three of these groups: uppercase letters, lowercase letters, digits and symbols; otherwise the SQL Server container stops), `JWT_KEY` (at least 32 characters) and `RABBITMQ_PASSWORD`. The other values work as they are. SQL Server takes the password only when its volume is created, so changing it later requires `docker compose down -v`, which deletes the data.
+
+In the `Development` environment the API and the Worker load `.env` automatically; variables that are already set in the environment take precedence. If a required variable is missing or invalid, the service logs every such variable by name and exits with code 1; in Docker it then keeps restarting until `.env` is corrected, so check `docker compose logs api worker`.
 
 Inside Docker the services reach each other by service name, so Compose sets `DB_HOST` and `RABBITMQ_HOST` itself. The Worker in Docker sends email through `DOCKER_SMTP_HOST` and `DOCKER_SMTP_PORT` (Mailpit by default), while `SMTP_HOST` and `SMTP_PORT` apply when the Worker runs outside Docker. `SMTP_PORT` is also the port on which Mailpit is available on the host.
 
